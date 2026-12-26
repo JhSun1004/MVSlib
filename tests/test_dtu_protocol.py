@@ -1,10 +1,6 @@
 import unittest
-import importlib.util
 
 import numpy as np
-
-if importlib.util.find_spec("torch") is None or importlib.util.find_spec("yaml") is None:
-    raise unittest.SkipTest("Install the torch extra for the DTU tools")
 
 from mvslib.neural.dtu import DTUReference,score_dtu_points
 

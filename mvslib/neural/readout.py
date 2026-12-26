@@ -35,3 +35,26 @@ def photometric_confidence(probability):
     slots = torch.arange(probability.shape[1], device=probability.device)[None,:,None,None]
     center = (probability * slots).sum(1, keepdim=True).floor()
     return (probability * ((slots >= center - 1) & (slots <= center + 2))).sum(1)
+
+
+@register("confidence", "peak")
+def peak_confidence(probability):
+    """Maximum posterior mass. The score is zero without support."""
+    return probability.max(1).values
+
+
+@register("confidence", "entropy")
+def entropy_confidence(probability):
+    """One minus normalized entropy over the nonzero posterior slots."""
+    entropy = -(probability * probability.clamp_min(1e-12).log()).sum(1)
+    count = (probability > 0).sum(1)
+    max_entropy = count.clamp_min(2).float().log()
+    return torch.where(count > 0,(1 - entropy/max_entropy).clamp(0,1),0)
+
+
+@register("regression", "local_peak_5")
+def local_peak_five(probability, candidates):
+    """Five-slot posterior expectation centered on the mode."""
+    slots = torch.arange(probability.shape[1],device=probability.device)[None,:,None,None]
+    weight = probability*((slots - probability.argmax(1,keepdim=True)).abs() <= 2)
+    return soft_argmin(weight,candidates) / weight.sum(1).clamp_min(1e-12)

@@ -1,0 +1,19 @@
+base: ../experiments/casmvsnet_fixture.yaml
+baseline: fpn_variance
+arms:
+  fpn_variance: {}
+  fpn_groupwise:
+    matching: groupwise_correlation
+    aggregation: weighted
+  uniform:
+    hypothesis: uniform
+  uncertainty:
+    hypothesis: adaptive
+  peak_window_three:
+    regression: local_peak
+  peak_window_five:
+    regression: local_peak_5
+  confidence_peak:
+    confidence: peak
+  confidence_entropy:
+    confidence: entropy

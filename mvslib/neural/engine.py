@@ -42,10 +42,12 @@ def _save_checkpoint(path, state):
     pending.replace(path)
 
 
-def train(config, roots, out, *, device="cpu", resume=None):
+def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
     out = Path(out)
     device = _device(device)
     seed = config.get("seed",0)
+    if type(seed) is not int or not 0 <= seed < 2**63:
+        raise ValueError("Seed must be a nonnegative 63-bit integer")
     torch.manual_seed(seed)
     roots = tuple(Path(root) for root in roots)
     if not roots or len({root.resolve() for root in roots}) != len(roots):
@@ -98,7 +100,7 @@ def train(config, roots, out, *, device="cpu", resume=None):
         elif saved["cuda_rng"] is not None:
             raise ValueError("Exact continuation of a CUDA checkpoint requires CUDA")
     out.mkdir(parents=True,exist_ok=False)
-    save_json(out/"config.json",config)
+    save_json(out/"config.json",{**config,"seed":seed})
     save_json(out/"inputs.json",manifest)
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
@@ -156,6 +158,10 @@ def train(config, roots, out, *, device="cpu", resume=None):
             ref=scene.refs[index], loss_m=loss.item(),
             depth_mae_mm=1000*abs_error.item()/count.item(), valid_pixels=count.item(),
         ))
+        with (out/"steps.jsonl").open("a") as journal:
+            journal.write(json.dumps(history[-1],allow_nan=False)+"\n")
+        if event_sink is not None:
+            event_sink(dict(history[-1]))
         if (step+1) % save_every == 0 or step+1 == steps:
             _save_checkpoint(out/"model.ckpt",dict(
                 format=1, spec=train_spec, inputs=manifest, step=step+1,
@@ -165,7 +171,7 @@ def train(config, roots, out, *, device="cpu", resume=None):
             ))
             save_json(out/"training.json",history)
     report = dict(
-        software_version=__version__, model=name, steps=steps, initial_step=start,
+        software_version=__version__, model=name, seed=seed, steps=steps, initial_step=start,
         elapsed_s=perf_counter()-started, checkpoint_sha256=digest(out/"model.ckpt"),
         **_stats(model,device),
     )

@@ -93,3 +93,24 @@ See the [module contracts](docs/MODULES.md) for adding components and the [adapt
 The separation of components and experiment commands is inspired by [PFLlib](https://github.com/TsingZ0/PFLlib). [Awesome-MVS](https://github.com/walsvid/Awesome-MVS) and [Awesome-Learning-MVS](https://github.com/XYZ-qiyh/Awesome-Learning-MVS) helped locate primary papers. [RobustMVD](https://github.com/lmb-freiburg/robustmvd) is a related reference for multi-view depth evaluation. See [contribution guidelines](CONTRIBUTING.md) for inclusion criteria.
 
 External papers, repositories, datasets, and weights remain subject to their own terms. This repository contains independently written code and metadata. No redistribution license for third-party content is implied. No project-wide open-source license has been selected yet.
+
+## Author checkpoints and controlled experiments
+
+See the [author semantics audit](docs/AUTHOR_PARITY.md) for strict CasMVSNet checkpoint conversion, numerical comparison and the separate original TensorFlow MVSNet entry. Run the [matched cascade matrix](configs/ablations/matched_cascade.yaml) to retrain eight component arms under shared settings.
+
+```bash
+python -m mvslib demo runs/train-texture
+python -m mvslib demo runs/score-texture --seed 17
+python tools/ablate.py --matrix configs/ablations/matched_cascade.yaml \
+  --train-scene runs/train-texture --score-scene runs/score-texture \
+  --reference runs/score-texture/reference.npy --out runs/cascade-matrix
+python tools/visualize.py --image runs/score-texture/images/00000011.png \
+  --prediction runs/cascade-matrix/fpn_variance/prediction/00000011.npz \
+  --out runs/cascade-view11.png
+```
+
+For live experiment logging, install `.[torch,logging]` and add `--tensorboard` to `tools/train.py`. Each run also writes a line-delimited `steps.jsonl` journal. The native training engine accepts an optional event sink for other loggers.
+
+![Synthetic cascade prediction rendered from an actual CPU run](docs/assets/synthetic-cascade-run.png)
+
+[Development roadmap](docs/ROADMAP.md) · [License options](docs/LICENSE_OPTIONS.md)

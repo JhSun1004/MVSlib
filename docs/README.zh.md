@@ -51,3 +51,9 @@ python tools/evaluate.py --cloud runs/mvsnet-recon/fusion/cloud.ply \
 - 参考 RGB 网格上的深度和置信度可独立导出，公共融合在毫米单位下执行双向几何验证。诊断支持深度 MAE 和覆盖率、点云 accuracy/completeness/overall、precision/recall/F，以及相同参考查询的增益和损失。正式 DTU 评价和 RobustMVD 评价使用各自冻结的输入与官方评分流程。
 
 [架构图和完整张量协议](PYTORCH.md) · [逐方法模块矩阵](METHOD_MATRIX.md) · [仓库审计与许可证选项](REPOSITORY_AUDIT.md) · [真实 GPU 验收合同](GPU_ACCEPTANCE.md)
+
+## 作者权重、消融与训练记录
+
+CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填充、候选轴及三阶段权重。可执行的权重转换与逐级对照见[作者语义审计](AUTHOR_PARITY.md)。原版 MVSNet 的 TensorFlow 恢复入口需安装作者环境。现有原生 MVSNet 以自己的 checkpoint 训练和推理。
+
+`tools/ablate.py` 读取统一 YAML 矩阵，对 FPN 方差、组相关、均匀候选、不确定候选、三槽／五槽局部读出及两种置信度配置分别重新训练。使用同一评分场景、参考查询和融合参数输出绝对结果与配对差值。合成示例在 [README](../README.md#author-checkpoints-and-controlled-experiments)。训练输出 `steps.jsonl`，安装 `.[torch,logging]` 后可用 `--tensorboard`。

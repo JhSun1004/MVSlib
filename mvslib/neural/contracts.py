@@ -98,3 +98,39 @@ class Prediction:
     depth: Tensor
     confidence: Tensor
     stages: tuple[StagePrediction, ...] = ()
+
+
+def collate_mvs(samples):
+    """Collate singleton reference batches with variable view counts for DataLoader/DDP."""
+    if not samples:
+        raise ValueError("Expected at least one reference sample")
+    height,width = samples[0].rgb.shape[-2:]
+    max_views = max(x.rgb.shape[1] for x in samples)
+    prepared = []
+    for x in samples:
+        x.validate()
+        if x.rgb.shape[0] != 1 or x.rgb.shape[-2:] != (height,width):
+            raise ValueError("Collate requires singleton batches on a common RGB grid")
+        if (x.target is None) != (samples[0].target is None):
+            raise ValueError("Use distinct labeled and inference batches")
+        pad = max_views-x.rgb.shape[1]
+
+        def views(array,value=0):
+            return torch.cat((array,array.new_full((1,pad,*array.shape[2:]),value)),dim=1)
+
+        pixels = x.pixel_valid
+        if pixels is None:
+            pixels = x.view_valid[:,:,None,None].expand(-1,-1,height,width)
+        target_valid = x.target_valid
+        if target_valid is None and x.target is not None:
+            target_valid = x.target.isfinite() & (x.target > 0)
+        prepared.append(MVSBatch(
+            views(x.rgb),views(x.K),views(x.world_to_camera),x.bounds,
+            views(x.view_ids,-1),views(x.view_valid,False),views(pixels,False),
+            x.target,target_valid,
+        ))
+    return MVSBatch(**{
+        f.name: torch.cat([getattr(x,f.name) for x in prepared],dim=0)
+        if getattr(prepared[0],f.name) is not None else None
+        for f in fields(MVSBatch)
+    })

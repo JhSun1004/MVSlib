@@ -70,11 +70,14 @@ def main():
     checkpoint = parser.add_mutually_exclusive_group(required=True)
     checkpoint.add_argument("--checkpoint",type=Path)
     checkpoint.add_argument("--untrained-smoke",action="store_true")
+    parser.add_argument("--sha256",help="Require this SHA-256 when loading an author checkpoint")
     parser.add_argument("--device",choices=("cpu","cuda"),default="cpu")
     parser.add_argument("--threads",type=int,default=2)
     parser.add_argument("--sources",type=int,default=2)
     parser.add_argument("--seed",type=int,default=123)
     args = parser.parse_args()
+    if args.sha256 and args.checkpoint is None:
+        parser.error("--sha256 requires --checkpoint")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     _verify(args.repo,args.model)
@@ -83,9 +86,14 @@ def main():
     weight_sha = None
     if args.checkpoint is not None:
         weight_sha = digest(args.checkpoint)
+        if args.sha256 and weight_sha != args.sha256.lower():
+            raise ValueError("Author checkpoint SHA-256 mismatch")
         payload = torch.load(args.checkpoint,map_location="cpu",weights_only=True)
         weights = payload.get("model",payload)
-        model.load_state_dict({k.removeprefix("module."):w for k,w in weights.items()},strict=True)
+        state = {k.removeprefix("module."):w for k,w in weights.items()}
+        if len(state) != len(weights):
+            raise ValueError("Duplicate author checkpoint keys after prefix normalization")
+        model.load_state_dict(state,strict=True)
     data = dict(unit="mm",sources=args.sources)
     scene = CalibratedScene(args.scene,**data)
     args.out.mkdir(parents=True,exist_ok=False)

@@ -56,9 +56,9 @@ def load_former(repo,checkpoint,*,attention_backend="torch-sdpa"):
     holder = saved["config"]
     config = holder if isinstance(holder,dict) else holder._config
     arch = config["arch"]
-    if arch["type"] not in {"DINOv2MVSNet"}:
-        raise ValueError(f"Unsupported MVSFormer++ author architecture {arch['type']}")
     options = copy.deepcopy(arch["args"])
+    if options.get("model_type") != "DINOv2-base":
+        raise ValueError(f"Unsupported MVSFormer++ author architecture {options.get('model_type')}")
     # The full checkpoint restores DINOv2. The constructor's optional separate
     # pre-initialization is redundant and can depend on a training machine path.
     options["vit_path"] = ""
@@ -86,7 +86,7 @@ def load_former(repo,checkpoint,*,attention_backend="torch-sdpa"):
             raise ValueError(f"Duplicate author checkpoint key {key}")
         state[key] = value
     model.load_state_dict(state,strict=True)
-    return model,dict(architecture=arch["type"],normalized_key_count=len(state),positional_cache_keys=ignored,
+    return model,dict(architecture="DINOv2MVSNet",normalized_key_count=len(state),positional_cache_keys=ignored,
                       stage_depth_counts=list(model.ndepths),inverse_depth=bool(model.inverse_depth),
                       attention_backend=attention_backend)
 

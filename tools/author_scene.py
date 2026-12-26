@@ -43,7 +43,10 @@ def _cascade_oracle(oracle,rgb,projections,axis):
         layer.register_forward_hook(lambda _layer,_inputs,out:logits.append(out[:,0]))
         for layer in oracle.cost_regularization
     ]
-    reg = oracle.DepthNet.register_forward_pre_hook(lambda _layer,inputs:candidates.append(inputs[2]))
+    def capture_axis(_layer,inputs,kwargs):
+        candidates.append(kwargs["depth_values"] if "depth_values" in kwargs else inputs[2])
+
+    reg = oracle.DepthNet.register_forward_pre_hook(capture_axis,with_kwargs=True)
     try:
         result = oracle(rgb,projections,axis)
     finally:

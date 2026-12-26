@@ -76,6 +76,7 @@ class StagePrediction:
     view_support [B,V-1,D,h,w] follows the original source slot order.
     proposal_valid records validity before matching. Optional evidence has
     shape [B,V-1,C_or_G,D,h,w], with unsupported entries set to zero.
+    Retained features follow [B,V,C,h,w]; pre_regularization is [B,C_or_G,D,h,w].
     """
 
     stride: int
@@ -89,6 +90,8 @@ class StagePrediction:
     confidence: Tensor
     proposal_valid: Tensor
     evidence: Tensor | None = None
+    features: Tensor | None = None
+    pre_regularization: Tensor | None = None
 
 
 @dataclass(frozen=True)

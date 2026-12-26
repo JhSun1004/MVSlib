@@ -23,17 +23,19 @@ def delta(first, second):
                 equal_fraction=float(np.count_nonzero(error == 0)/error.size))
 
 
-def compare(first, second):
+def compare(first, second, *, allow_subset=False):
     a, b = (read_json(p/"run.json") for p in (first,second))
     for name in ("checkpoint_sha256","revision","model","torch_version","device"):
         if a[name] != b[name]:
             raise ValueError(f"Mismatched {name}")
     if any(read_json(first/file) != read_json(second/file) for file in ("inputs.json","config.json")):
         raise ValueError("Input identity or scene config differs")
-    if [(v["ref"],v["sources"]) for v in a["views"]] != [(v["ref"],v["sources"]) for v in b["views"]]:
+    right_refs = {v["ref"] for v in b["views"]}
+    left = [v for v in a["views"] if not allow_subset or v["ref"] in right_refs]
+    if [(v["ref"],v["sources"]) for v in left] != [(v["ref"],v["sources"]) for v in b["views"]]:
         raise ValueError("Physical views or source order differ")
     stages, outputs = {}, {}
-    for row in a["views"]:
+    for row in left:
         ref = row["ref"]
         stem = f"{ref:08d}.npz"
         with np.load(first/stem) as x, np.load(second/stem) as y:
@@ -67,8 +69,9 @@ def main():
     parser.add_argument("first",type=Path)
     parser.add_argument("second",type=Path)
     parser.add_argument("out",type=Path)
+    parser.add_argument("--allow-subset",action="store_true",help="Allow the second arm to use an ordered subset")
     args = parser.parse_args()
-    save_json(args.out,compare(args.first,args.second))
+    save_json(args.out,compare(args.first,args.second,allow_subset=args.allow_subset))
 
 
 if __name__ == "__main__":

@@ -120,6 +120,7 @@ class PlaneSweepNet(nn.Module):
             diagnostics = torch.where(support[:,:,None],evidence,0) if self.retain_evidence else None
             previous = StagePrediction(
                 stride,K,z,valid,support,logits,probability,depth,confidence,proposal_valid,diagnostics,
+                feat if self.retain_evidence else None,cost if self.retain_evidence else None,
             )
             stages.append(previous)
 

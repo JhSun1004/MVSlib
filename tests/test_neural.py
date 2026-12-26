@@ -129,6 +129,9 @@ class NeuralPipeline(unittest.TestCase):
                 self.assertEqual(len(result.stages),len(depths))
                 for stage in result.stages:
                     self.assertEqual(stage.evidence.shape[1],2)
+                    self.assertEqual(stage.features.shape[1],3)
+                    self.assertEqual(stage.pre_regularization.shape[2:],stage.logits.shape[1:])
+                    self.assertTrue((stage.evidence.masked_select(~stage.view_support[:,:,None])==0).all())
                     self.assertTrue(torch.isfinite(stage.logits).all())
                     torch.testing.assert_close(stage.probability.sum(1),stage.candidate_valid.any(1).float())
                 loss,_,count = depth_supervision(batch,result)
@@ -249,6 +252,34 @@ class NeuralPipeline(unittest.TestCase):
         self.assertEqual(score["thresholds"][0]["new"],1)
         self.assertEqual(score["thresholds"][0]["lost"],1)
         self.assertEqual(score["thresholds"][0]["net"],0)
+
+    def test_plugin_loss_and_parameter_group_survive_resume(self):
+        @register("loss","test_scaled_depth")
+        def scaled_depth(batch,prediction,scale):
+            loss,error,count = depth_supervision(batch,prediction)
+            return scale*loss,error,count
+
+        config = dict(
+            model="mvsnet",seed=123,model_options=dict(depths=[8],**self.options),
+            data=dict(sources=2),training=dict(
+                steps=2,loss="test_scaled_depth",scale=2,freeze=["extract"],
+                parameter_groups=[dict(prefix="regularize",lr=.002)],
+            ),
+        )
+        torch.manual_seed(123)
+        initial = build_model("mvsnet",**config["model_options"]).state_dict()
+        train(config,[self.scene],self.root/"grouped")
+        checkpoint = self.root/"grouped/model.ckpt"
+        config["training"]["steps"] = 3
+        report = train(config,[self.scene],self.root/"grouped-resume",resume=checkpoint)
+        final = torch.load(self.root/"grouped-resume/model.ckpt",weights_only=True)
+        self.assertEqual(report["initial_step"],2)
+        self.assertEqual(final["optimizer"]["param_groups"][0]["lr"],.002)
+        for name in dict(build_model("mvsnet",**config["model_options"]).named_parameters()):
+            if name.startswith("extract."):
+                torch.testing.assert_close(final["model"][name],initial[name],rtol=0,atol=0)
+        self.assertTrue(any(not torch.equal(initial[n],w) for n,w in final["model"].items()
+                            if n.startswith("regularize.")))
 
     def test_small_sample_overfit_resume_export_and_fusion(self):
         config = dict(

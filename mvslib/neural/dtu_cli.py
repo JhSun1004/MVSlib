@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from ..benchmark import digest,read_cloud,save_json
-from .dtu import DTUReference,score_dtu_points
+from .dtu import DTUComparison,DTUReference
 
 
 def main(argv=None):
@@ -25,6 +25,7 @@ def main(argv=None):
         p.error("Arm names must be distinct identifiers and include --baseline")
     reference=DTUReference.read(args.laser,args.obs_mask,args.ground_plane)
     baseline=read_cloud(args.arm[names.index(args.baseline)][1])
+    comparison=DTUComparison(baseline,reference,workers=args.workers)
     results={}
     flat=[]
     for name,path,pred_report,fuse_report in args.arm:
@@ -34,7 +35,7 @@ def main(argv=None):
         actual=digest(path)
         if fusion.get("cloud_sha256")!=actual or fusion.get("points")!=len(cloud):
             raise ValueError(f"Cloud identity differs from its fusion report for {name}")
-        scores=score_dtu_points(cloud,reference,baseline=baseline,workers=args.workers)
+        scores=comparison.score(cloud)
         runtime=dict(parameters=meta.get("parameters"),device=meta.get("device"),
                      peak_cuda_allocated_bytes=meta.get("peak_cuda_allocated_bytes"),
                      inference_s=meta.get("inference_s"),fusion_s=fusion.get("fusion_s"),

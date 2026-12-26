@@ -75,6 +75,8 @@ def main():
     parser.add_argument("--threads",type=int,default=2)
     parser.add_argument("--sources",type=int,default=2)
     parser.add_argument("--seed",type=int,default=123)
+    parser.add_argument("--interval-scale",type=float,default=1.,
+                        help="Explicit scale of the camera depth interval; use the same value for common-bound comparisons")
     args = parser.parse_args()
     if args.sha256 and args.checkpoint is None:
         parser.error("--sha256 requires --checkpoint")
@@ -94,7 +96,7 @@ def main():
         if len(state) != len(weights):
             raise ValueError("Duplicate author checkpoint keys after prefix normalization")
         model.load_state_dict(state,strict=True)
-    data = dict(unit="mm",sources=args.sources)
+    data = dict(unit="mm",sources=args.sources,depth_count=192,interval_scale=args.interval_scale)
     scene = CalibratedScene(args.scene,**data)
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"inputs.json",scene.inputs)

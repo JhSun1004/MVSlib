@@ -42,7 +42,7 @@ python tools/fuse_cascade_author.py --repo path/to/cascade-stereo \
   --confidence 0.9 --votes 2
 ```
 
-The example executes the original `homo_warping` through the pinned author graph with explicit historical corner handling. The reference oracle records all stages on the same RGB, cameras and input axis. The per-reference report compares candidate values, logits, probability, depth and confidence. The optional normal fusion runner uses the pinned author's round-trip reprojection and bilinear source depth test with its 1-pixel and 1% relative depth thresholds. It averages the accepted source depths with the reference depth. Common fusion uses the MVSlib-engine geometry and absolute depth checks. Keep the two protocols labelled.
+CasMVSNet defaults to CUDA FP32 convolution and matrix math with TF32 disabled for both graphs. Use `--cas-kernels runtime-default` to audit an unmodified kernel configuration or `--cas-kernels aten` for a convolution-backend control. The run report records the actual settings. The example executes the original `homo_warping` through the pinned author graph with explicit historical corner handling. The reference oracle records all stages on the same RGB, cameras and input axis. The per-reference report compares candidate values, logits, probability, depth and confidence. The optional normal fusion runner uses the pinned author's round-trip reprojection and bilinear source depth test with its 1-pixel and 1% relative depth thresholds. It averages the accepted source depths with the reference depth. Common fusion uses the MVSlib-engine geometry and absolute depth checks. Keep the two protocols labelled.
 
 ## MVSFormer++ weights and stages
 

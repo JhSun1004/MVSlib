@@ -75,11 +75,17 @@ def main():
     p.add_argument("--oracle",action="store_true")
     p.add_argument("--bf16",action="store_true")
     p.add_argument("--attention-backend",choices=("torch-sdpa","flash-attn"),default="torch-sdpa")
+    p.add_argument("--cas-kernels",choices=("fp32","aten","runtime-default"),default="fp32",
+                   help="CasMVSNet CUDA FP32 math, ATen convolution control, or unmodified runtime defaults")
     args=p.parse_args()
     if (args.oracle and args.model!="casmvsnet") or (args.bf16 and (args.model!="mvsformerpp" or args.device!="cuda")):
         p.error("CasMVSNet oracle is FP32; --bf16 applies to CUDA MVSFormer++")
     torch.set_num_threads(2)
     device=torch.device(args.device)
+    if args.model=="casmvsnet" and device.type=="cuda" and args.cas_kernels!="runtime-default":
+        torch.backends.cuda.matmul.allow_tf32=False
+        torch.backends.cudnn.allow_tf32=False
+        torch.backends.cudnn.enabled=args.cas_kernels!="aten"
     sha=digest(args.checkpoint)
     if sha!=args.sha256.lower():
         raise ValueError("Checkpoint SHA-256 differs from the nominated artifact")
@@ -115,6 +121,12 @@ def main():
         protocol="author_checkpoint_calibrated_scene",model=args.model,revision=revision,
         checkpoint_sha256=sha,torch_version=str(torch.__version__),device=str(device),bf16=args.bf16,
         parameters=sum(x.numel() for x in model.parameters()),model_spec=info,views=[],
+        precision=dict(
+            cudnn_enabled=torch.backends.cudnn.enabled,
+            cudnn_allow_tf32=torch.backends.cudnn.allow_tf32,
+            cuda_matmul_allow_tf32=torch.backends.cuda.matmul.allow_tf32,
+            cas_kernels=args.cas_kernels if args.model=="casmvsnet" else None,
+        ),
     )
     if device.type=="cuda":
         torch.cuda.reset_peak_memory_stats(device)

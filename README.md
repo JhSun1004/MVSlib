@@ -15,6 +15,8 @@ MVSlib pairs a research index with an executable CPU reference pipeline. Plane s
 
 ## PyTorch development preview
 
+See the [v0.2 candidate release and upgrade guide](docs/RELEASE_CANDIDATE_V02.md) and [changelog](CHANGELOG.md).
+
 | Method | Implemented | Trained | Reproduced / official evaluation |
 |---|---|---|---|
 | MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Synthetic CPU and real CUDA TRAIN | Original TensorFlow reproduction and formal evaluation pending |
@@ -86,7 +88,7 @@ python -m unittest discover -s tests -v
 
 Fit learns one positive softmax temperature from per-camera `labels/00000000.npy` depth labels. It optimizes nearest-slot negative log likelihood. It changes confidence and expectation-based readouts, leaving the raw argmax unchanged. The two demo seeds change texture and share geometry. For research, use disjoint real training and evaluation scenes. The torch preview has its own train and reconstruction commands.
 
-See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. The legacy CPU path, synthetic neural training and command adapter fixtures have been exercised locally. Author-model end-to-end and CUDA benchmarks remain pending.
+See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. The legacy CPU path and synthetic neural training are covered by tests. See the [full-scene report](docs/FULL_SCENE_REPRODUCTION.md) for real CUDA TRAIN inference, fusion and independent diagnostics.
 
 ## Provenance and contribution
 

@@ -63,3 +63,7 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 [完整场景运行文档](FULL_SCENE_REPRODUCTION.md)包含固定作者版本、严格导入作者权重、同输入对照、阶段张量记录、彩色融合与独立激光 DTU 评价命令。训练场景结果单列为 TRAIN 工程复核。三维评分输入包含观察掩码和地平面，逐阈值输出固定查询增益和损失。
 
 [自定义代价正则教程](COMPONENT_TUTORIAL.md)可直接执行训练、重建和评分，说明深度候选、匹配、聚合、正则和读出替换后何时需重训。
+
+## v0.2 候选版
+
+[发布、安装及升级说明](RELEASE_CANDIDATE_V02.md)列出支持等级、已知限制和 wheel 安装方式。基础安装支持 CPU 重建和独立 DTU 点云评价。需要训练时安装 `torch` extra。可在仓库目录外使用安装后的命令，先准备需要的 YAML 与其继承文件。真实场景结果和输入协议见[复现报告](FULL_SCENE_REPRODUCTION.md)。

@@ -115,6 +115,10 @@ For live experiment logging, install `.[torch,logging]` and add `--tensorboard` 
 
 [Development roadmap](docs/ROADMAP.md) · [License options](docs/LICENSE_OPTIONS.md)
 
+## Full-scene reproducibility
+
+[Run pinned author models and score DTU point clouds](docs/FULL_SCENE_REPRODUCTION.md) · [Train a custom 3D cost regularizer](docs/COMPONENT_TUTORIAL.md) · [v0.2 release candidate notes](docs/RELEASE_CANDIDATE_V02.md)
+
 ## v0.3 model integration branch
 
-The [support matrix](docs/MODEL_SUPPORT.md) tracks independent evidence for native UCS-Net, the published PatchmatchNet checkpoint and the pinned GeoMVSNet forward adapter. MVSFormer++ remains available through the pinned external command path.
+The [support matrix](docs/MODEL_SUPPORT.md) tracks independent evidence for native UCS-Net, the published PatchmatchNet checkpoint and the pinned GeoMVSNet forward adapter. MVSFormer++ uses the [pinned author checkpoint runner](docs/FULL_SCENE_REPRODUCTION.md).

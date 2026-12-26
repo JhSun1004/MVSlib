@@ -21,7 +21,7 @@ Levels describe a specific implementation and verified protocol.
 | Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU optimizer updates, resume and fusion |
 | PatchmatchNet author integration | L3 | Actual published checkpoint loaded strictly, five-view complete synthetic forward |
 | GeoMVSNet author integration | L3 | Complete four-stage synthetic CPU forward with untrained weights |
-| MVSFormer++ | L1 | Pinned external command and export-format fixtures |
+| MVSFormer++ author integration | L3 | Strict author weights, four-stage trace, complete 49-view CUDA TRAIN inference and common fusion |
 | Remaining [indexed methods](METHOD_MATRIX.md) | L0 | Survey and provenance |
 
 No entry has reached L6. Real CUDA TRAIN diagnostics use a closed small-view subgraph, common fusion and fixed reference queries. Official partitions, original full-view preprocessing, author-specific fusion and scoring retain their own gates. Native UCS uses the common masked geometry and positive candidate floor, with its own parameter topology and training weights.

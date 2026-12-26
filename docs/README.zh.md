@@ -58,6 +58,12 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 
 `tools/ablate.py` 读取统一 YAML 矩阵，对 FPN 方差、组相关、均匀候选、不确定候选、三槽／五槽局部读出及两种置信度配置分别重新训练。使用同一评分场景、参考查询和融合参数输出绝对结果与配对差值。合成示例在 [README](../README.md#author-checkpoints-and-controlled-experiments)。训练输出 `steps.jsonl`，安装 `.[torch,logging]` 后可用 `--tensorboard`。
 
+## 完整场景复现与自定义组件
+
+[完整场景运行文档](FULL_SCENE_REPRODUCTION.md)包含固定作者版本、严格导入作者权重、同输入对照、阶段张量记录、彩色融合与独立激光 DTU 评价命令。训练场景结果单列为 TRAIN 工程复核。三维评分输入包含观察掩码和地平面，逐阈值输出固定查询增益和损失。
+
+[自定义代价正则教程](COMPONENT_TUTORIAL.md)可直接执行训练、重建和评分，说明深度候选、匹配、聚合、正则和读出替换后何时需重训。
+
 ## v0.3 模型覆盖
 
-原生 UCS-Net 变体在合成 CPU 场景完成训练和恢复。PatchmatchNet 使用已发布作者权重完成完整前向，GeoMVSNet 完成未训练权重的完整前向。MVSFormer++ 处于作者命令适配级。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。
+原生 UCS-Net 变体在合成 CPU 场景完成训练和恢复。PatchmatchNet 使用已发布作者权重完成完整前向，GeoMVSNet 完成未训练权重的完整前向。MVSFormer++ 已通过严格加载作者权重及完整四级 CUDA 前向。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。

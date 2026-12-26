@@ -114,3 +114,7 @@ For live experiment logging, install `.[torch,logging]` and add `--tensorboard` 
 ![Synthetic cascade prediction rendered from an actual CPU run](docs/assets/synthetic-cascade-run.png)
 
 [Development roadmap](docs/ROADMAP.md) · [License options](docs/LICENSE_OPTIONS.md)
+
+## v0.3 model integration branch
+
+The [support matrix](docs/MODEL_SUPPORT.md) tracks independent evidence for native UCS-Net, the published PatchmatchNet checkpoint and the pinned GeoMVSNet forward adapter. MVSFormer++ remains available through the pinned external command path.

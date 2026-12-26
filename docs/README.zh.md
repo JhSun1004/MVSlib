@@ -57,3 +57,7 @@ python tools/evaluate.py --cloud runs/mvsnet-recon/fusion/cloud.ply \
 CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填充、候选轴及三阶段权重。可执行的权重转换与逐级对照见[作者语义审计](AUTHOR_PARITY.md)。原版 MVSNet 的 TensorFlow 恢复入口需安装作者环境。现有原生 MVSNet 以自己的 checkpoint 训练和推理。
 
 `tools/ablate.py` 读取统一 YAML 矩阵，对 FPN 方差、组相关、均匀候选、不确定候选、三槽／五槽局部读出及两种置信度配置分别重新训练。使用同一评分场景、参考查询和融合参数输出绝对结果与配对差值。合成示例在 [README](../README.md#author-checkpoints-and-controlled-experiments)。训练输出 `steps.jsonl`，安装 `.[torch,logging]` 后可用 `--tensorboard`。
+
+## v0.3 模型覆盖
+
+原生 UCS-Net 变体在合成 CPU 场景完成训练和恢复。PatchmatchNet 使用已发布作者权重完成完整前向，GeoMVSNet 完成未训练权重的完整前向。MVSFormer++ 处于作者命令适配级。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。

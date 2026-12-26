@@ -1,0 +1,12 @@
+model: ucsnet
+feature: ucs_unet
+hypothesis: ucs_uncertainty
+aggregation: variance
+regularizer: costregnet
+regression: soft_argmin
+data:
+  unit: mm
+  sources: 4
+training:
+  kind: smooth_l1
+  stage_weights: [0.5, 1.0, 2.0]

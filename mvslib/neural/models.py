@@ -157,6 +157,17 @@ def casmvsnet(*, depths=(48,32,8), interval_ratios=(4,2,1), feature="fpn",
     )
 
 
+@register("model", "ucsnet")
+def ucsnet(*, depths=(64,32,8), feature="ucs_unet", hypothesis="ucs_uncertainty",
+           matching="identity", aggregation="variance", regularizer="costregnet",
+           regression="soft_argmin", **options):
+    return PlaneSweepNet(
+        strides=(4,2,1),depths=depths,interval_ratios=(1,1,1),feature=feature,
+        hypothesis=hypothesis,matching=matching,aggregation=aggregation,
+        regularizer=regularizer,regression=regression,**options,
+    )
+
+
 def build_model(name, **options):
     """A registered model can implement any graph accepting MVSBatch and returning Prediction."""
     return resolve("model",name)(**options)

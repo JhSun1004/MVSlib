@@ -1,0 +1,15 @@
+extends: ../models/ucsnet.yaml
+seed: 123
+model_options:
+  depths: [12, 8, 6]
+  width: 4
+  regularizer_width: 4
+  regularizer_levels: 2
+data:
+  sources: 2
+training:
+  steps: 40
+  lr: 0.002
+fusion:
+  votes: 1
+  z_threshold: 12

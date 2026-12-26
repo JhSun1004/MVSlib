@@ -66,3 +66,25 @@ def adaptive(bounds, count, size, previous=None, interval_ratio=None, stride=1):
     min_width = (bounds[:,1] - bounds[:,0])[:,None,None] / 100
     half_width = torch.maximum(2 * variance.clamp_min(1e-12).sqrt(), min_width)
     return _centered(bounds, count, center, half_width, valid)
+
+
+@register("hypothesis", "ucs_uncertainty")
+def ucs_uncertainty(bounds,count,size,previous=None,interval_ratio=None,stride=1):
+    """Detached posterior mean ± 1.5 standard deviations for the native UCS graph."""
+    if previous is None:
+        return uniform(bounds,count,size)
+    probability = previous.probability.detach()
+    depths = previous.candidates.detach()
+    center = previous.depth.detach()
+    deviation = (probability*(depths-center[:,None]).square()).sum(1).sqrt()
+    s = previous.stride
+    mass = resample_map(previous.candidate_valid.any(1).float(),size,s,stride)
+    valid = mass > 0
+    support = mass.clamp_min(1e-6)
+    center = resample_map(center,size,s,stride) / support
+    width = 1.5 * resample_map(deviation,size,s,stride) / support
+    # A saturated posterior still needs distinct, positive candidate slots.
+    width = torch.maximum(width,center.abs().clamp_min(.01)*1e-5)
+    lower = torch.maximum(center-width,center.new_tensor(1e-6))
+    axis = _axis(lower,center+width,count)
+    return torch.where(valid[:,None],axis,uniform(bounds,count,size))

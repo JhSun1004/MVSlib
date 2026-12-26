@@ -125,6 +125,17 @@ class NeuralPipeline(unittest.TestCase):
                 loss.backward()
                 self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
                 self.assertGreater(sum(p.grad.abs().sum().item() for p in model.extract.parameters()),0)
+    def test_ucsnet_uncertainty_and_unet_backward(self):
+        batch = self.data[2]
+        model = build_model("ucsnet",depths=[8,6,4],**self.options)
+        result = model(batch)
+        self.assertEqual([stage.stride for stage in result.stages],[4,2,1])
+        self.assertEqual([stage.candidates.requires_grad for stage in result.stages],[False]*3)
+        loss,_,count = depth_supervision(batch,result)
+        self.assertGreater(count.item(),0)
+        loss.backward()
+        self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
+
     def test_uncertainty_axis_is_spatial_and_ordered(self):
         axis = torch.tensor([.5,.75,1.])[None,:,None,None].expand(1,3,1,2)
         probability = torch.tensor([[.9,0],[.1,.1],[0,.9]])[None,:,None]

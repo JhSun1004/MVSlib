@@ -61,6 +61,17 @@ class Geometry(unittest.TestCase):
         scaled = scale_intrinsics(K,.25,.5)
         torch.testing.assert_close(scaled[0,:2,2],torch.tensor([.25,1.]))
 
+    def test_author_flash_layout_sdpa_matches_unfused_attention(self):
+        from mvslib.neural.author_former import flash_layout_sdpa
+
+        rng = torch.Generator().manual_seed(29)
+        q = torch.randn((1,7,2,4),generator=rng,dtype=torch.float64)
+        k,v = [torch.randn((1,9,2,4),generator=rng,dtype=torch.float64) for _ in range(2)]
+        scale = .23
+        expected = torch.einsum("blhu,bmhu->bhlm",q,k).mul(scale).softmax(-1)
+        output = torch.einsum("bhlm,bmhu->blhu",expected,v)
+        torch.testing.assert_close(flash_layout_sdpa(q,k,v,softmax_scale=scale),output,atol=1e-12,rtol=1e-12)
+
     def test_variance_interior_matches_published_population_formula(self):
         # Shared interior where all author plane-sweep projections are valid.
         x = torch.arange(1,25,dtype=torch.float32).reshape(1,3,2,2,1,2)

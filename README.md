@@ -114,3 +114,7 @@ For live experiment logging, install `.[torch,logging]` and add `--tensorboard` 
 ![Synthetic cascade prediction rendered from an actual CPU run](docs/assets/synthetic-cascade-run.png)
 
 [Development roadmap](docs/ROADMAP.md) · [License options](docs/LICENSE_OPTIONS.md)
+
+## Full-scene reproducibility
+
+[Run pinned author models and score DTU point clouds](docs/FULL_SCENE_REPRODUCTION.md) · [Train a custom 3D cost regularizer](docs/COMPONENT_TUTORIAL.md) · [v0.2 release candidate notes](docs/RELEASE_CANDIDATE_V02.md)

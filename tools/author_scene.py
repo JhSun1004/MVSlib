@@ -175,7 +175,16 @@ def main():
     report["inference_s"]=sum(v["seconds"] for v in report["views"])
     report["oracle_inference_s"]=sum(v.get("oracle_seconds",0) for v in report["views"]) if oracle else None
     report["peak_cuda_allocated_bytes"]=torch.cuda.max_memory_allocated(device) if device.type=="cuda" else None
+    report["allocation_scope"] = "native_and_oracle" if oracle else "single_model"
     save_json(args.out/"run.json",report)
+    if oracle:
+        save_json(oracle_dir/"run.json",dict(
+            protocol="pinned_casmvsnet_oracle",model="casmvsnet",revision=revision,
+            checkpoint_sha256=sha,device=str(device),parameters=sum(p.numel() for p in oracle.parameters()),
+            inference_s=report["oracle_inference_s"],allocation_scope=report["allocation_scope"],
+            peak_cuda_allocated_bytes=report["peak_cuda_allocated_bytes"],
+            views=[dict(ref=v["ref"],sources=v["sources"],seconds=v["oracle_seconds"]) for v in report["views"]],
+        ))
 
 
 if __name__=="__main__":

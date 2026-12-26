@@ -25,9 +25,12 @@ def main():
     parser.add_argument("--first-steps",type=int,default=20)
     parser.add_argument("--steps",type=int,default=80)
     parser.add_argument("--cas-author-checkpoint",type=Path)
+    parser.add_argument("--amp",action="store_true",help="Use CUDA FP16 autocast for the native training controls")
     args = parser.parse_args()
     if not 0 < args.first_steps < args.steps <= 120:
         parser.error("Use a bounded training schedule with a positive resume interval")
+    if args.amp and args.device != "cuda":
+        parser.error("--amp requires CUDA")
     torch.set_num_threads(2)
     args.out.mkdir(parents=True,exist_ok=False)
     device = torch.device(args.device)
@@ -37,7 +40,7 @@ def main():
     gpu = torch.cuda.get_device_properties(device) if device.type == "cuda" else None
     record = dict(
         state="RUNNING",protocol="calibrated_train_engineering",torch=str(torch.__version__),
-        device=str(device),cuda_version=torch.version.cuda,gpu_name=gpu.name if gpu else None,
+        device=str(device),amp_training=args.amp,cuda_version=torch.version.cuda,gpu_name=gpu.name if gpu else None,
         gpu_memory_bytes=gpu.total_memory if gpu else None,arms={},
     )
     save_json(args.out/"STATUS.json",record)
@@ -55,7 +58,7 @@ def main():
         for name in ("mvsnet","casmvsnet"):
             config = load_config(ROOT/f"configs/experiments/{name}_fixture.yaml")
             config["data"] = base
-            config["training"].update(steps=args.first_steps,capture_step_stats=True)
+            config["training"].update(steps=args.first_steps,capture_step_stats=True,amp=args.amp)
             # Keep inference and fusion settings identical across both native arms.
             config["fusion"] = dict(votes=1,z_threshold=12,pixel_threshold=1)
             initial = args.out/name/"start"

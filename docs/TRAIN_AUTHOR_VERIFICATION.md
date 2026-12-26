@@ -53,3 +53,17 @@ To isolate a one-reference control, use `--only-refs 18 --trace-refs 18 --trace-
 The native UCS-Net variant used 10 initial and 30 resumed optimizer steps on five real TRAIN references at 256×192, with no pretrained initialization. The mean training MAE over the first five steps was 60.617 mm and over the final five steps was 17.816 mm. Inference on the training references yielded 27.708 mm aligned depth MAE and 64,186 fused points. This establishes training and recovery. Generalization and original UCS-Net weight compatibility remain open.
 
 GeoMVSNet reloaded the author DTU checkpoint with strict mapping. A single-reference comparison through the pinned author DataParallel graph showed zero P99 and a 27.327 mm maximum depth difference with the exact common input tensors. Independently repacking the physical cameras exposed sensitivity to approximately 0.000061 mm of translation rounding. This path remains L3 pending tighter error attribution and a broader numerical equivalence criterion. The controlled MVSFormer++ backend comparison also records a nonzero tail, so the integration remains L3 pending a numerical acceptance threshold and original-protocol comparison.
+
+## Common-bound fusion and independent DTU score
+
+All five rows use the same depth limits, ordered source graph, fusion thresholds and fixed laser-reference population. F values are fractions. Timing is the sum of synchronized forward calls, followed by CPU fusion time. Peak CUDA memory is PyTorch allocated bytes rounded to MiB. The cached baseline queries reproduced the previous evaluator outputs on the identical Cas cloud.
+
+| Arm | Points | Accuracy (mm) | Completeness (mm) | Overall (mm) | F@0.5 mm | F@1 mm | F@2 mm | F@4 mm | Forward / fusion (s) | Peak CUDA (MiB) | Parameters |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CasMVSNet FPN | 6,026,965 | 0.32989 | 0.21683 | 0.27336 | 0.91094 | 0.97916 | 0.99315 | 0.99693 | 1.619 / 4.562 | 962 | 934,304 |
+| MVSFormer++ SDPA | 6,069,948 | 0.39246 | 0.22796 | 0.31021 | 0.86061 | 0.96841 | 0.99297 | 0.99670 | 3.165 / 5.029 | 900 | 126,054,413 |
+| MVSFormer++ FlashAttention | 6,069,791 | 0.39250 | 0.22799 | 0.31024 | 0.86049 | 0.96840 | 0.99296 | 0.99669 | 3.238 / 5.213 | 900 | 126,054,413 |
+| PatchmatchNet | 5,910,637 | 0.45779 | 0.24075 | 0.34927 | 0.81761 | 0.95300 | 0.99028 | 0.99661 | 1.279 / 4.588 | 173 | 222,632 |
+| GeoMVSNet | 3,563,740 | 1.12840 | 0.29585 | 0.71213 | 0.68595 | 0.86358 | 0.94668 | 0.96912 | 2.428 / 4.914 | 572 | 15,306,124 |
+
+MVSFormer++ FlashAttention produced 157 fewer fused points and a +0.000032 mm overall difference relative to SDPA. At 1 mm, SDPA covered 5,873 new laser queries and lost 2,120 versus Cas, while FlashAttention covered 5,873 and lost 2,130. The FPN baseline reuses an existing prediction report and its peak allocation follows that report's original scope. The timings describe these runs on one device. They should travel with their numerical settings, checkpoint, training split and fusion recipe.

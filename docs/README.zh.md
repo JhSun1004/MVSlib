@@ -67,3 +67,7 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 ## v0.3 模型覆盖
 
 原生 UCS-Net 变体在合成 CPU 场景完成训练和恢复。PatchmatchNet 使用已发布作者权重完成完整前向，GeoMVSNet 完成未训练权重的完整前向。MVSFormer++ 已通过严格加载作者权重及完整四级 CUDA 前向。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。
+
+## v0.2 候选版
+
+[发布、安装及升级说明](RELEASE_CANDIDATE_V02.md)列出支持等级、已知限制和 wheel 安装方式。基础安装支持 CPU 重建和独立 DTU 点云评价。需要训练时安装 `torch` extra。可在仓库目录外使用安装后的命令，先准备需要的 YAML 与其继承文件。真实场景结果和输入协议见[复现报告](FULL_SCENE_REPRODUCTION.md)。

@@ -16,7 +16,17 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: python tools/catalog.py && git diff --exit-code docs/PAPERS.md
-      - run: mvslib demo runs/example && mvslib run runs/example runs/base --reference runs/example/reference.npy
+      - name: Verify base wheel outside the repository
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/mvslib-wheels" .
+          python -m venv "$RUNNER_TEMP/mvslib-base"
+          source "$RUNNER_TEMP/mvslib-base/bin/activate"
+          python -m pip install "$RUNNER_TEMP"/mvslib-wheels/*.whl
+          python -c 'from importlib.util import find_spec; assert find_spec("torch") is None'
+          cd "$RUNNER_TEMP"
+          mvslib-dtu --help
+          mvslib demo mvslib-fixture
+          mvslib run mvslib-fixture mvslib-output --reference mvslib-fixture/reference.npy
   neural:
     runs-on: ubuntu-latest
     steps:

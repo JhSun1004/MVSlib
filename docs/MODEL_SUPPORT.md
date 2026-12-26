@@ -18,13 +18,13 @@ Levels describe a specific implementation and verified protocol.
 | Original TensorFlow MVSNet | L1 | Checkpoint shard preflight and author command staging; actual original runtime execution pending |
 | Native CasMVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
 | CasMVSNet author compatibility | L5 | Released FPN checkpoint, all three stages checked against the pinned author code on synthetic input, real CUDA TRAIN forward |
-| Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU optimizer updates, resume and fusion |
-| PatchmatchNet author integration | L3 | Actual published checkpoint loaded strictly, five-view complete synthetic forward |
-| GeoMVSNet author integration | L3 | Complete four-stage synthetic CPU forward with untrained weights |
-| MVSFormer++ author integration | L3 | Strict author weights, four-stage trace, complete 49-view CUDA TRAIN inference and common fusion |
+| Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU and CUDA DTU TRAIN optimizer updates, resume and five-view fusion |
+| PatchmatchNet author integration | L3 | Strict published checkpoint, synthetic forward and 49-view CUDA TRAIN inference and fusion |
+| GeoMVSNet author integration | L3 | Strict author checkpoint, 49-view CUDA TRAIN inference and fusion, single-view numerical sensitivity measured |
+| MVSFormer++ author integration | L3 | Strict author weights, four-stage trace, 49-view CUDA TRAIN inference with both FlashAttention and SDPA and common fusion |
 | Remaining [indexed methods](METHOD_MATRIX.md) | L0 | Survey and provenance |
 
-No entry has reached L6. Real CUDA TRAIN diagnostics use a closed small-view subgraph, common fusion and fixed reference queries. Official partitions, original full-view preprocessing, author-specific fusion and scoring retain their own gates. Native UCS uses the common masked geometry and positive candidate floor, with its own parameter topology and training weights.
+No entry has reached L6. UCS-Net training uses a five-reference TRAIN subgraph. Author adapters also have complete 49-reference TRAIN scene diagnostics. Read the [controlled verification protocol](TRAIN_AUTHOR_VERIFICATION.md) for input normalization, fusion and precision controls. Official partitions, original full-view preprocessing, author-specific fusion and scoring retain their own gates. Native UCS uses the common masked geometry and positive candidate floor, with its own parameter topology and training weights.
 
 ## Runnable v0.3 paths
 

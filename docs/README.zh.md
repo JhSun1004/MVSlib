@@ -66,7 +66,7 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 
 ## v0.3 模型覆盖
 
-原生 UCS-Net 变体在合成 CPU 场景完成训练和恢复。PatchmatchNet 使用已发布作者权重完成完整前向，GeoMVSNet 完成未训练权重的完整前向。MVSFormer++ 已通过严格加载作者权重及完整四级 CUDA 前向。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。
+原生 UCS-Net 变体在 DTU TRAIN 小场景完成训练、恢复和预测。PatchmatchNet 与 GeoMVSNet 使用作者权重执行 49 视图推理。MVSFormer++ 在同一场景完成 FlashAttention 与 SDPA 的逐阶段对照和统一融合。按实现路径和证据查看 [L0–L6 模型矩阵与运行示例](MODEL_SUPPORT.md)。
 
 ## v0.2 候选版
 

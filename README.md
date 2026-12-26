@@ -21,8 +21,9 @@ See the [v0.2 candidate release and upgrade guide](docs/RELEASE_CANDIDATE_V02.md
 |---|---|---|---|
 | MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Synthetic CPU and real CUDA TRAIN | Original TensorFlow reproduction and formal evaluation pending |
 | CasMVSNet | Native three-stage cascade plus separate author FPN checkpoint path | Synthetic CPU and real CUDA TRAIN | Pinned author stage parity and 49-view TRAIN inference. Formal evaluation pending |
-| UCS-Net, PatchmatchNet | Indexed with pinned author sources | Pending | Pending |
-| MVSFormer++ | Pinned four-stage author graph with strict checkpoint loading | Author checkpoint inference | 49-view CUDA TRAIN and common fusion. Formal evaluation pending |
+| UCS-Net | Native U-Net and uncertainty cascade | CUDA TRAIN, including checkpoint recovery | Independent variant, with five-reference TRAIN diagnostics |
+| PatchmatchNet, GeoMVSNet | Pinned author graphs and strict checkpoints | Author checkpoint inference | 49-view TRAIN inference and common fusion |
+| MVSFormer++ | Pinned four-stage author graph with strict checkpoint loading | Author checkpoint inference | 49-view CUDA TRAIN with FlashAttention and SDPA, stage comparisons and common fusion |
 
 See the [PyTorch API and architecture](docs/PYTORCH.md), [method matrix](docs/METHOD_MATRIX.md), [repository audit](docs/REPOSITORY_AUDIT.md), [CPU validation](docs/CPU_VALIDATION.md), and [GPU acceptance contract](docs/GPU_ACCEPTANCE.md).
 

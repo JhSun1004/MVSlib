@@ -18,7 +18,7 @@ On reference 18, the four-stage trace covers all per-view features, candidate ax
 | Depth, mm | 2.655 | 4.665 | 4.205 | 4.072 |
 | Confidence | 0.01336 | 0.05557 | 0.09530 | 0.09894 |
 
-P99 rounding can hide sparse differences. Across 49 views, the mean of view depth MAEs between the two backends was 0.221 mm, the largest view P99 was 6.513 mm and the largest pixel difference was 102.440 mm. On ref. 18, changing TF32 or AMP changed the output depth by 0.740 mm and 1.017 mm mean respectively. These are end-to-end changes, including later candidate ranges. They are insufficient to assign all downstream differences to a single operator.
+P99 rounding can hide sparse differences. Across 49 views, the mean of view depth MAEs between the two backends was 0.221 mm, the largest view P99 was 6.513 mm and the largest pixel difference was 102.440 mm. On ref. 18, changing TF32 or AMP changed the output depth by 0.740 mm and 1.017 mm mean respectively. These are end-to-end changes, including later candidate ranges. On the same ref. 18 repeat, the maximum depth difference within a backend was 0.268 mm for native FlashAttention and 0.362 mm for SDPA. The profiled BF16 forward called the native extension six times and PyTorch flash SDPA twelve times on the native arm. The SDPA arm dispatched eighteen PyTorch flash SDPA calls. Within-backend variation and shared operators limit attribution to a single kernel.
 
 | Upstream purpose | Pinned source and procedure |
 |---|---|

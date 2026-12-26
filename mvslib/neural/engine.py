@@ -68,8 +68,10 @@ def train(config, roots, out, *, device="cpu", resume=None):
     lr = training.pop("lr",.001)
     amp = training.pop("amp",False)
     save_every = training.pop("save_every",100)
+    capture_step_stats = training.pop("capture_step_stats",False)
     if (type(steps) is not int or steps < 1 or type(save_every) is not int or save_every < 1
-            or not math.isfinite(lr) or lr <= 0 or type(amp) is not bool):
+            or not math.isfinite(lr) or lr <= 0 or type(amp) is not bool
+            or type(capture_step_stats) is not bool):
         raise ValueError("Invalid training budget, learning rate or AMP config")
     if amp and device.type != "cuda":
         raise ValueError("This engine enables mixed-precision training on CUDA")
@@ -103,6 +105,7 @@ def train(config, roots, out, *, device="cpu", resume=None):
     started = perf_counter()
     model.train()
     order = None
+    first_update = None
     for step in range(start,steps):
         epoch, position = divmod(step,len(examples))
         if position == 0 or order is None:
@@ -110,6 +113,9 @@ def train(config, roots, out, *, device="cpu", resume=None):
         scene, index = examples[order[position]]
         batch = scene[index].to(device)
         optimizer.zero_grad(set_to_none=True)
+        if capture_step_stats and step == start:
+            _synchronize(device)
+            step_start = perf_counter()
         with torch.autocast(device_type=device.type,enabled=amp,dtype=torch.float16):
             prediction = model(batch)
         loss, abs_error, count = depth_supervision(batch,prediction,**training)
@@ -118,8 +124,33 @@ def train(config, roots, out, *, device="cpu", resume=None):
         if not torch.isfinite(loss).item():
             raise FloatingPointError("Training loss became non-finite")
         scaler.scale(loss).backward()
+        first = capture_step_stats and step == start
+        if first:
+            scaler.unscale_(optimizer)
+            grads = [(name,p) for name,p in model.named_parameters() if p.grad is not None]
+            magnitudes = [(name,float(p.grad.float().norm())) for name,p in grads]
+            if not magnitudes or not all(math.isfinite(norm) for _,norm in magnitudes):
+                raise FloatingPointError("Non-finite first-step gradients")
+            sample_weights = {name:p.detach().clone() for (name,p),(_,norm) in zip(grads,magnitudes) if norm > 0}
+            first_update = dict(
+                rgb_shape=list(batch.rgb.shape),depth_shape=list(prediction.depth.shape),
+                views=batch.view_ids.cpu().tolist(),
+                stage_logits_shapes=[list(s.logits.shape) for s in prediction.stages],
+                grad_tensor_count=len(grads),
+                grad_l2=math.sqrt(sum(norm*norm for _,norm in magnitudes)),
+                input_bounds_m=batch.bounds.cpu().tolist(),
+            )
         scaler.step(optimizer)
         scaler.update()
+        if first:
+            _synchronize(device)
+            first_update.update(
+                changed_tensors=sum(not torch.equal(sample_weights[n],p) for n,p in grads if n in sample_weights),
+                synchronized_step_s=perf_counter()-step_start,
+            )
+            if not first_update["changed_tensors"]:
+                raise RuntimeError("The first optimizer step changed no parameter")
+            save_json(out/"first_update.json",first_update)
         history.append(dict(
             step=step+1, scene=scene.scan if isinstance(scene,DTUTrainingScan) else scene.root.name,
             ref=scene.refs[index], loss_m=loss.item(),
@@ -179,7 +210,11 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
             if not np.isfinite(depth).all() or not np.isfinite(confidence).all():
                 raise FloatingPointError(f"Non-finite predictions in view {ref}")
             np.savez_compressed(out/f"{ref:08d}.npz",z_mm=depth,confidence=confidence)
-            refs.append(dict(ref=ref,sources=scene.pairs[ref],seconds=elapsed,valid_pixels=int((depth>0).sum())))
+            refs.append(dict(
+                ref=ref,sources=scene.pairs[ref],seconds=elapsed,valid_pixels=int((depth>0).sum()),
+                rgb_shape=list(batch.rgb.shape),depth_shape=list(result.depth.shape),
+                stage_logits_shapes=[list(s.logits.shape) for s in result.stages],
+            ))
     report = dict(
         software_version=__version__, model=name, views=refs, inference_s=seconds,
         checkpoint_sha256=digest(checkpoint), **_stats(model,device),

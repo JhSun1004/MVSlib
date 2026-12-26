@@ -17,10 +17,10 @@ MVSlib pairs a research index with an executable CPU reference pipeline. Plane s
 
 | Method | Implemented | Trained | Reproduced / official evaluation |
 |---|---|---|---|
-| MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Five-view synthetic CPU fixture | Pending |
-| CasMVSNet | Native three-stage cascade plus legacy command adapter | Five-view synthetic CPU fixture | Pending |
+| MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Synthetic CPU and real CUDA TRAIN | Original TensorFlow reproduction and formal evaluation pending |
+| CasMVSNet | Native three-stage cascade plus separate author FPN checkpoint path | Synthetic CPU and real CUDA TRAIN | Pinned author stage parity and 49-view TRAIN inference. Formal evaluation pending |
 | UCS-Net, PatchmatchNet | Indexed with pinned author sources | Pending | Pending |
-| MVSFormer++ | Upstream command and export-format fixtures | Pending | Pending |
+| MVSFormer++ | Pinned four-stage author graph with strict checkpoint loading | Author checkpoint inference | 49-view CUDA TRAIN and common fusion. Formal evaluation pending |
 
 See the [PyTorch API and architecture](docs/PYTORCH.md), [method matrix](docs/METHOD_MATRIX.md), [repository audit](docs/REPOSITORY_AUDIT.md), [CPU validation](docs/CPU_VALIDATION.md), and [GPU acceptance contract](docs/GPU_ACCEPTANCE.md).
 

@@ -9,3 +9,5 @@ A method entry needs a unique name, year, primary paper URL, main research focus
 * **validated** requires paired evaluation under a stated protocol. Report losses as well as gains.
 
 For code changes run `python -m unittest discover -s tests -v`. Keep checkpoints, real data, private code, machine paths, credentials, and third-party copies out of the entire commit history. Summarize licenses and obtain permission before adding assets.
+
+For neural changes, install the `torch` extra and run the legacy and neural test suite. Keep the method matrix machine-readable by editing `docs/method_matrix.json` and running `python tools/method_matrix.py`. An implementation, a training run, a reproduction and an official evaluation need separate evidence. Record padding, resize, candidate order and camera semantics before claiming a component matches an upstream method. Publish source citations and code license evidence independently from any weight download or redistribution grant.

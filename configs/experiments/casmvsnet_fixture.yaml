@@ -1,0 +1,16 @@
+extends: ../models/casmvsnet.yaml
+seed: 123
+model_options:
+  width: 4
+  regularizer_width: 4
+  regularizer_levels: 2
+  depths: [12, 8, 6]
+  base_depth_count: 24
+training:
+  steps: 50
+  lr: 0.002
+data:
+  sources: 2
+fusion:
+  votes: 1
+  z_threshold: 12

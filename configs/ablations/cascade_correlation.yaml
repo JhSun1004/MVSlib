@@ -1,0 +1,4 @@
+extends: ../experiments/casmvsnet_fixture.yaml
+hypothesis: adaptive
+aggregation: groupwise_correlation
+regression: local_peak

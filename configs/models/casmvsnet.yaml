@@ -1,0 +1,12 @@
+model: casmvsnet
+feature: fpn
+hypothesis: cascade
+aggregation: variance
+regularizer: costregnet
+regression: soft_argmin
+training:
+  kind: smooth_l1
+  stage_weights: [0.5, 1.0, 2.0]
+data:
+  unit: mm
+  sources: 4

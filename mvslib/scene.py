@@ -31,9 +31,8 @@ def project(v, world):
     return xy,z,valid
 
 
-def load_scene(path,pair_file=None):
-    root=Path(path)
-    lines=[i.strip() for i in Path(pair_file or root/'pair.txt').read_text().splitlines() if i.strip()]
+def read_pairs(pair_file):
+    lines=[i.strip() for i in Path(pair_file).read_text().splitlines() if i.strip()]
     pairs={}
     if int(lines[0])<2 or len(lines)!=1+2*int(lines[0]):
         raise ValueError("Expected a complete scene with at least two reference views")
@@ -47,6 +46,25 @@ def load_scene(path,pair_file=None):
         pairs[ref]=sources
     if any(s not in pairs for sources in pairs.values() for s in sources):
         raise ValueError("A source has no reference entry for reverse depth verification")
+    return pairs
+
+
+def read_camera(path):
+    cam=Path(path).read_text().split()
+    a,b=cam.index('extrinsic')+1,cam.index('intrinsic')+1
+    T=np.array(cam[a:a+16],float).reshape(4,4)
+    K=np.array(cam[b:b+9],float).reshape(3,3)
+    R=T[:3,:3]
+    if not (np.isfinite(T).all() and np.isfinite(K).all() and min(K[0,0],K[1,1])>0
+            and np.allclose(K[2],[0,0,1]) and np.allclose(T[3],[0,0,0,1])
+            and np.allclose(R.T@R,np.eye(3),atol=1e-4) and abs(np.linalg.det(R)-1)<1e-4):
+        raise ValueError(f"Invalid pinhole camera {path}")
+    return K,T,cam[b+9:]
+
+
+def load_scene(path,pair_file=None):
+    root=Path(path)
+    pairs=read_pairs(pair_file or root/"pair.txt")
     views={}
     for i in pairs:
         files=[root/'images'/f'{i:08d}.{ext}' for ext in ('jpg','jpeg','png')]
@@ -55,15 +73,7 @@ def load_scene(path,pair_file=None):
             raise ValueError(f"Need exactly one RGB file for camera {i}")
         with Image.open(files[0]) as img:
             rgb=np.asarray(img.convert('RGB'),dtype=np.float32)/255.
-        cam=(root/'cams'/f'{i:08d}_cam.txt').read_text().split()
-        a,b=cam.index('extrinsic')+1,cam.index('intrinsic')+1
-        T=np.array(cam[a:a+16],float).reshape(4,4)
-        K=np.array(cam[b:b+9],float).reshape(3,3)
-        R=T[:3,:3]
-        if not (np.isfinite(T).all() and np.isfinite(K).all() and min(K[0,0],K[1,1])>0
-                and np.allclose(K[2],[0,0,1]) and np.allclose(T[3],[0,0,0,1])
-                and np.allclose(R.T@R,np.eye(3),atol=1e-4) and abs(np.linalg.det(R)-1)<1e-4):
-            raise ValueError(f"Invalid pinhole camera {i}")
+        K,T,_=read_camera(root/'cams'/f'{i:08d}_cam.txt')
         views[i]=View(rgb,K,T)
     return views,pairs
 

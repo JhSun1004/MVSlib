@@ -74,6 +74,8 @@ Each question is a starting point for an experiment. The year is an indexing aid
 | 2023 | [ET-MVSNet](https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_When_Epipolar_Constraint_Meets_Non-Local_Operators_in_Multi-View_Stereo_ICCV_2023_paper.pdf) | [repo](https://github.com/TQTQliu/ET-MVSNet) | How much context should epipolar attention gather? | indexed |
 | 2022 | [MVSTER](https://arxiv.org/abs/2204.07346) | [repo](https://github.com/JeffWang987/MVSTER) | Can epipolar interactions reduce the cost of cross-view matching? | indexed |
 | 2022 | [TransMVSNet](https://arxiv.org/abs/2111.14600) | [repo](https://github.com/megvii-research/TransMVSNet) | Can global context improve correspondence quality? | indexed |
+| 2025 | [MonoMVSNet](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) | [repo](https://github.com/JianfeiJ/MonoMVSNet) | Which source evidence benefits from reference-only monocular priors? | indexed |
+| 2025 | [MVSMamba](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html) | [repo](https://github.com/JianfeiJ/MVSMamba) | How does the reference-centered scan strategy affect matching under view order changes? | indexed |
 
 ## Readout
 
@@ -101,6 +103,7 @@ Each question is a starting point for an experiment. The year is an indexing aid
 |---|---|---|---|---|
 | 2023 | [CostFormer](https://arxiv.org/abs/2305.10320) | [repo](https://github.com/xmjtt/costformer) | Which cost cells should communicate through attention? | indexed |
 | 2019 | [R-MVSNet](https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf) | [repo](https://github.com/YoYo000/MVSNet) | What can recurrence save when traversing depth planes? | indexed |
+| 2025 | [CasDiffMVS](https://ieeexplore.ieee.org/abstract/document/11120351) | [repo](https://github.com/cvg/diffmvs) | How do uncertainty-guided diffusion updates compare under the same latency budget? | indexed |
 
 ## Temporal
 

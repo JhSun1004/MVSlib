@@ -150,6 +150,24 @@ class NeuralPipeline(unittest.TestCase):
         loss.backward()
         self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
 
+    def test_cost_builder_contract_and_layout_validation(self):
+        from mvslib.neural.volume import WarpedVolume, plane_sweep
+
+        calls=[]
+        @register("volume","fixture_contract_probe")
+        def fixture_volume(request):
+            calls.append(request.candidates.shape)
+            volume=plane_sweep(request)
+            return WarpedVolume(volume.sources,volume.support.float())
+
+        batch=self.data[2]
+        model=build_model("mvsnet",depths=[8],volume="fixture_contract_probe",**self.options)
+        with self.assertRaisesRegex(ValueError,"incompatible source grid or mask"):
+            model(batch)
+        self.assertEqual(calls[0][1],8)
+        with self.assertRaisesRegex(ValueError,"requires warped_features"):
+            build_model("mvsnet",matching="groupwise_correlation",aggregation="variance",**self.options)
+
     def test_candidate_override_changes_slot_count_and_preserves_gradients(self):
         batch = self.data[2]
         model = build_model("mvsnet",depths=[8],**self.options).eval()

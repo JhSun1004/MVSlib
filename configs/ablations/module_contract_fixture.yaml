@@ -1,0 +1,11 @@
+base: ../experiments/mvsnet_fixture.yaml
+baseline: baseline
+parameter_tolerance: 0
+arms:
+  baseline: {}
+  alternative_readout:
+    regression: local_peak
+  composed:
+    volume: tutorial_plane_sweep
+    regression: local_peak
+    confidence: entropy

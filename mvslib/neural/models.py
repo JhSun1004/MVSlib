@@ -8,8 +8,9 @@ from torch import nn
 
 from . import author_cascade, features, hypotheses, matching, readout, regularizers  # Register built-ins.
 from .contracts import Prediction, StagePrediction
-from .geometry import resample_map, scale_intrinsics, warp
-from .registry import register, resolve
+from .geometry import resample_map, scale_intrinsics
+from .registry import component_contract, register, resolve
+from .volume import VolumeInput, WarpedVolume
 
 
 class PlaneSweepNet(nn.Module):
@@ -17,7 +18,7 @@ class PlaneSweepNet(nn.Module):
         self, *, strides, depths, interval_ratios, feature, hypothesis, matching,
         aggregation, regularizer, regression, confidence="photometric", width=8,
         regularizer_width=8, regularizer_levels=3, groups=4, base_depth_count=192,
-        retain_evidence=False,
+        retain_evidence=False, volume="plane_sweep",
     ):
         super().__init__()
         if (len(strides) != len(depths) or len(strides) != len(interval_ratios)
@@ -29,9 +30,13 @@ class PlaneSweepNet(nn.Module):
             if matching != "identity":
                 raise ValueError("groupwise_correlation shorthand expects default matching")
             matching, aggregation = "groupwise_correlation", "weighted"
-        if ((matching == "identity" and aggregation == "weighted")
-                or (matching == "groupwise_correlation" and aggregation == "variance")):
-            raise ValueError("Use variance with warped features or weighted with correlation")
+        match_layout, match_channels = component_contract("matching",matching)
+        aggregate_layout, aggregate_channels = component_contract("aggregation",aggregation)
+        if match_layout != aggregate_layout:
+            raise ValueError(f"{aggregation} requires {aggregate_layout}; {matching} supplies {match_layout}")
+        self.volume = resolve("volume",volume)
+        self.evidence_channels = {}
+        self.cost_channels = {}
         self.strides = tuple(strides)
         self.depths = tuple(depths)
         self.interval_ratios = tuple(interval_ratios)
@@ -49,11 +54,13 @@ class PlaneSweepNet(nn.Module):
             cin = self.extract.channels.get(stride)
             if cin is None:
                 raise ValueError(f"{feature} lacks stride {stride}")
-            if matching == "groupwise_correlation":
-                if type(groups) is not int or groups < 1 or cin % groups:
-                    raise ValueError(f"Expected {cin} feature channels divisible by groups")
-                cin = groups
-            self.regularize.append(resolve("regularizer",regularizer)(cin,regularizer_width,regularizer_levels))
+            evidence_count = match_channels(cin,groups)
+            cost_count = aggregate_channels(evidence_count,cin)
+            if any(type(n) is not int or n < 1 for n in (evidence_count,cost_count)):
+                raise ValueError("Component channel contracts must produce positive integer channel counts")
+            self.evidence_channels[stride] = evidence_count
+            self.cost_channels[stride] = cost_count
+            self.regularize.append(resolve("regularizer",regularizer)(cost_count,regularizer_width,regularizer_levels))
 
     def forward(self, batch, *, candidate_overrides=None):
         """Optionally replace camera-Z hypotheses by feature stride for this run."""
@@ -79,6 +86,9 @@ class PlaneSweepNet(nn.Module):
         ):
             active = levels[stride]
             _, c, h, w = active.shape
+            if (c,(h,w)) != (self.extract.channels[stride],
+                              ((height+stride-1)//stride,(width+stride-1)//stride)):
+                raise ValueError(f"Feature tensor violates the declared stride-{stride} grid or channels")
             feat = active.new_zeros((b*v,c,h,w)).index_copy(0,active_ids,active).reshape(b,v,c,h,w)
             if stride in candidate_overrides:
                 z = candidate_overrides[stride]
@@ -115,22 +125,27 @@ class PlaneSweepNet(nn.Module):
             T = torch.where(view_valid[:,:,None,None],T,T[:,:1])
             pixels = None if batch.pixel_valid is None else batch.pixel_valid[...,::stride,::stride]
             ref = feat[:,0,:,None].expand(-1,-1,count,-1,-1)
-            warped, support = [], []
-            for j in range(1,v):
-                value, valid = warp(
-                    feat[:,j],z,K[:,0],K[:,j],T[:,0],T[:,j],
-                    None if pixels is None else pixels[:,j],
-                )
-                valid = valid & view_valid[:,j,None,None,None] & proposal_valid
-                if pixels is not None:
-                    valid = valid & pixels[:,0,None]
-                warped.append(value)
-                support.append(valid)
-            support = torch.stack(support,1)
-            evidence = self.match(ref.float(),torch.stack(warped,1),self.groups)
+            volume = self.volume(VolumeInput(feat,z,K,T,view_valid,proposal_valid,pixels))
+            expected = (b,v-1,count,h,w)
+            if (not isinstance(volume,WarpedVolume) or volume.support.shape != expected
+                    or volume.support.dtype != torch.bool or volume.support.device != rgb.device
+                    or volume.sources.shape != (b,v-1,c,count,h,w)
+                    or volume.sources.device != rgb.device or not volume.sources.is_floating_point()):
+                raise ValueError("Cost volume builder returned an incompatible source grid or mask")
+            support = volume.support & view_valid[:,1:,None,None,None] & proposal_valid[:,None]
+            if pixels is not None:
+                support = support & pixels[:,0,None,None]
+            warped = torch.where(support[:,:,None],volume.sources,0)
+            evidence = self.match(ref.float(),warped,self.groups)
+            if evidence.shape != (b,v-1,self.evidence_channels[stride],count,h,w):
+                raise ValueError("Matching result violates declared evidence channels")
             cost = self.aggregate(ref,evidence,support,view_valid[:,1:])
+            if cost.shape != (b,self.cost_channels[stride],count,h,w):
+                raise ValueError("Aggregation result violates declared cost channels")
             valid = support.any(1)
             logits = regularize(cost,valid).float()
+            if logits.shape != valid.shape:
+                raise ValueError("Regularizer must return logits on the candidate grid")
             probability = readout.masked_probability(logits,valid)
             usable = valid.any(1)
             depth = torch.where(usable,self.regress(probability,z),0)

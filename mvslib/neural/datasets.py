@@ -7,10 +7,8 @@ import torch
 from torch.utils.data import Dataset
 
 from ..benchmark import digest, pfm
-from ..scene import load_scene, read_camera, read_pairs
+from ..scene import UNIT_TO_METRES, load_scene, read_camera, read_pairs
 from .contracts import MVSBatch
-
-UNIT_TO_METRES = {"mm": .001, "cm": .01, "m": 1.0}
 
 
 class CalibratedScene(Dataset):
@@ -18,7 +16,7 @@ class CalibratedScene(Dataset):
         self, root, *, dataset="calibrated", unit="mm", sources=None,
         depth_count=192, interval_scale=1., bounds=None, supervised=False,
     ):
-        if dataset not in {"calibrated", "dtu"} or unit not in UNIT_TO_METRES:
+        if dataset not in {"calibrated", "dtu", "eth3d", "tanks-and-temples", "industrial"} or unit not in UNIT_TO_METRES:
             raise ValueError("Expected a calibrated or preprocessed DTU scene with mm, cm or m units")
         if dataset == "dtu" and unit != "mm":
             raise ValueError("Preprocessed DTU camera files must be interpreted in millimetres")

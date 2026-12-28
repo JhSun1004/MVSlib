@@ -16,7 +16,7 @@ from .config import model_spec
 from .datasets import CalibratedScene, DTUTrainingScan, fusion_views_mm
 from . import losses  # Register built-in training objectives.
 from .models import build_model
-from .registry import resolve
+from .registry import component_contract, resolve
 
 
 def _device(device):
@@ -117,6 +117,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
     if amp and device.type != "cuda":
         raise ValueError("This engine enables mixed-precision training on CUDA")
     train_spec = (name,options,seed,lr,amp,dict(training),config.get("data",{}))
+    plugins = config.get("plugin_sources",{})
     objective = resolve("loss",training.pop("loss","masked_depth"))
     groups = _optimizer_groups(model,training.pop("freeze",[]),training.pop("parameter_groups",[]))
     optimizer = torch.optim.Adam(groups,lr=lr)
@@ -125,7 +126,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
     history = []
     if resume is not None:
         saved = torch.load(resume,map_location="cpu",weights_only=True)
-        if saved["spec"] != train_spec or saved["inputs"] != manifest:
+        if saved["spec"] != train_spec or saved["inputs"] != manifest or saved.get("plugins",{}) != plugins:
             raise ValueError("Resume requires identical model, training settings and input bytes")
         start, history = saved["step"],saved["history"]
         if start >= steps:
@@ -205,7 +206,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
             event_sink(dict(history[-1]))
         if (step+1) % save_every == 0 or step+1 == steps:
             _save_checkpoint(out/"model.ckpt",dict(
-                format=1, spec=train_spec, inputs=manifest, step=step+1,
+                format=1, spec=train_spec, inputs=manifest, step=step+1, plugins=plugins,
                 model=model.state_dict(), optimizer=optimizer.state_dict(),
                 scaler=scaler.state_dict(), history=history, rng=torch.get_rng_state(),
                 cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
@@ -232,7 +233,7 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
     name, options = model_spec(config)
     model = build_model(name,**options).to(device)
     state = torch.load(checkpoint,map_location="cpu",weights_only=True)
-    if tuple(state["spec"][:2]) != (name,options):
+    if tuple(state["spec"][:2]) != (name,options) or state.get("plugins",{}) != config.get("plugin_sources",{}):
         raise ValueError("Checkpoint architecture differs from the inference config")
     model.load_state_dict(state["model"])
     model.eval()
@@ -289,17 +290,31 @@ def fuse(config, root, predictions, out):
     fusion = parameters.pop("method","consistent")
     parameters.setdefault("votes",1)
     parameters.setdefault("sources",max(map(len,scene.pairs.values())))
-    cfg = CPUConfig(fusion=fusion,**parameters)
+    backend = parameters.pop("backend","reference")
     views = fusion_views_mm(scene)
     start = perf_counter()
-    xyz, rgb = resolve_cpu("fusion",fusion)(views,scene.pairs,depths,cfg)
+    if backend == "reference":
+        protocol = "mvs_common_fusion_mm"
+        cfg = CPUConfig(fusion=fusion,**parameters)
+        xyz, rgb = resolve_cpu("fusion",fusion)(views,scene.pairs,depths,cfg)
+    elif backend == "plugin":
+        protocol = component_contract("fusion",fusion)
+        if not isinstance(protocol,str) or not protocol or protocol == "mvs_common_fusion_mm":
+            raise ValueError("A fusion plugin must declare its own protocol identifier")
+        xyz, rgb = resolve("fusion",fusion)(views,scene.pairs,depths,parameters)
+    else:
+        raise ValueError(f"Unknown fusion backend {backend}")
+    if (xyz.ndim != 2 or xyz.shape[1] != 3 or rgb.shape != xyz.shape
+            or not np.isfinite(xyz).all() or not np.isfinite(rgb).all()
+            or (rgb < 0).any() or (rgb > 1).any()):
+        raise ValueError("Fusion must return finite N×3 millimetre points and N×3 RGB in [0,1]")
     seconds = perf_counter()-start
     out.mkdir(parents=True,exist_ok=False)
     write_ply(out/"cloud.ply",xyz,rgb)
     save_json(out/"config.json",config)
     save_json(out/"inputs.json",scene.inputs)
     report = dict(
-        mode=fusion, protocol="mvs_common_fusion_mm", points=len(xyz), fusion_s=seconds,
+        mode=fusion, protocol=protocol, points=len(xyz), fusion_s=seconds,
         cloud_sha256=digest(out/"cloud.ply"),
     )
     save_json(out/"run.json",report)

@@ -35,9 +35,9 @@ def load_config(path, active=()):
 
 def model_spec(config):
     allowed = {
-        "feature","hypothesis","matching","aggregation","regularizer","regression","confidence",
+        "feature","hypothesis","volume","matching","aggregation","regularizer","regression","confidence",
     }
-    extra = set(config) - (allowed | {"model","model_options","data","training","fusion","seed"})
+    extra = set(config) - (allowed | {"model","model_options","data","training","fusion","seed","plugin_sources"})
     if extra:
         raise ValueError(f"Unknown config keys {sorted(extra)}")
     name = config["model"]

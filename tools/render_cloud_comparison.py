@@ -11,7 +11,7 @@ from mvslib.benchmark import read_cloud
 from mvslib.scene import read_camera, UNIT_TO_METRES
 
 
-def render(points, K, T, size, error, cap):
+def render(points, K, T, size, reference, scale, cap):
     width, height = size
     xyz = points @ T[:3,:3].T + T[:3,3]
     front = xyz[:,2] > 0
@@ -20,15 +20,19 @@ def render(points, K, T, size, error, cap):
     uv = np.rint(pixel[:,:2]/pixel[:,2:]).astype(np.int64)
     valid = ((uv>=0) & (uv<[width,height])).all(axis=1)
     uv, z = uv[valid], xyz[valid,2]
-    distance = np.clip(error[front][valid]/cap,0,1)
+    point_ids = np.flatnonzero(front)[valid]
     # Sort by depth inside each pixel and retain the nearest visible point.
     index = uv[:,1]*width+uv[:,0]
     order = np.lexsort((z,index))
     _, first = np.unique(index[order],return_index=True)
     visible = order[first]
     frame = np.zeros((height*width,3),dtype=np.uint8)
-    colors = np.column_stack((255*distance,220*(1-distance),210*(1-distance))).astype(np.uint8)
-    frame[index[visible]] = colors[visible]
+    if len(visible):
+        # Only visible z-buffer winners contribute to the rendered error map.
+        error = reference.query(points[point_ids[visible]])[0] * scale
+        distance = np.clip(error/cap,0,1)
+        colors = np.column_stack((255*distance,220*(1-distance),210*(1-distance))).astype(np.uint8)
+        frame[index[visible]] = colors
     return Image.fromarray(frame.reshape(height,width,3))
 
 
@@ -54,8 +58,7 @@ def main():
     text=ImageDraw.Draw(canvas)
     for i,(label,path) in enumerate(args.cloud):
         points=read_cloud(path)
-        errors=reference.query(points)[0]*scale
-        view=render(points,K,T,args.image_size,errors,args.cap_mm)
+        view=render(points,K,T,args.image_size,reference,scale,args.cap_mm)
         panel_x=i*panel_width
         canvas.paste(view.resize((panel_width,panel_height),Image.Resampling.NEAREST),(panel_x,42))
         text.text((panel_x+6,5),label,fill="white")

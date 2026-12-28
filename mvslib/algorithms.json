@@ -1324,15 +1324,6 @@
   },
   "scores": [
     {
-      "track": "A",
-      "method": "GoMVS",
-      "protocol": "DTU · author-reported",
-      "accuracy": "0.347",
-      "completeness": "0.227",
-      "overall": "0.287",
-      "evidence": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md#section_dtu"
-    },
-    {
       "track": "C",
       "method": "CasMVSNet",
       "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
@@ -1382,5 +1373,6 @@
       "f": "0.974826 @1 mm",
       "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
     }
-  ]
+  ],
+  "paper_results": "docs/paper_benchmarks.json"
 }

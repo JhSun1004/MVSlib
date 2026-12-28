@@ -1,0 +1,1262 @@
+{
+  "schema": 1,
+  "track": "A",
+  "records": [
+    {
+      "method": "COLMAP",
+      "dataset": "Strecha",
+      "split": "Fountain",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "Not applicable",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Fraction of pixels under error threshold",
+      "unit": "fraction",
+      "metrics": {
+        "within_2_cm": 0.827,
+        "within_10_cm": 0.975
+      },
+      "source": "https://demuc.de/papers/schoenberger2016mvs.pdf"
+    },
+    {
+      "method": "COLMAP",
+      "dataset": "Strecha",
+      "split": "Herzjesu",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "Not applicable",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Fraction of pixels under error threshold",
+      "unit": "fraction",
+      "metrics": {
+        "within_2_cm": 0.691,
+        "within_10_cm": 0.902
+      },
+      "source": "https://demuc.de/papers/schoenberger2016mvs.pdf"
+    },
+    {
+      "method": "MVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": "1600×1184",
+      "fusion": "Visibility-based depth fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.396,
+        "completeness": 0.527,
+        "overall": 0.462
+      },
+      "source": "https://yoyo000.github.io/papers/yao2018mvsnet.pdf"
+    },
+    {
+      "method": "MVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": "Visibility-based depth fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 43.48
+      },
+      "source": "https://yoyo000.github.io/papers/yao2018mvsnet.pdf"
+    },
+    {
+      "method": "MVSNet",
+      "dataset": "ETH3D",
+      "split": "low-resolution",
+      "table": "Supplement §2.2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "928×480",
+      "fusion": null,
+      "protocol": "Rank at publication",
+      "unit": "rank",
+      "metrics": {
+        "rank": 5
+      },
+      "source": "https://yoyo000.github.io/papers/yao2018mvsnet_supp.pdf#page=2"
+    },
+    {
+      "method": "R-MVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "D=256",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.385,
+        "completeness": 0.459,
+        "overall": 0.422
+      },
+      "source": "https://arxiv.org/pdf/1902.10556"
+    },
+    {
+      "method": "R-MVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "D=512",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.383,
+        "completeness": 0.452,
+        "overall": 0.417
+      },
+      "source": "https://arxiv.org/pdf/1902.10556"
+    },
+    {
+      "method": "R-MVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "1920×1080",
+      "fusion": null,
+      "protocol": "Rank at publication",
+      "unit": "rank",
+      "metrics": {
+        "rank": 3
+      },
+      "source": "https://arxiv.org/pdf/1902.10556#page=7"
+    },
+    {
+      "method": "R-MVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "1920×1080",
+      "fusion": null,
+      "protocol": "Rank at publication",
+      "unit": "rank",
+      "metrics": {
+        "rank": 3
+      },
+      "source": "https://arxiv.org/pdf/1902.10556#page=7"
+    },
+    {
+      "method": "R-MVSNet",
+      "dataset": "ETH3D",
+      "split": "low-resolution",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "928×480",
+      "fusion": null,
+      "protocol": "Rank at publication",
+      "unit": "rank",
+      "metrics": {
+        "rank": 6
+      },
+      "source": "https://arxiv.org/pdf/1902.10556#page=7"
+    },
+    {
+      "method": "CasMVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "MVSNet+Ours",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": "Photometric and geometric filtering before fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.325,
+        "completeness": 0.385,
+        "overall": 0.355
+      },
+      "source": "https://arxiv.org/pdf/1912.06378"
+    },
+    {
+      "method": "CasMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": "MVSNet+Ours",
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 56.42
+      },
+      "source": "https://arxiv.org/pdf/1912.06378"
+    },
+    {
+      "method": "UCS-Net",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "1600×1184",
+      "fusion": "Multi-view consistency filtering",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.338,
+        "completeness": 0.349,
+        "overall": 0.344
+      },
+      "source": "https://arxiv.org/pdf/1911.12012"
+    },
+    {
+      "method": "UCS-Net",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 54.83
+      },
+      "source": "https://arxiv.org/pdf/1911.12012"
+    },
+    {
+      "method": "CVP-MVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Tables 1–2",
+      "variant": "Full input row in Table 2",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": "1600×1152",
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.296,
+        "completeness": 0.406,
+        "overall": 0.351
+      },
+      "source": "https://arxiv.org/pdf/1912.08329"
+    },
+    {
+      "method": "CVP-MVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 54.03
+      },
+      "source": "https://arxiv.org/pdf/1912.08329"
+    },
+    {
+      "method": "PatchmatchNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Tables 4 and 7",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.427,
+        "completeness": 0.277,
+        "overall": 0.352
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf#page=8"
+    },
+    {
+      "method": "PatchmatchNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 53.15
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf#page=7"
+    },
+    {
+      "method": "PatchmatchNet",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 32.31
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf#page=7"
+    },
+    {
+      "method": "PatchmatchNet",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 7,
+      "resolution": "1920×1056",
+      "fusion": null,
+      "protocol": "Official ETH3D high-resolution F1",
+      "unit": "%",
+      "metrics": {
+        "f_score": 64.21
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf#page=7"
+    },
+    {
+      "method": "PatchmatchNet",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 7,
+      "resolution": "1920×1056",
+      "fusion": null,
+      "protocol": "Official ETH3D high-resolution F1",
+      "unit": "%",
+      "metrics": {
+        "f_score": 73.12
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf#page=7"
+    },
+    {
+      "method": "AA-RMVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 7,
+      "resolution": "800×600",
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.376,
+        "completeness": 0.339,
+        "overall": 0.357
+      },
+      "source": "https://arxiv.org/pdf/2108.03824"
+    },
+    {
+      "method": "AA-RMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": "1024×544 or 960×544 (resize and pad)",
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 61.51
+      },
+      "source": "https://arxiv.org/pdf/2108.03824"
+    },
+    {
+      "method": "TransMVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": "1152×864",
+      "fusion": "Dynamic consistency filtering",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.321,
+        "completeness": 0.289,
+        "overall": 0.305
+      },
+      "source": "https://arxiv.org/pdf/2111.14600"
+    },
+    {
+      "method": "TransMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic consistency filtering",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 63.52
+      },
+      "source": "https://arxiv.org/pdf/2111.14600"
+    },
+    {
+      "method": "TransMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic consistency filtering",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 37.0
+      },
+      "source": "https://arxiv.org/pdf/2111.14600"
+    },
+    {
+      "method": "GBi-Net",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "GBi-Net (ours)",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.315,
+        "completeness": 0.262,
+        "overall": 0.289
+      },
+      "source": "https://arxiv.org/pdf/2112.02338"
+    },
+    {
+      "method": "GBi-Net",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 61.42
+      },
+      "source": "https://arxiv.org/pdf/2112.02338"
+    },
+    {
+      "method": "GBi-Net",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 37.32
+      },
+      "source": "https://arxiv.org/pdf/2112.02338"
+    },
+    {
+      "method": "GBi-Net",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Supplement Table 1",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Official ETH3D multi-view F1",
+      "unit": "%",
+      "metrics": {
+        "f_score": 70.78
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2022/supplemental/Mi_Generalized_Binary_Search_CVPR_2022_supplemental.pdf#page=2"
+    },
+    {
+      "method": "GBi-Net",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Supplement Table 1",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Official ETH3D multi-view F1",
+      "unit": "%",
+      "metrics": {
+        "f_score": 78.4
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2022/supplemental/Mi_Generalized_Binary_Search_CVPR_2022_supplemental.pdf#page=2"
+    },
+    {
+      "method": "NP-CVP-MVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.356,
+        "completeness": 0.275,
+        "overall": 0.315
+      },
+      "source": "https://arxiv.org/pdf/2205.03783"
+    },
+    {
+      "method": "NP-CVP-MVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 59.64
+      },
+      "source": "https://arxiv.org/pdf/2205.03783"
+    },
+    {
+      "method": "GeoMVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 3",
+      "variant": "Proposed; full ablation row",
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.3309,
+        "completeness": 0.2593,
+        "overall": 0.2951
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf#page=8"
+    },
+    {
+      "method": "GeoMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 65.89
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf#page=8"
+    },
+    {
+      "method": "GeoMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 41.52
+      },
+      "source": "https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf#page=8"
+    },
+    {
+      "method": "MVSFormer",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "Full trainable MVSFormer",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.327,
+        "completeness": 0.251,
+        "overall": 0.289
+      },
+      "source": "https://arxiv.org/pdf/2208.02541"
+    },
+    {
+      "method": "MVSFormer",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": "1920×1088",
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 66.37
+      },
+      "source": "https://arxiv.org/pdf/2208.02541"
+    },
+    {
+      "method": "MVSFormer",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": "1920×1088",
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 40.87
+      },
+      "source": "https://arxiv.org/pdf/2208.02541"
+    },
+    {
+      "method": "MVSFormer",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 7,
+      "resolution": "1920×1088",
+      "fusion": null,
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 73.62,
+        "recall": 74.64,
+        "f_score": 73.44
+      },
+      "source": "https://arxiv.org/pdf/2208.02541"
+    },
+    {
+      "method": "MVSFormer",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 7,
+      "resolution": "1920×1088",
+      "fusion": null,
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 82.23,
+        "recall": 83.75,
+        "f_score": 82.85
+      },
+      "source": "https://arxiv.org/pdf/2208.02541"
+    },
+    {
+      "method": "MVSFormer++",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": "1536×1152",
+      "fusion": "Gipuma",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.309,
+        "completeness": 0.2521,
+        "overall": 0.2805
+      },
+      "source": "https://arxiv.org/pdf/2401.11673"
+    },
+    {
+      "method": "MVSFormer++",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": "2K images",
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 67.03
+      },
+      "source": "https://arxiv.org/pdf/2401.11673"
+    },
+    {
+      "method": "MVSFormer++",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": "2K images",
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 41.7
+      },
+      "source": "https://arxiv.org/pdf/2401.11673"
+    },
+    {
+      "method": "MVSFormer++",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Appendix ETH3D table",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 81.88,
+        "recall": 83.88,
+        "f_score": 82.99
+      },
+      "source": "https://arxiv.org/pdf/2401.11673"
+    },
+    {
+      "method": "GoMVS",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": "1152×864",
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.347,
+        "completeness": 0.227,
+        "overall": 0.287
+      },
+      "source": "https://arxiv.org/pdf/2404.07992"
+    },
+    {
+      "method": "GoMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 11,
+      "resolution": "1920×960",
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 66.44
+      },
+      "source": "https://arxiv.org/pdf/2404.07992"
+    },
+    {
+      "method": "GoMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 11,
+      "resolution": "1920×960",
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 43.07
+      },
+      "source": "https://arxiv.org/pdf/2404.07992"
+    },
+    {
+      "method": "GoMVS",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Table 4",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": "1536×1152",
+      "fusion": "IterMVS fusion strategy",
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 81.22,
+        "recall": 77.65,
+        "f_score": 79.16
+      },
+      "source": "https://arxiv.org/pdf/2404.07992"
+    },
+    {
+      "method": "GoMVS",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Table 4",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": null,
+      "resolution": "1536×1152",
+      "fusion": "IterMVS fusion strategy",
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 85.5,
+        "recall": 86.85,
+        "f_score": 85.91
+      },
+      "source": "https://arxiv.org/pdf/2404.07992"
+    },
+    {
+      "method": "CasDiffMVS",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.31,
+        "completeness": 0.286,
+        "overall": 0.298
+      },
+      "source": "https://arxiv.org/pdf/2509.15220"
+    },
+    {
+      "method": "CasDiffMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 65.87
+      },
+      "source": "https://arxiv.org/pdf/2509.15220"
+    },
+    {
+      "method": "CasDiffMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 41.81
+      },
+      "source": "https://arxiv.org/pdf/2509.15220"
+    },
+    {
+      "method": "CasDiffMVS",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 79.93,
+        "recall": 75.2,
+        "f_score": 76.76
+      },
+      "source": "https://arxiv.org/pdf/2509.15220"
+    },
+    {
+      "method": "CasDiffMVS",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 85.21,
+        "recall": 85.37,
+        "f_score": 85.11
+      },
+      "source": "https://arxiv.org/pdf/2509.15220"
+    },
+    {
+      "method": "MVSAnywhere",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Supplement Table A2",
+      "variant": null,
+      "training_data": "Eight-dataset mixture (Table 1)",
+      "views": null,
+      "resolution": null,
+      "fusion": "Direct depth regression and cloud fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.845,
+        "completeness": 0.625,
+        "overall": 0.735
+      },
+      "source": "https://arxiv.org/pdf/2503.22430"
+    },
+    {
+      "method": "MVSAnywhere",
+      "dataset": "ScanNet",
+      "split": "mesh evaluation",
+      "table": "Table 5",
+      "variant": null,
+      "training_data": "Eight-dataset mixture (Table 1)",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "ScanNet mesh evaluation",
+      "unit": "fraction",
+      "metrics": {
+        "precision": 0.616,
+        "recall": 0.696,
+        "f_score": 0.652
+      },
+      "source": "https://arxiv.org/pdf/2503.22430"
+    },
+    {
+      "method": "MonoMVSNet",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": null,
+      "training_data": "DTU",
+      "views": 5,
+      "resolution": "1152×832",
+      "fusion": "Dynamic fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.313,
+        "completeness": 0.243,
+        "overall": 0.278
+      },
+      "source": "https://arxiv.org/pdf/2507.11333"
+    },
+    {
+      "method": "MonoMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 21,
+      "resolution": "2K images",
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 68.63
+      },
+      "source": "https://arxiv.org/pdf/2507.11333"
+    },
+    {
+      "method": "MonoMVSNet",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then BlendedMVS",
+      "views": 21,
+      "resolution": "2K images",
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 43.58
+      },
+      "source": "https://arxiv.org/pdf/2507.11333"
+    },
+    {
+      "method": "MVSMamba",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "MVSMamba",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.314,
+        "completeness": 0.26,
+        "overall": 0.287
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/file/d55b8d2f6f6e6d130cbda350ff2a123c-Paper-Conference.pdf"
+    },
+    {
+      "method": "MVSMamba",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "MVSMamba*",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.308,
+        "completeness": 0.252,
+        "overall": 0.28
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/file/d55b8d2f6f6e6d130cbda350ff2a123c-Paper-Conference.pdf"
+    },
+    {
+      "method": "MVSMamba",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 67.67
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/file/d55b8d2f6f6e6d130cbda350ff2a123c-Paper-Conference.pdf"
+    },
+    {
+      "method": "MVSMamba",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": null,
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 43.32
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/file/d55b8d2f6f6e6d130cbda350ff2a123c-Paper-Conference.pdf"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "BridgeMVS",
+      "training_data": "DTU",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.297,
+        "completeness": 0.239,
+        "overall": 0.268
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "DTU",
+      "split": "evaluation",
+      "table": "Table 1",
+      "variant": "BridgeMVS*",
+      "training_data": "DTU (high-resolution variant)",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "Author DTU point-cloud distance",
+      "unit": "mm",
+      "metrics": {
+        "accuracy": 0.303,
+        "completeness": 0.221,
+        "overall": 0.262
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Intermediate",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then DTU and BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 69.47
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "Tanks and Temples",
+      "split": "Advanced",
+      "table": "Table 2",
+      "variant": null,
+      "training_data": "DTU then DTU and BlendedMVS",
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "Benchmark mean F-score",
+      "unit": "%",
+      "metrics": {
+        "f_score": 44.8
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "ETH3D",
+      "split": "high-res training",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 79.44,
+        "recall": 80.4,
+        "f_score": 79.68
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    },
+    {
+      "method": "BridgeMVS",
+      "dataset": "ETH3D",
+      "split": "high-res test",
+      "table": "Table 3",
+      "variant": null,
+      "training_data": null,
+      "views": null,
+      "resolution": null,
+      "fusion": "Dynamic fusion",
+      "protocol": "ETH3D high-resolution benchmark at 2 cm",
+      "unit": "%",
+      "metrics": {
+        "precision": 84.8,
+        "recall": 89.08,
+        "f_score": 86.78
+      },
+      "source": "https://arxiv.org/pdf/2611.30787"
+    }
+  ]
+}

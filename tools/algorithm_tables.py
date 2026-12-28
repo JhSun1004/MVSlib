@@ -1,5 +1,6 @@
 """Render release, algorithm and benchmark navigation from the same directory."""
 
+import csv
 import json
 from pathlib import Path
 
@@ -89,6 +90,38 @@ def write_support(data):
     (ROOT/"docs/model_support.json").write_text(json.dumps(legacy,indent=2)+"\n")
 
 
+def write_paper_scores(targets):
+    path = ROOT/read()["paper_results"]
+    records = json.loads(path.read_text(encoding="utf-8"))["records"]
+    names = [m["name"] for m in targets]
+    by_name = {name:[] for name in names}
+    for row in records:
+        if not row["table"] or not row["source"].startswith("https://") or not row["metrics"]:
+            raise ValueError("Paper results need a primary source, table and metrics")
+        by_name[row["method"]].append(row)
+    keys = ("method","dataset","split","variant","training_data","views","resolution","fusion","protocol","unit","table")
+    lines = ["# Paper-reported benchmark results", "",
+             "Track A records author-reported numbers from primary papers or author supplements. "
+             "Views count the reference if stated. Blank metadata was left unresolved. Values retain their original units "
+             "and rounded presentation. Separate splits and variants are not ranked together.", "",
+             "| Method | Dataset | Split | Variant | Training data | Views | Resolution | Fusion | Evaluation | Unit | Paper table | Reported values |",
+             "|---|---|---|---|---|---:|---|---|---|---|---|---|"]
+    ordered = [row for name in names for row in by_name[name]]
+    for row in ordered:
+        values = [str(row[key]) if row[key] is not None else "" for key in keys]
+        values[-1] = link(row["table"],row["source"])
+        values.append("; ".join(f"{k.replace('_',' ')} {v}" for k,v in row["metrics"].items()))
+        lines.append("| "+" | ".join(values)+" |")
+    (ROOT/"docs/PAPER_BENCHMARKS.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    with (ROOT/"docs/paper_benchmarks.csv").open("w",encoding="utf-8",newline="") as f:
+        metrics = sorted({k for row in ordered for k in row["metrics"]})
+        writer = csv.DictWriter(f,fieldnames=[*keys,"source",*metrics],lineterminator="\n")
+        writer.writeheader()
+        for row in ordered:
+            writer.writerow({**{k:row[k] for k in (*keys,"source")},**row["metrics"]})
+    return len(ordered),sum(bool(rows) for rows in by_name.values())
+
+
 def write_benchmark(data):
     by_name = {m["name"]:m for m in data["methods"]}
     targets = [by_name[name] for name in data["benchmark_targets"]]
@@ -103,8 +136,14 @@ def write_benchmark(data):
         datasets = dict.fromkeys(d for path in m["paths"] for d in path.get("datasets",[]))
         lines.append(f"| {m['name']} | {m['architecture']} | {status(m)} | {m['environment']} | "
                      f"{', '.join(datasets) or '—'} |")
-    lines += ["","The following ledgers use distinct protocols. An empty cell represents a missing result. Track C currently contains a single TRAIN scene engineering comparison. The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md)."]
+    lines += ["","The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md)."]
     for track,description in data["score_tracks"].items():
+        if track == "A":
+            rows,methods = write_paper_scores(targets)
+            lines += ["",f"## A · {description}","",
+                      f"{rows} author-reported rows across {methods} methods. "
+                      "[Paper table ledger](PAPER_BENCHMARKS.md) · [CSV](paper_benchmarks.csv) · [JSON](paper_benchmarks.json)"]
+            continue
         lines += ["",f"## {track} · {description}","",
                   "| Method | Dataset and protocol | Accuracy | Completeness | Overall | F-score | Evidence |",
                   "|---|---|---:|---:|---:|---:|---|"]

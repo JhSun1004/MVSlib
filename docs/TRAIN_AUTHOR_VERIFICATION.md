@@ -67,3 +67,33 @@ All five rows use the same depth limits, ordered source graph, fusion thresholds
 | GeoMVSNet | 3,563,740 | 1.12840 | 0.29585 | 0.71213 | 0.68595 | 0.86358 | 0.94668 | 0.96912 | 2.428 / 4.914 | 572 | 15,306,124 |
 
 MVSFormer++ FlashAttention produced 157 fewer fused points and a +0.000032 mm overall difference relative to SDPA. At 1 mm, SDPA covered 5,873 new laser queries and lost 2,120 versus Cas, while FlashAttention covered 5,873 and lost 2,130. The FPN baseline reuses an existing prediction report and its peak allocation follows that report's original scope. The timings describe these runs on one device. They should travel with their numerical settings, checkpoint, training split and fusion recipe.
+
+## Follow-up on numerical tails
+
+Use `CUBLAS_WORKSPACE_CONFIG=:4096:8` and `--deterministic` for controlled CUDA probes. On the prior worst reference (11), deterministic repeats of each BF16 backend were identical. The cross-backend difference still reached 101.422 mm, at the same pixel as the default run. Across all 49 default-run references, the pooled P95/P99/P99.9 depth differences were 0.966/3.166/9.751 mm. The largest difference was 102.440 mm. Confidence gates and fixed laser queries show separate changes. At 0.5 mm, FlashAttention gained 7,853 and lost 7,907 laser queries relative to SDPA; at 1 mm it gained 299 and lost 309.
+
+At the worst pixel, the first-stage posterior was multimodal. The second-stage maximum mode was at 779.868 mm for SDPA and 934.944 mm for FlashAttention. Later stages built hypotheses around different physical depths. Deterministic settings control repeatability within a backend. Comparisons that require matching values must also lock the backend, precision and input provenance. GeoMVSNet reproduced all 196,608 depths exactly in one deterministic reference across two processes. This checks repeatability for that control; the earlier independent packing comparison still has sparse disagreement.
+
+## Author UCS-Net and PatchmatchNet filter
+
+The original UCS-Net checkpoint strictly restores the pinned author graph. The adapter preserves the historical `grid_sample(align_corners=True)` corresponding to the author's PyTorch 1.2 runtime. The native research variant has its own parameters. Its checkpoints and the author checkpoints follow their respective architectures.
+
+```bash
+python tools/upstream_predict.py --model ucsnet --repo "$UCS_REPO" \
+  --checkpoint "$UCS_WEIGHTS" --sha256 "$UCS_SHA" --scene "$SCENE" --device cuda \
+  --sources 4 --interval-scale 1.06 --out runs/ucs-author
+python tools/fuse_patchmatch_author.py --repo "$PATCH_REPO" --scene "$SCENE" \
+  --predictions runs/patch-common --out runs/patch-author-filter --votes 2
+```
+
+The PatchmatchNet filter calls the pinned author implementation on the identical saved predictions. With four input sources, two votes is an explicit engineering setting. It keeps the author 1 px and 1% relative-depth checks and strict photometric threshold of 0.5. The author CLI default five votes requires a larger source graph.
+
+In a single-reference mechanism control, FlashAttention reproduced its deterministic baseline exactly. Replaying SDPA's stage-one depth and candidate state into the same FlashAttention graph eliminated the 101.422 mm final maximum difference for all pixels of ref. 11. Replaying stage two separately produced the same result. This isolates propagation through early-stage depth state on this reference. The replay uses a control arm's intermediate values, so the independent backend runs remain the performance evidence.
+
+| DTU TRAIN follow-up arm | Points | Accuracy (mm) | Completeness (mm) | Overall (mm) | F@1 mm |
+|---|---:|---:|---:|---:|---:|
+| PatchmatchNet common fusion | 5,910,637 | 0.457787 | 0.240753 | 0.349270 | 0.953004 |
+| PatchmatchNet author filter, two votes | 5,979,870 | 0.395114 | 0.272837 | 0.333976 | 0.964305 |
+| UCS-Net author graph, common fusion | 6,034,148 | 0.336662 | 0.216159 | 0.276410 | 0.974826 |
+
+PatchmatchNet's author filter improved its global F@1 while losing 16,189 fixed 1 mm laser queries and adding 2,129 relative to common fusion. Different point distribution, precision, and recall matter when interpreting this change. UCS-Net added 3,200 and lost 2,887 fixed 1 mm queries relative to CasMVSNet common fusion. Both results carry the TRAIN engineering label.

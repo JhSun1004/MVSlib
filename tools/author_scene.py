@@ -5,6 +5,7 @@ from contextlib import ExitStack, contextmanager
 from functools import wraps
 import hashlib
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -105,6 +106,7 @@ def main():
     p.add_argument("--former-tf32",choices=("off","on","runtime-default"),default="runtime-default")
     p.add_argument("--oracle",action="store_true")
     p.add_argument("--bf16",action="store_true")
+    p.add_argument("--deterministic",action="store_true",help="Require deterministic PyTorch algorithms")
     p.add_argument("--attention-backend",choices=("torch-sdpa","flash-attn"),default="torch-sdpa")
     p.add_argument("--cas-kernels",choices=("fp32","aten","runtime-default"),default="fp32",
                    help="CasMVSNet CUDA FP32 math, ATen convolution control, or unmodified runtime defaults")
@@ -113,6 +115,10 @@ def main():
         p.error("CasMVSNet oracle is FP32; --bf16 applies to CUDA MVSFormer++")
     if args.trace_arrays and (args.model!="mvsformerpp" or not args.trace_refs):
         p.error("--trace-arrays requires MVSFormer++ and explicit --trace-refs")
+    if args.deterministic:
+        if args.device=="cuda" and os.environ.get("CUBLAS_WORKSPACE_CONFIG") not in (":4096:8",":16:8"):
+            p.error("--deterministic on CUDA requires CUBLAS_WORKSPACE_CONFIG=:4096:8 or :16:8")
+        torch.use_deterministic_algorithms(True)
     torch.set_num_threads(2)
     device=torch.device(args.device)
     if args.model=="casmvsnet" and device.type=="cuda" and args.cas_kernels!="runtime-default":
@@ -167,6 +173,7 @@ def main():
         parameters=sum(x.numel() for x in model.parameters()),model_spec=info,views=[],
         precision=dict(
             cudnn_enabled=torch.backends.cudnn.enabled,
+            deterministic=torch.are_deterministic_algorithms_enabled(),
             cudnn_allow_tf32=torch.backends.cudnn.allow_tf32,
             cuda_matmul_allow_tf32=torch.backends.cuda.matmul.allow_tf32,
             cas_kernels=args.cas_kernels if args.model=="casmvsnet" else None,

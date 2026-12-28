@@ -63,7 +63,8 @@
         "author_checkpoint_strict_load",
         "synthetic_cpu_forward",
         "real_cuda_49_view_train",
-        "common_fusion"
+        "common_fusion",
+        "real_train_author_filter_two_votes"
       ]
     },
     {
@@ -75,7 +76,8 @@
         "author_checkpoint_strict_load",
         "real_cuda_49_view_train",
         "common_fusion",
-        "single_reference_numerical_sensitivity"
+        "single_reference_numerical_sensitivity",
+        "same_ref_deterministic_zero_repeat"
       ]
     },
     {
@@ -91,6 +93,18 @@
         "native_flash_attention_bf16",
         "paired_attention_traces",
         "tf32_and_amp_controls"
+      ]
+    },
+    {
+      "model": "ucsnet",
+      "path": "author",
+      "level": 3,
+      "evidence": [
+        "pinned_author_source",
+        "strict_weights",
+        "legacy_align_corners_true",
+        "real_cuda_49_view_train",
+        "common_fusion"
       ]
     }
   ],

@@ -19,7 +19,8 @@ Levels describe a specific implementation and verified protocol.
 | Native CasMVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
 | CasMVSNet author compatibility | L5 | Released FPN checkpoint, all three stages checked against the pinned author code on synthetic input, real CUDA TRAIN forward |
 | Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU and CUDA DTU TRAIN optimizer updates, resume and five-view fusion |
-| PatchmatchNet author integration | L3 | Strict published checkpoint, synthetic forward and 49-view CUDA TRAIN inference and fusion |
+| UCS-Net author checkpoint integration | L3 | Pinned UCS-Net graph, strict original weights and historical PyTorch warp convention. Complete 49-view CUDA TRAIN prediction and common fusion. |
+| PatchmatchNet author integration | L3 | Strict published checkpoint, synthetic forward and 49-view CUDA TRAIN inference, common fusion and separate original author-filter execution |
 | GeoMVSNet author integration | L3 | Strict author checkpoint, 49-view CUDA TRAIN inference and fusion, single-view numerical sensitivity measured |
 | MVSFormer++ author integration | L3 | Strict author weights, four-stage trace, 49-view CUDA TRAIN inference with both FlashAttention and SDPA and common fusion |
 | Remaining [indexed methods](METHOD_MATRIX.md) | L0 | Survey and provenance |

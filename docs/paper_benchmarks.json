@@ -1152,11 +1152,11 @@
       "method": "BridgeMVS",
       "dataset": "DTU",
       "split": "evaluation",
-      "table": "Table 1",
+      "table": "Table 1 (§4.2–4.3)",
       "variant": "BridgeMVS",
-      "training_data": "DTU",
-      "views": null,
-      "resolution": null,
+      "training_data": "DTU; 5-view H×W 512×640, 15 epochs, initial LR 1e-3",
+      "views": 5,
+      "resolution": "1152×832",
       "fusion": "Dynamic fusion",
       "protocol": "Author DTU point-cloud distance",
       "unit": "mm",
@@ -1165,17 +1165,17 @@
         "completeness": 0.239,
         "overall": 0.268
       },
-      "source": "https://arxiv.org/pdf/2611.30787"
+      "source": "https://arxiv.org/html/2611.30787v1#S4"
     },
     {
       "method": "BridgeMVS",
       "dataset": "DTU",
       "split": "evaluation",
-      "table": "Table 1",
+      "table": "Table 1 (§4.2–4.3)",
       "variant": "BridgeMVS*",
-      "training_data": "DTU (high-resolution variant)",
-      "views": null,
-      "resolution": null,
+      "training_data": "DTU; 5-view H×W 1024×1280, 10 epochs, initial LR 1e-3",
+      "views": 5,
+      "resolution": "1600×1152",
       "fusion": "Dynamic fusion",
       "protocol": "Author DTU point-cloud distance",
       "unit": "mm",
@@ -1184,7 +1184,7 @@
         "completeness": 0.221,
         "overall": 0.262
       },
-      "source": "https://arxiv.org/pdf/2611.30787"
+      "source": "https://arxiv.org/html/2611.30787v1#S4"
     },
     {
       "method": "BridgeMVS",

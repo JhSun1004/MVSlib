@@ -40,9 +40,11 @@ def write_ply(path,xyz,colors):
         a.tofile(f)
 
 
-def read_cloud(path):
+def read_cloud(path, *, colors=False):
     p=Path(path)
     if p.suffix=='.npy':
+        if colors:
+            raise ValueError('RGB comparison requires a colored PLY')
         return np.load(p,allow_pickle=False)
     types=dict(char='i1',uchar='u1',short='i2',ushort='u2',int='i4',uint='u4',float='f4',double='f8')
     with p.open('rb') as f:
@@ -69,7 +71,13 @@ def read_cloud(path):
             v=np.loadtxt(f,dtype=props,max_rows=n,ndmin=1)
         else:raise ValueError('Unsupported PLY encoding')
         if len(v)!=n: raise ValueError("Short PLY")
-        return np.column_stack([v[k] for k in 'xyz'])
+        xyz = np.column_stack([v[k] for k in 'xyz'])
+        if colors:
+            channels = ("red","green","blue")
+            if not all(k in v.dtype.names and v.dtype[k] == np.dtype("u1") for k in channels):
+                raise ValueError("RGB comparison requires uchar red, green and blue properties")
+            return xyz,np.column_stack([v[k] for k in channels])
+        return xyz
 
 
 def metrics(pred,gt):

@@ -63,3 +63,33 @@ Backend identity is part of experiment provenance. These pairs establish
 small aggregate metric changes on this scene alongside changes in local
 geometry. Statistical and downstream task equivalence require declared
 tolerances and multiple independent scenes.
+
+## Algorithm and benchmark stack
+
+The review chain is **#3 → #6 → #7 → #8**. PR #5's reviewed depth-axis and
+prediction-diagnostics changes are already ancestors of #6 via
+`de61dd4`. Track #5 as absorbed after confirming the committed coverage
+tests and compatibility checks. Its direct merge into #3 conflicts in the
+component tutorial and neural tests.
+
+| Draft | Verified parent | Review boundary |
+|---|---|---|
+| #3 | stable main at v0.2.0 | Author adapters and numerical controls |
+| #6 | #3 | Research hooks, resolved #5 changes and component validation |
+| #7 | #6 | Unified algorithm CLI, catalog and reproducible benchmark entry |
+| #8 | #7 | Primary paper ledger, DTU TRAIN replay and fixed-camera COLMAP preparation |
+
+Retarget each downstream PR after the approved predecessor lands, checking
+the actual contents against the reported base. An ancestry-preserving
+merge makes it possible to verify each predecessor by commit. If the
+maintainer chooses a squash, verify the landed tree and replay only the
+downstream patch delta. The earlier notes above cover separate handling
+of #5 if needed.
+
+For the eventual stable release, require maintainer approval, clean-copy
+CPU and optional PyTorch installations, isolated wheel and CLI checks,
+expected author-source/license boundaries, deterministic generated docs,
+and public-asset review of the actual tag. Keep official, author, common
+and engineering results labeled by protocol. Record the SHA-256 of the
+source and wheel for the final release commit. Validate the registered scene
+population and identify all incomplete benchmarks in the release notes.

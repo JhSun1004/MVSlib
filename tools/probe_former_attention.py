@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 from functools import wraps
-from importlib import import_module
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -28,23 +28,20 @@ def main():
     torch.backends.cudnn.allow_tf32=False
     scene=CalibratedScene(args.scene,sources=4,depth_count=192,interval_scale=1.06)
     batch=scene[scene.refs.index(args.ref)].to("cuda")
-    model,info=load_former(args.repo,args.checkpoint,attention_backend=args.backend)
-    model=model.to("cuda").eval()
-    attention=import_module("models.dino.layers.attention")
     calls=Counter()
     origins={}
 
     def count(function,key):
-        @wraps(function)
+        origin = function.func if isinstance(function,partial) else function
+        origins[key] = origin.__module__
+        @wraps(origin)
         def run(q,*args,**kwargs):
             calls[f"{key}:{q.dtype}"]+=1
             return function(q,*args,**kwargs)
         return run
 
-    for key in ("flash_attn_func","flash_attn_qkvpacked_func"):
-        function=getattr(attention,key)
-        origins[key]=function.__module__
-        setattr(attention,key,count(function,key))
+    model,info=load_former(args.repo,args.checkpoint,attention_backend=args.backend,observe=count)
+    model=model.to("cuda").eval()
     with torch.inference_mode():
         first=former_forward(model,batch,amp=True)
         with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as profile:

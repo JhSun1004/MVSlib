@@ -108,11 +108,14 @@ def main():
     p.add_argument("--bf16",action="store_true")
     p.add_argument("--deterministic",action="store_true",help="Require deterministic PyTorch algorithms")
     p.add_argument("--attention-backend",choices=("torch-sdpa","flash-attn"),default="torch-sdpa")
+    p.add_argument("--sdpa-kernel",choices=("auto","flash","math"),default="auto")
     p.add_argument("--cas-kernels",choices=("fp32","aten","runtime-default"),default="fp32",
                    help="CasMVSNet CUDA FP32 math, ATen convolution control, or unmodified runtime defaults")
     args=p.parse_args()
     if (args.oracle and args.model!="casmvsnet") or (args.bf16 and (args.model!="mvsformerpp" or args.device!="cuda")):
         p.error("CasMVSNet oracle is FP32; --bf16 applies to CUDA MVSFormer++")
+    if args.sdpa_kernel != "auto" and (args.model != "mvsformerpp" or args.attention_backend != "torch-sdpa"):
+        p.error("--sdpa-kernel requires MVSFormer++ with the torch-sdpa adapter")
     if args.trace_arrays and (args.model!="mvsformerpp" or not args.trace_refs):
         p.error("--trace-arrays requires MVSFormer++ and explicit --trace-refs")
     if args.deterministic:
@@ -151,7 +154,7 @@ def main():
         info=dict(architecture="CasMVSNet FPN",stage_depth_counts=[48,32,8],warp_align_corners=True)
         revision=CAS_REVISION
     else:
-        model,info=load_former(args.repo,args.checkpoint,attention_backend=args.attention_backend)
+        model,info=load_former(args.repo,args.checkpoint,attention_backend=args.attention_backend,sdpa_kernel=args.sdpa_kernel)
         model=model.to(device).eval()
         revision=FORMER_REVISION
     args.out.mkdir(parents=True,exist_ok=False)

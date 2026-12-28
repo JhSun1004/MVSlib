@@ -2,6 +2,7 @@
 
 import argparse
 import importlib
+import os
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -94,13 +95,20 @@ def main():
                         help="Explicit scale of the camera depth interval; use the same value for common-bound comparisons")
     parser.add_argument("--only-refs",nargs="+",type=int)
     parser.add_argument("--deterministic",action="store_true")
+    parser.add_argument("--cudnn-tf32",choices=("runtime-default","off","on"),default="runtime-default")
     args = parser.parse_args()
     if args.sha256 and args.checkpoint is None:
         parser.error("--sha256 requires --checkpoint")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     if args.deterministic:
+        if args.device == "cuda" and os.environ.get("CUBLAS_WORKSPACE_CONFIG") not in (":4096:8",":16:8"):
+            parser.error("Deterministic CUDA needs CUBLAS_WORKSPACE_CONFIG=:4096:8 or :16:8")
         torch.use_deterministic_algorithms(True)
+    if args.cudnn_tf32 != "runtime-default":
+        if args.device != "cuda":
+            parser.error("--cudnn-tf32 applies only to CUDA inference")
+        torch.backends.cudnn.allow_tf32 = args.cudnn_tf32 == "on"
     repo=check_author_repo(args.repo,PINS[args.model],("networks",) if args.model=="ucsnet" else ("models",))
     sys.path.insert(0,str(repo))
     model = _model(args.model).to(args.device).eval()
@@ -147,6 +155,8 @@ def main():
         device=args.device,parameters=sum(p.numel() for p in model.parameters()),views=refs,
         inference_s=sum(row["seconds"] for row in refs),
         peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated() if args.device=="cuda" else None,
+        precision=dict(cudnn_tf32=torch.backends.cudnn.allow_tf32,
+                       matmul_tf32=torch.backends.cuda.matmul.allow_tf32),
         deterministic=args.deterministic,full_scene=len(refs)==len(scene),
         warp_align_corners=True if args.model=="ucsnet" else None,
         mode="checkpoint_inference" if weight_sha else "untrained_forward",

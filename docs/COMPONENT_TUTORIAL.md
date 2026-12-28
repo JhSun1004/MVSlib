@@ -49,3 +49,17 @@ training:
 ```
 
 Names are parameter paths or module path prefixes. Freezing disables parameter gradients and optimizer updates. Stateful buffers such as BatchNorm running statistics still follow the model training mode. Explicit learning-rate groups must be disjoint. Remaining trainable parameters use the main learning rate. Resume preserves the objective configuration, group order, learning rates and frozen prefixes.
+
+## Supply camera-Z samples for a controlled experiment
+
+The independent MVSNet and Cascade models accept `candidate_overrides` at forward time. Keys are feature strides. Values are camera-Z metre tensors shaped `[B,D]` or `[B,D,Hs,Ws]`, optionally paired with a same-shaped Boolean mask. The actual candidate count can differ from the config at that stage. Later stages consume the selected stage's normal posterior state. Supplied tensors remain differentiable, and unsupported or masked slots receive no posterior mass.
+
+```python
+# batch contains calibrated RGB, intrinsics, poses and metre depth bounds.
+axis_m = batch.bounds.new_tensor([[0.45, 0.52, 0.60, 0.65]])
+prediction = model(batch, candidate_overrides={4: axis_m})
+```
+
+This is a fixed-input intervention on the native plane sweep. External author adapters and author checkpoint layouts keep their declared candidate schedules. Use the same model, input manifests, and evaluation protocol to measure the effect of an override. Validate slot ordering and feature grid shape first.
+
+Use `python tools/prediction_delta.py baseline_maps changed_maps report.json` to compare same-manifest predictions before fusion. The report provides depth and confidence quantiles, threshold exceedances, confidence gate gains and losses and pixel locations of per-view maxima. Inspect paired 3D coverage with the [DTU protocol](FULL_SCENE_REPRODUCTION.md#dtu-point-cloud-evaluation) after independent fusion.

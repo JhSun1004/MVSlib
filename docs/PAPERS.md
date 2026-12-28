@@ -104,6 +104,7 @@ Each question is a starting point for an experiment. The year is an indexing aid
 | 2023 | [CostFormer](https://arxiv.org/abs/2305.10320) | [repo](https://github.com/xmjtt/costformer) | Which cost cells should communicate through attention? | indexed |
 | 2019 | [R-MVSNet](https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf) | [repo](https://github.com/YoYo000/MVSNet) | What can recurrence save when traversing depth planes? | indexed |
 | 2025 | [CasDiffMVS](https://ieeexplore.ieee.org/abstract/document/11120351) | [repo](https://github.com/cvg/diffmvs) | How do uncertainty-guided diffusion updates compare under the same latency budget? | indexed |
+| 2025 | [RRT-MVS](https://ojs.aaai.org/index.php/AAAI/article/view/32418) | [repo](https://github.com/JianfeiJ/RRT-MVS) | How does depth-slice recurrence change the trade-off between boundary detail and view consistency? | indexed |
 
 ## Temporal
 

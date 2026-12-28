@@ -164,6 +164,62 @@ class NeuralPipeline(unittest.TestCase):
         loss.backward()
         self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
 
+    def test_cost_builder_contract_and_layout_validation(self):
+        from mvslib.neural.volume import WarpedVolume, plane_sweep
+
+        calls=[]
+        @register("volume","fixture_contract_probe")
+        def fixture_volume(request):
+            calls.append(request.candidates.shape)
+            volume=plane_sweep(request)
+            return WarpedVolume(volume.sources,volume.support.float())
+
+        batch=self.data[2]
+        model=build_model("mvsnet",depths=[8],volume="fixture_contract_probe",**self.options)
+        with self.assertRaisesRegex(ValueError,"incompatible source grid or mask"):
+            model(batch)
+        self.assertEqual(calls[0][1],8)
+        with self.assertRaisesRegex(ValueError,"requires warped_features"):
+            build_model("mvsnet",matching="groupwise_correlation",aggregation="variance",**self.options)
+
+    def test_frozen_inference_keeps_checkpoint_and_limits_nominal_work(self):
+        config=dict(model="mvsnet",model_options=dict(depths=[8],**self.options),
+                    data=dict(sources=2),training=dict(steps=1))
+        path=self.root/"frozen-training"
+        train(config,[self.scene],path)
+        checkpoint=path/"model.ckpt"
+        with self.assertRaisesRegex(ValueError,"budget exceeded"):
+            infer(config,self.scene,self.root/"too-small",checkpoint,
+                  frozen_overrides={},max_warp_cells=1)
+        a=infer(config,self.scene,self.root/"frozen-first",checkpoint,
+                frozen_overrides={},max_warp_cells=1_000_000)
+        b=infer(config,self.scene,self.root/"frozen-second",checkpoint,
+                frozen_overrides={"regression":"local_peak","confidence":"entropy"},max_warp_cells=1_000_000)
+        self.assertEqual(a["checkpoint_sha256"],b["checkpoint_sha256"])
+        self.assertEqual(a["nominal_warp_cells"],b["nominal_warp_cells"])
+        with self.assertRaisesRegex(ValueError,"Frozen overrides"):
+            infer(config,self.scene,self.root/"rejected",checkpoint,
+                  frozen_overrides={"regularizer":"costregnet"},max_warp_cells=1_000_000)
+        with self.assertRaisesRegex(ValueError,"changes the declared representation"):
+            infer(config,self.scene,self.root/"different-evidence",checkpoint,
+                  frozen_overrides={"matching":"groupwise_correlation"},max_warp_cells=1_000_000)
+
+    def test_candidate_override_changes_slot_count_and_preserves_gradients(self):
+        batch = self.data[2]
+        model = build_model("mvsnet",depths=[8],**self.options).eval()
+        axis = torch.tensor([[.47,.51,.55,.62,.64]],requires_grad=True)
+        valid = torch.tensor([[True,True,False,True,True]])
+        result = model(batch,candidate_overrides={4:(axis,valid)})
+        stage, = result.stages
+        self.assertEqual(stage.candidates.shape[1],5)
+        self.assertFalse(stage.proposal_valid[:,2].any())
+        self.assertFalse(stage.probability[:,2].any())
+        result.depth.sum().backward()
+        self.assertGreater(axis.grad.abs().sum(),0)
+        self.assertEqual(axis.grad[0,2],0.)
+        with self.assertRaisesRegex(ValueError,"existing integer"):
+            model(batch,candidate_overrides={2:axis})
+
     def test_uncertainty_axis_is_spatial_and_ordered(self):
         axis = torch.tensor([.5,.75,1.])[None,:,None,None].expand(1,3,1,2)
         probability = torch.tensor([[.9,0],[.1,.1],[0,.9]])[None,:,None]

@@ -58,7 +58,7 @@ def main():
     selected = {ref:sources[:args.views-1] for ref,sources in pairs.items() if ref in refs}
     output = args.out.resolve()
     # The spelling of a virtualenv interpreter selects its pyvenv.cfg.
-    script = [str(args.python.absolute())]
+    script = [str(args.python.absolute()),"-B"]
     if args.compat_tf2:
         script.append(str(Path(__file__).with_name("mvsnet_tf_compat.py").resolve()))
     argv = [

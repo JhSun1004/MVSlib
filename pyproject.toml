@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mvslib-research"
-version = "0.3.0.dev0"
+version = "0.4.0.dev0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Composable calibrated multi-view stereo experiments and method atlas"
@@ -19,6 +19,7 @@ repro = ["torch>=2.6", "PyYAML>=6", "einops>=0.7", "opencv-python-headless>=4.8"
 [project.scripts]
 mvslib = "mvslib.cli:main"
 mvslib-torch = "mvslib.neural.cli:main"
+mvslib-benchmark = "mvslib.bench_manifest:main"
 mvslib-dtu = "mvslib.neural.dtu_cli:main"
 [tool.setuptools]
 packages = ["mvslib", "mvslib.neural"]

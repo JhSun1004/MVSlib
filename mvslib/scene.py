@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+UNIT_TO_METRES = {"mm": .001, "cm": .01, "m": 1.0}
+
 
 @dataclass
 class View:

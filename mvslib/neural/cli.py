@@ -7,10 +7,12 @@ from pathlib import Path
 import torch
 
 from ..benchmark import digest, read_cloud, save_json
+from ..scene import UNIT_TO_METRES
 from .config import load_config
 from .datasets import CalibratedScene
 from .engine import fuse, infer, train
 from .evaluation import depth_metrics, point_metrics
+from .plugins import declare_plugins, load_plugins
 
 COMMANDS = ("train","infer","reconstruct","fuse","evaluate","benchmark")
 
@@ -28,7 +30,7 @@ def _evaluate(args):
     if args.predictions:
         if not args.scene or not args.config or any((args.cloud,args.reference,args.baseline)):
             raise ValueError("Depth evaluation needs --predictions, --scene and --config")
-        config = load_config(args.config)
+        config = declare_plugins(load_config(args.config),args.plugin_sources)
         scene = CalibratedScene(args.scene,supervised=True,**config.get("data",{}))
         expected = json.loads((args.predictions/"inputs.json").read_text())
         actual = {key:value for key,value in scene.inputs.items()
@@ -65,7 +67,7 @@ def _benchmark(args):
     for name in args.models:
         if not name.isidentifier():
             raise ValueError("Benchmark model names must be identifiers")
-        config = load_config(configs[name])
+        config = declare_plugins(load_config(configs[name]),args.plugin_sources)
         if config["model"] != name:
             raise ValueError(f"Benchmark config model mismatch for {name}")
         config.setdefault("data",{})["dataset"] = args.dataset
@@ -73,7 +75,7 @@ def _benchmark(args):
     identities = [(c.get("data",{}),c.get("fusion",{})) for c in experiment.values()]
     if any(identity != identities[0] for identity in identities):
         raise ValueError("Match protocol, preprocessing, view budget and common fusion settings")
-    reference = read_cloud(args.reference) if args.reference else None
+    reference = read_cloud(args.reference)*UNIT_TO_METRES[args.reference_unit]*1000 if args.reference else None
     args.out.mkdir(parents=True,exist_ok=False)
     baseline = None
     results = {}
@@ -88,6 +90,7 @@ def _benchmark(args):
     report = dict(
         protocol="common_fusion_engineering",baseline=args.models[0],runs=results,
         reference_sha256=digest(args.reference) if args.reference else None,
+        reference_input_unit=args.reference_unit if args.reference else None,
     )
     save_json(args.out/"benchmark.json",report)
     return report
@@ -96,6 +99,8 @@ def _benchmark(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mvslib-torch")
     parser.add_argument("--threads",type=int,default=0,help="Override PyTorch intra-op threads")
+    parser.add_argument("--plugin",action="append",default=[],help="Import a trusted installed registration module")
+    parser.add_argument("--plugin-lock",type=Path)
     sub = parser.add_subparsers(dest="command",required=True)
     for name in COMMANDS:
         command = sub.add_parser(name)
@@ -119,11 +124,12 @@ def main(argv=None):
                 command.add_argument("--resume",type=Path)
                 command.add_argument("--tensorboard",action="store_true")
             if name == "benchmark":
-                command.add_argument("--dataset",required=True,choices=("calibrated","dtu"))
+                command.add_argument("--dataset",required=True,choices=("calibrated","dtu","eth3d","tanks-and-temples","industrial"))
                 command.add_argument("--models",nargs="+",required=True)
                 command.add_argument("--configs",nargs="+",required=True,metavar="NAME=PATH")
                 command.add_argument("--checkpoints",nargs="+",required=True,metavar="NAME=PATH")
                 command.add_argument("--reference",type=Path)
+                command.add_argument("--reference-unit",choices=("mm","cm","m"),default="mm")
         if name in ("evaluate","benchmark"):
             command.add_argument("--thresholds-mm",nargs="+",type=float,default=(.5,1,2,4))
     args = parser.parse_args(argv)
@@ -131,13 +137,14 @@ def main(argv=None):
         parser.error("--threads must be nonnegative")
     if args.threads:
         torch.set_num_threads(args.threads)
+    args.plugin_sources = load_plugins(args.plugin,lock=args.plugin_lock)
     command = args.command
     if command == "evaluate":
         report = _evaluate(args)
     elif command == "benchmark":
         report = _benchmark(args)
     else:
-        config = load_config(args.config)
+        config = declare_plugins(load_config(args.config),args.plugin_sources)
         if command == "train":
             from contextlib import ExitStack
 
@@ -169,13 +176,17 @@ def main(argv=None):
 def tool_main(command):
     import sys
 
-    # Keep the global PyTorch threads option available via both CLI entry points.
-    argv = sys.argv[1:]
-    if "--threads" in argv:
-        index = argv.index("--threads")
-        main([*argv[index:index+2],command,*argv[:index],*argv[index+2:]])
-    else:
-        main([command,*argv])
+    globals_parser = argparse.ArgumentParser(add_help=False,allow_abbrev=False)
+    globals_parser.add_argument("--threads")
+    globals_parser.add_argument("--plugin",action="append",default=[])
+    globals_parser.add_argument("--plugin-lock")
+    options, argv = globals_parser.parse_known_args(sys.argv[1:])
+    prefix = ["--threads",options.threads] if options.threads is not None else []
+    for plugin in options.plugin:
+        prefix.extend(("--plugin",plugin))
+    if options.plugin_lock is not None:
+        prefix.extend(("--plugin-lock",options.plugin_lock))
+    main([*prefix,command,*argv])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .datasets import UNIT_TO_METRES
+from ..scene import UNIT_TO_METRES
 
 
 def point_metrics(points, reference, *, thresholds_mm=(.5,1,2,4), unit="mm", baseline=None):

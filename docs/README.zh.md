@@ -77,3 +77,7 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 [发布与升级说明](RELEASE_V02.md)列出基础 CPU 安装、可选 PyTorch、模型支持等级和检查点约定。仓库主 README 包含整体架构图与五分钟示例。[模块替换教程](COMPONENT_TUTORIAL.md)、[相机及数据契约](PYTORCH.md)、[真实 DTU TRAIN 重建和独立评价](FULL_SCENE_REPRODUCTION.md)及[论文索引](PAPERS.md)提供继续开发所需的入口。TRAIN 结果用于工程验收。
 
 项目获授权的独立开发代码采用 [Apache-2.0](../LICENSE)。外部权重、数据集和作者代码依照各自条款。[来源审查](THIRD_PARTY.md)与[引用文件](../CITATION.cff)随源码提供。
+
+## v0.4 研究框架开发
+
+[模块与基准接口](RESEARCH_FRAMEWORK.md)说明了可替换代价体、外部插件、参数量匹配、固定参考评价和数据单位。 [复现实验范围](V04_VERIFICATION.md)分开记录作者融合、共同融合与仍待验收的作者协议。私有组件通过本地显式插件加载。

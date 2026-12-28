@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 from time import perf_counter
+from types import FunctionType
 
 import numpy as np
 import torch
@@ -15,8 +16,8 @@ from ..registry import resolve as resolve_cpu
 from .config import model_spec
 from .datasets import CalibratedScene, DTUTrainingScan, fusion_views_mm
 from . import losses  # Register built-in training objectives.
-from .models import build_model
-from .registry import resolve
+from .models import PlaneSweepNet, build_model
+from .registry import component_contract, resolve
 
 
 def _device(device):
@@ -117,6 +118,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
     if amp and device.type != "cuda":
         raise ValueError("This engine enables mixed-precision training on CUDA")
     train_spec = (name,options,seed,lr,amp,dict(training),config.get("data",{}))
+    plugins = config.get("plugin_sources",{})
     objective = resolve("loss",training.pop("loss","masked_depth"))
     groups = _optimizer_groups(model,training.pop("freeze",[]),training.pop("parameter_groups",[]))
     optimizer = torch.optim.Adam(groups,lr=lr)
@@ -125,7 +127,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
     history = []
     if resume is not None:
         saved = torch.load(resume,map_location="cpu",weights_only=True)
-        if saved["spec"] != train_spec or saved["inputs"] != manifest:
+        if saved["spec"] != train_spec or saved["inputs"] != manifest or saved.get("plugins",{}) != plugins:
             raise ValueError("Resume requires identical model, training settings and input bytes")
         start, history = saved["step"],saved["history"]
         if start >= steps:
@@ -205,7 +207,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
             event_sink(dict(history[-1]))
         if (step+1) % save_every == 0 or step+1 == steps:
             _save_checkpoint(out/"model.ckpt",dict(
-                format=1, spec=train_spec, inputs=manifest, step=step+1,
+                format=1, spec=train_spec, inputs=manifest, step=step+1, plugins=plugins,
                 model=model.state_dict(), optimizer=optimizer.state_dict(),
                 scaler=scaler.state_dict(), history=history, rng=torch.get_rng_state(),
                 cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
@@ -225,16 +227,67 @@ def _synchronize(device):
         torch.cuda.synchronize(device)
 
 
-def infer(config, root, out, checkpoint, *, device="cpu"):
+FROZEN_COMPONENTS = {
+    "hypothesis":"sample","volume":"volume","matching":"match","aggregation":"aggregate",
+    "regression":"regress","confidence":"confidence",
+}
+
+
+def prepare_frozen(model, scene, overrides, *, max_warp_cells):
+    """Apply only function substitutions, with a shared nominal projection budget."""
+    if not isinstance(model,PlaneSweepNet) or not isinstance(overrides,dict) or set(overrides)-set(FROZEN_COMPONENTS):
+        raise ValueError("Frozen overrides support only native functions with compatible layouts")
+    if type(max_warp_cells) is not int or max_warp_cells < 1:
+        raise ValueError("Frozen experiments require a positive max_warp_cells")
+    count=0
+    grids=[]
+    for ref,sources in scene.pairs.items():
+        h,w=scene.views[ref].rgb.shape[:2]
+        shapes=[(depth,(h+s-1)//s,(w+s-1)//s) for s,depth in zip(model.strides,model.depths)]
+        grids.append(shapes)
+        count+=len(sources)*sum(d*y*x for d,y,x in shapes)
+    if count>max_warp_cells:
+        raise ValueError(f"Nominal warp budget exceeded before forward: {count} > {max_warp_cells}")
+    for kind,name in overrides.items():
+        function=resolve(kind,name)
+        if not isinstance(function,FunctionType):
+            raise ValueError(f"Frozen {kind} override must be a registered function")
+        if kind in ("matching","aggregation"):
+            layout,channels=component_contract(kind,name)
+            if layout!=model.evidence_layout:
+                raise ValueError(f"Frozen {kind} override changes the declared representation")
+            for stride in model.strides:
+                features=model.extract.channels[stride]
+                evidence=model.evidence_channels[stride]
+                actual = channels(features,model.groups) if kind=="matching" else channels(evidence,features)
+                expected = evidence if kind=="matching" else model.cost_channels[stride]
+                if actual != expected:
+                    raise ValueError(f"Frozen {kind} override changes its stage channels")
+        setattr(model,FROZEN_COMPONENTS[kind],function)
+    return count,grids
+
+
+def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None, max_warp_cells=None):
     out = Path(out)
     device = _device(device)
     scene = CalibratedScene(root,**config.get("data",{}))
     name, options = model_spec(config)
     model = build_model(name,**options).to(device)
     state = torch.load(checkpoint,map_location="cpu",weights_only=True)
-    if tuple(state["spec"][:2]) != (name,options):
-        raise ValueError("Checkpoint architecture differs from the inference config")
-    model.load_state_dict(state["model"])
+    enrollment = state.get("plugins",{})
+    active = config.get("plugin_sources",{})
+    frozen = frozen_overrides is not None
+    plugins_match = all(active.get(k)==v for k,v in enrollment.items()) if frozen else enrollment==active
+    if tuple(state["spec"][:2]) != (name,options) or not plugins_match:
+        raise ValueError("Checkpoint architecture or enrolled plugin differs from the inference config")
+    if frozen and any(
+        key in state["model"] and value.dtype != state["model"][key].dtype
+        for key,value in model.state_dict().items()
+    ):
+        raise ValueError("Frozen inference requires the checkpoint tensor dtypes")
+    model.load_state_dict(state["model"],strict=True)
+    if frozen:
+        budget,grids = prepare_frozen(model,scene,frozen_overrides,max_warp_cells=max_warp_cells)
     model.eval()
     out.mkdir(parents=True,exist_ok=False)
     save_json(out/"config.json",config)
@@ -249,6 +302,8 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
             _synchronize(device)
             started = perf_counter()
             result = model(batch)
+            if frozen and [tuple(s.logits.shape[1:]) for s in result.stages] != grids[i]:
+                raise ValueError("Frozen intervention changed the nominal stage grid")
             _synchronize(device)
             elapsed = perf_counter()-started
             seconds += elapsed
@@ -266,6 +321,11 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
         software_version=__version__, model=name, views=refs, inference_s=seconds,
         checkpoint_sha256=digest(checkpoint), **_stats(model,device),
     )
+    if frozen:
+        if any(not torch.equal(value.detach().cpu(),state["model"][key]) for key,value in model.state_dict().items()):
+            raise ValueError("Frozen intervention mutated checkpoint tensors")
+        report.update(frozen=True,frozen_overrides=frozen_overrides,nominal_warp_cells=budget,
+                      max_warp_cells=max_warp_cells)
     save_json(out/"run.json",report)
     return report
 
@@ -289,17 +349,31 @@ def fuse(config, root, predictions, out):
     fusion = parameters.pop("method","consistent")
     parameters.setdefault("votes",1)
     parameters.setdefault("sources",max(map(len,scene.pairs.values())))
-    cfg = CPUConfig(fusion=fusion,**parameters)
+    backend = parameters.pop("backend","reference")
     views = fusion_views_mm(scene)
     start = perf_counter()
-    xyz, rgb = resolve_cpu("fusion",fusion)(views,scene.pairs,depths,cfg)
+    if backend == "reference":
+        protocol = "mvs_common_fusion_mm"
+        cfg = CPUConfig(fusion=fusion,**parameters)
+        xyz, rgb = resolve_cpu("fusion",fusion)(views,scene.pairs,depths,cfg)
+    elif backend == "plugin":
+        protocol = component_contract("fusion",fusion)
+        if not isinstance(protocol,str) or not protocol or protocol == "mvs_common_fusion_mm":
+            raise ValueError("A fusion plugin must declare its own protocol identifier")
+        xyz, rgb = resolve("fusion",fusion)(views,scene.pairs,depths,parameters)
+    else:
+        raise ValueError(f"Unknown fusion backend {backend}")
+    if (xyz.ndim != 2 or xyz.shape[1] != 3 or rgb.shape != xyz.shape
+            or not np.isfinite(xyz).all() or not np.isfinite(rgb).all()
+            or (rgb < 0).any() or (rgb > 1).any()):
+        raise ValueError("Fusion must return finite N×3 millimetre points and N×3 RGB in [0,1]")
     seconds = perf_counter()-start
     out.mkdir(parents=True,exist_ok=False)
     write_ply(out/"cloud.ply",xyz,rgb)
     save_json(out/"config.json",config)
     save_json(out/"inputs.json",scene.inputs)
     report = dict(
-        mode=fusion, protocol="mvs_common_fusion_mm", points=len(xyz), fusion_s=seconds,
+        mode=fusion, protocol=protocol, points=len(xyz), fusion_s=seconds,
         cloud_sha256=digest(out/"cloud.ply"),
     )
     save_json(out/"run.json",report)

@@ -83,7 +83,8 @@
       "protocol": "DTU reconstruction; use the author release protocol for ETH3D/Tanks & Temples assets",
       "integration": "Native research implementation",
       "reuse": "Warping, variance, 3D regularizer family and expectation",
-      "adapter_boundary": "Match TF image normalization, border padding, CNN normalization, optional refinement and fusion to claim parity"
+      "adapter_boundary": "Match TF image normalization, border padding, CNN normalization, optional refinement and fusion to claim parity",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "R-MVSNet",
@@ -166,7 +167,8 @@
       "protocol": "DTU train/test format and Tanks & Temples inference per author release",
       "integration": "Native research implementation and existing upstream command fixture",
       "reuse": "Pyramid, stride-aware warp, scheduled local candidates, variance, expectation",
-      "adapter_boundary": "Maintain author stage interval, detach, resize, border behavior, reduction and output grid when targeting author parity"
+      "adapter_boundary": "Maintain author stage interval, detach, resize, border behavior, reduction and output grid when targeting author parity",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "UCS-Net",
@@ -207,7 +209,8 @@
       "protocol": "DTU and Tanks & Temples with author preprocessing",
       "integration": "Native model pending",
       "reuse": "Warp, variance and uncertainty primitive",
-      "adapter_boundary": "Match variance scaling, detach, interpolation, interval rule and weights. Generic adaptive ablation is a separate variant"
+      "adapter_boundary": "Match variance scaling, detach, interpolation, interval rule and weights. Generic adaptive ablation is a separate variant",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "CVP-MVSNet",
@@ -290,7 +293,8 @@
       "protocol": "DTU and Tanks & Temples with author data scripts",
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated warping with method-specific candidate order",
-      "adapter_boundary": "Preserve proposal ordering, adaptive offsets, iteration state, view weights and final refine path"
+      "adapter_boundary": "Preserve proposal ordering, adaptive offsets, iteration state, view weights and final refine path",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "TransMVSNet",
@@ -374,7 +378,8 @@
       "protocol": "DTU and Tanks & Temples, with BlendedMVS training variants",
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated warp and group-wise correlation algebra",
-      "adapter_boundary": "Keep cross-stage geometry and confidence, distribution supervision and regularization boundaries together"
+      "adapter_boundary": "Keep cross-stage geometry and confidence, distribution supervision and regularization boundaries together",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "MVSFormer",
@@ -460,7 +465,8 @@
       "protocol": "DTU and Tanks & Temples",
       "integration": "Existing CLI command fixture; whole-network adapter pending",
       "reuse": "Geometry I/O conversion and export only in first faithful integration",
-      "adapter_boundary": "Import pinned author model with exact config, DINO weights, normalization, grouped evidence, masks and fusion"
+      "adapter_boundary": "Import pinned author model with exact config, DINO weights, normalization, grouped evidence, masks and fusion",
+      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
     },
     {
       "name": "GoMVS",
@@ -502,7 +508,10 @@
       "protocol": "DTU and Tanks & Temples",
       "integration": "Whole-network adapter first",
       "reuse": "Calibration and warp",
-      "adapter_boundary": "Normal frames, proposal alignment and geometry-aware convolution form one module boundary"
+      "adapter_boundary": "Normal frames, proposal alignment and geometry-aware convolution form one module boundary",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md"
     },
     {
       "name": "CasDiffMVS",
@@ -546,7 +555,10 @@
       "protocol": "DTU, ETH3D and Tanks & Temples in author evaluation instructions",
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated I/O and evaluation export",
-      "adapter_boundary": "Retain denoising schedule, seed, initialization, uncertainty units, and conditioning state"
+      "adapter_boundary": "Retain denoising schedule, seed, initialization, uncertainty units, and conditioning state",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md"
     },
     {
       "name": "MVSAnywhere",
@@ -589,7 +601,10 @@
       "protocol": "Cross-domain RobustMVD and qualitative reconstructions in CVPR paper",
       "integration": "Whole-network adapter only after terms review",
       "reuse": "Explicit physical view, metric range, K/T conversion",
-      "adapter_boundary": "Preserve camera conventions, configurable range estimation, native weights, and separate noncommercial dependency environment"
+      "adapter_boundary": "Preserve camera conventions, configurable range estimation, native weights, and separate noncommercial dependency environment",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md"
     },
     {
       "name": "BridgeMVS",
@@ -631,7 +646,10 @@
       "protocol": "DTU and Tanks & Temples per released scripts",
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated projection and normalized metrics",
-      "adapter_boundary": "Preserve both branches, BDF state, loss scales, pretrained dependency and native fusion parameters"
+      "adapter_boundary": "Preserve both branches, BDF state, loss scales, pretrained dependency and native fusion parameters",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md"
     },
     {
       "name": "S2S-MVS",
@@ -758,7 +776,10 @@
       "protocol": "DTU and Tanks & Temples; BlendedMVS fine-tuning options",
       "integration": "Whole network first",
       "reuse": "Geometry and export",
-      "adapter_boundary": "Preserve reference-only mono branch, CVPE, edge cues and confidence-dependent joint loss"
+      "adapter_boundary": "Preserve reference-only mono branch, CVPE, edge cues and confidence-dependent joint loss",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md"
     },
     {
       "name": "MVSMamba",
@@ -800,7 +821,55 @@
       "protocol": "DTU and Tanks & Temples in paper",
       "integration": "Whole-network adapter first",
       "reuse": "Camera I/O and warp",
-      "adapter_boundary": "Keep reference/source scan order, state-space operators and author texture/geometry preprocessing"
+      "adapter_boundary": "Keep reference/source scan order, state-space operators and author texture/geometry preprocessing",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
+      "weight_source": "https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md"
+    },
+    {
+      "name": "RRT-MVS",
+      "title": "RRT-MVS: Recurrent Regularization Transformer for Multi-View Stereo",
+      "venue": "AAAI",
+      "year": 2025,
+      "paper": "https://ojs.aaai.org/index.php/AAAI/article/view/32418",
+      "code": "https://github.com/JianfeiJ/RRT-MVS",
+      "commit": "179b797ca17681a80b4d1e1cf7e9135f30156b17",
+      "last_commit_date": "2025-11-04",
+      "readme": "https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/README.md",
+      "source_files": {
+        "models/MVS4Net.py": "https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/MVS4Net.py",
+        "models/RRT.py": "https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/RRT.py",
+        "models/module.py": "https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/module.py"
+      },
+      "code_license": "MIT",
+      "code_license_url": "https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE",
+      "weight_release": "Author README links DTU and Tanks and Temples pretrained models",
+      "weight_source": "https://drive.google.com/drive/folders/1D6qCEG-Iqy55zbcuXN7RviiCYEp0QAmQ?usp=sharing",
+      "weight_redistribution": "Artifact terms unverified",
+      "status": "indexed",
+      "trained": "none",
+      "reproduced": false,
+      "official_evaluation": false,
+      "architecture": "Cascade with recurrent Transformer regularization",
+      "feature": "Image pyramid feeds multiscale matching",
+      "interaction": "Multi-view correlation and recurrent slice interaction after matching",
+      "camera": "Pinhole camera projection and position adaptation inside the regularizer",
+      "hypotheses": "Coarse-to-fine depth planes",
+      "warping": "Differentiable homography",
+      "cost_volume": "Plane-sweep feature correlation",
+      "aggregation": "Author cascade reduces source evidence before regularization",
+      "regularization": "Separate depth and spatial reasoning with recurrent attention, depth residual attention, and positional adaptation",
+      "cascade": "Later stage search follows earlier depth estimates",
+      "readout": "Stage probability and depth readout",
+      "confidence": "Inference exports depth confidence for fusion",
+      "loss": "Supervised multi-stage depth training",
+      "fusion": "Author scripts use normal fusion for DTU and dynamic fusion recipes for Tanks & Temples",
+      "protocol": "DTU official MATLAB evaluator and Tanks and Temples submission",
+      "integration": "Pin the author network first, then extract the regularizer under matched tensor conventions",
+      "reuse": "Projection, view packing, point export and controlled evaluation",
+      "adapter_boundary": "Preserve depth slice order, spatial position adaptation and recurrent state",
+      "source_rechecked": "2026-12-28",
+      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending"
     }
   ]
 }

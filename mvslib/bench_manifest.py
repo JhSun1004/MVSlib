@@ -119,6 +119,18 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
             receipt, receipt_sha = _asset(path.parent, arms[name]["resources"])
             record["resources"] = _resources(json.loads(receipt.read_text()), sha)
             record["resource_receipt_sha256"] = receipt_sha
+        if "depth_metrics" in arms[name]:
+            receipt, receipt_sha = _asset(path.parent, arms[name]["depth_metrics"])
+            depth = json.loads(receipt.read_text())
+            if depth.get("cloud_sha256") != sha or not depth.get("depth_reference_sha256"):
+                raise ValueError("Depth diagnostics require a bound cloud and depth-reference identity")
+            mae, coverage = depth.get("depth_mae_mm"), depth.get("label_coverage")
+            if ((mae is not None and (type(mae) not in (int,float) or not math.isfinite(mae) or mae < 0))
+                    or type(coverage) not in (int,float) or not 0 <= coverage <= 1):
+                raise ValueError("Invalid depth MAE or aligned label coverage")
+            record["depth_metrics"] = dict(depth_mae_mm=mae,label_coverage=coverage,
+                                          depth_reference_sha256=depth["depth_reference_sha256"])
+            record["depth_receipt_sha256"] = receipt_sha
         report["runs"][name] = record
     return report
 
@@ -149,8 +161,9 @@ def _score_rows(report):
         values = {key:metrics[key] for key in ("accuracy_mm","completeness_mm","overall_mm")}
         values.update({key:metrics.get(key) for key in ("severe_distance_mm","severe_predicted","severe_predicted_fraction")})
         resources = {key:run.get("resources",{}).get(key) for key in _RESOURCE_KEYS}
+        depth = {key:run.get("depth_metrics",{}).get(key) for key in ("depth_mae_mm","label_coverage")}
         for row in metrics["thresholds"]:
-            yield dict(arm=name,**values,**resources,**row)
+            yield dict(arm=name,**values,**depth,**resources,**row)
 
 
 def _write_tables(out, report):

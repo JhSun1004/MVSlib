@@ -79,3 +79,5 @@ Use explicit `--plugin package.registration --plugin-lock /local/plugin-lock.jso
 The lock is checked before importing any selected source. Reports and checkpoints store the registration name, combined digest and file count. Keep the source tree, lock, weights and private run reports outside public commits. A registration module without a lock remains supported for existing public examples and records just its entry digest. The lock detects drift in declared files; a trusted plugin still runs in the current Python process.
 
 See [Component adaptation boundaries](COMPONENT_ADAPTATION.md) for the source-level BridgeMVS, MonoMVSNet and GoMVS analysis.
+
+See [External research integration](RESEARCH_INTEGRATION.md) for the pinned caller-facing contracts and runnable calibrated evidence example.

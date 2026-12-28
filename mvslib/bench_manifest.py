@@ -74,10 +74,17 @@ def run_manifest(manifest, *, plugins=None):
             raise ValueError(f"Missing fusion provenance in {name}")
         protocols[name]=protocol
         assets[name]=_asset(path.parent,row["cloud"])
-    if track=="common" and len(set(protocols.values()))!=1:
-        raise ValueError("Common-track arms must use the same fusion protocol")
+    inputs_sha=None
+    if track=="common":
+        if len(set(protocols.values()))!=1:
+            raise ValueError("Common-track arms must use the same fusion protocol")
+        _,inputs_sha=_asset(path.parent,cfg["camera_inputs"])
+        for name,row in arms.items():
+            if row.get("camera_inputs_sha256")!=inputs_sha:
+                raise ValueError(f"Common-track camera or view manifest differs for {name}")
     report=dict(dataset=dataset,scene=cfg["scene"],frame=frame,unit=unit,role=role,track=track,
-                manifest_sha256=digest(path),plugin_sources=plugins or {},baseline=baseline,runs={})
+                manifest_sha256=digest(path),camera_inputs_sha256=inputs_sha,
+                plugin_sources=plugins or {},baseline=baseline,runs={})
     if track=="official-receipt":
         for name,row in arms.items():
             receipt,sha=_asset(path.parent,row["receipt"])

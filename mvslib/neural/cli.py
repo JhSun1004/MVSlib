@@ -90,6 +90,7 @@ def _benchmark(args):
     report = dict(
         protocol="common_fusion_engineering",baseline=args.models[0],runs=results,
         reference_sha256=digest(args.reference) if args.reference else None,
+        reference_input_unit=args.reference_unit if args.reference else None,
     )
     save_json(args.out/"benchmark.json",report)
     return report

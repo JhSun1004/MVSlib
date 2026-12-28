@@ -21,11 +21,13 @@ class BenchManifest(unittest.TestCase):
             np.save(self.root/f"{name}.npy",np.asarray(xyz))
         def asset(name):
             return dict(path=f"{name}.npy",sha256=digest(self.root/f"{name}.npy"))
-        self.cfg=dict(dataset="eth3d",role="train",track="common",scene="synthetic_fixture",
+        camera=self.root/"cameras.json"
+        camera.write_text("{}")
+        self.cfg=dict(camera_inputs=dict(path=camera.name,sha256=digest(camera)),dataset="eth3d",role="train",track="common",scene="synthetic_fixture",
                       frame="aligned_fixture",unit="m",baseline="first",evaluator="aligned",
                       evaluation=dict(reference=asset("ref"),thresholds_mm=[.5]),
                       arms={k:dict(frame="aligned_fixture",unit="m",cloud=asset(k),
-                                   fusion_protocol="fixture") for k in ("first","second")})
+                                   fusion_protocol="fixture",camera_inputs_sha256=digest(camera)) for k in ("first","second")})
 
     def score(self):
         self.manifest.write_text(json.dumps(self.cfg))
@@ -46,6 +48,11 @@ class BenchManifest(unittest.TestCase):
         row["fusion_protocol"]="different"
         with self.assertRaisesRegex(ValueError,"same fusion"):
             self.score()
+        row["fusion_protocol"]="fixture"
+        row["camera_inputs_sha256"]="unmatched"
+        with self.assertRaisesRegex(ValueError,"camera or view manifest"):
+            self.score()
+        row["fusion_protocol"]="different"
         self.cfg["track"]="author"
         self.assertEqual(self.score()["track"],"author")
         row["cloud"]["sha256"]="wrong"

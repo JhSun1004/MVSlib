@@ -15,12 +15,14 @@ MVSlib pairs a research index with an executable CPU reference pipeline. Plane s
 
 ## PyTorch development preview
 
+See the [v0.2 candidate release and upgrade guide](docs/RELEASE_CANDIDATE_V02.md) and [changelog](CHANGELOG.md).
+
 | Method | Implemented | Trained | Reproduced / official evaluation |
 |---|---|---|---|
-| MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Five-view synthetic CPU fixture | Pending |
-| CasMVSNet | Native three-stage cascade plus legacy command adapter | Five-view synthetic CPU fixture | Pending |
+| MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Synthetic CPU and real CUDA TRAIN | Original TensorFlow reproduction and formal evaluation pending |
+| CasMVSNet | Native three-stage cascade plus separate author FPN checkpoint path | Synthetic CPU and real CUDA TRAIN | Pinned author stage parity and 49-view TRAIN inference. Formal evaluation pending |
 | UCS-Net, PatchmatchNet | Indexed with pinned author sources | Pending | Pending |
-| MVSFormer++ | Upstream command and export-format fixtures | Pending | Pending |
+| MVSFormer++ | Pinned four-stage author graph with strict checkpoint loading | Author checkpoint inference | 49-view CUDA TRAIN and common fusion. Formal evaluation pending |
 
 See the [PyTorch API and architecture](docs/PYTORCH.md), [method matrix](docs/METHOD_MATRIX.md), [repository audit](docs/REPOSITORY_AUDIT.md), [CPU validation](docs/CPU_VALIDATION.md), and [GPU acceptance contract](docs/GPU_ACCEPTANCE.md).
 
@@ -86,10 +88,35 @@ python -m unittest discover -s tests -v
 
 Fit learns one positive softmax temperature from per-camera `labels/00000000.npy` depth labels. It optimizes nearest-slot negative log likelihood. It changes confidence and expectation-based readouts, leaving the raw argmax unchanged. The two demo seeds change texture and share geometry. For research, use disjoint real training and evaluation scenes. The torch preview has its own train and reconstruction commands.
 
-See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. The legacy CPU path, synthetic neural training and command adapter fixtures have been exercised locally. Author-model end-to-end and CUDA benchmarks remain pending.
+See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. The legacy CPU path and synthetic neural training are covered by tests. See the [full-scene report](docs/FULL_SCENE_REPRODUCTION.md) for real CUDA TRAIN inference, fusion and independent diagnostics.
 
 ## Provenance and contribution
 
 The separation of components and experiment commands is inspired by [PFLlib](https://github.com/TsingZ0/PFLlib). [Awesome-MVS](https://github.com/walsvid/Awesome-MVS) and [Awesome-Learning-MVS](https://github.com/XYZ-qiyh/Awesome-Learning-MVS) helped locate primary papers. [RobustMVD](https://github.com/lmb-freiburg/robustmvd) is a related reference for multi-view depth evaluation. See [contribution guidelines](CONTRIBUTING.md) for inclusion criteria.
 
 External papers, repositories, datasets, and weights remain subject to their own terms. This repository contains independently written code and metadata. No redistribution license for third-party content is implied. No project-wide open-source license has been selected yet.
+
+## Author checkpoints and controlled experiments
+
+See the [author semantics audit](docs/AUTHOR_PARITY.md) for strict CasMVSNet checkpoint conversion, numerical comparison and the separate original TensorFlow MVSNet entry. Run the [matched cascade matrix](configs/ablations/matched_cascade.yaml) to retrain eight component arms under shared settings.
+
+```bash
+python -m mvslib demo runs/train-texture
+python -m mvslib demo runs/score-texture --seed 17
+python tools/ablate.py --matrix configs/ablations/matched_cascade.yaml \
+  --train-scene runs/train-texture --score-scene runs/score-texture \
+  --reference runs/score-texture/reference.npy --out runs/cascade-matrix
+python tools/visualize.py --image runs/score-texture/images/00000011.png \
+  --prediction runs/cascade-matrix/fpn_variance/prediction/00000011.npz \
+  --out runs/cascade-view11.png
+```
+
+For live experiment logging, install `.[torch,logging]` and add `--tensorboard` to `tools/train.py`. Each run also writes a line-delimited `steps.jsonl` journal. The native training engine accepts an optional event sink for other loggers.
+
+![Synthetic cascade prediction rendered from an actual CPU run](docs/assets/synthetic-cascade-run.png)
+
+[Development roadmap](docs/ROADMAP.md) · [License options](docs/LICENSE_OPTIONS.md)
+
+## Full-scene reproducibility
+
+[Run pinned author models and score DTU point clouds](docs/FULL_SCENE_REPRODUCTION.md) · [Train a custom 3D cost regularizer](docs/COMPONENT_TUTORIAL.md) · [v0.2 release candidate notes](docs/RELEASE_CANDIDATE_V02.md)

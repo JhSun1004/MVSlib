@@ -117,6 +117,7 @@ def main(argv=None):
                 command.add_argument("--predictions",type=Path,required=True)
             if name == "train":
                 command.add_argument("--resume",type=Path)
+                command.add_argument("--tensorboard",action="store_true")
             if name == "benchmark":
                 command.add_argument("--dataset",required=True,choices=("calibrated","dtu"))
                 command.add_argument("--models",nargs="+",required=True)
@@ -138,7 +139,24 @@ def main(argv=None):
     else:
         config = load_config(args.config)
         if command == "train":
-            report = train(config,args.scene,args.out,device=args.device,resume=args.resume)
+            from contextlib import ExitStack
+
+            with ExitStack() as stack:
+                event_sink = None
+                if args.tensorboard:
+                    try:
+                        from torch.utils.tensorboard import SummaryWriter
+                    except ImportError as exc:
+                        raise RuntimeError("Install the logging extra for TensorBoard") from exc
+                    writer = None
+
+                    def event_sink(row):
+                        nonlocal writer
+                        if writer is None:
+                            writer = stack.enter_context(SummaryWriter(str(args.out/"tensorboard")))
+                        for key in ("loss_m","depth_mae_mm","valid_pixels"):
+                            writer.add_scalar(f"training/{key}",row[key],row["step"])
+                report = train(config,args.scene,args.out,device=args.device,resume=args.resume,event_sink=event_sink)
         elif command == "infer":
             report = infer(config,args.scene,args.out,args.checkpoint,device=args.device)
         elif command == "fuse":

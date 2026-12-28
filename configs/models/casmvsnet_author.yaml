@@ -1,0 +1,15 @@
+model: casmvsnet_author
+model_options:
+  depths: [48, 32, 8]
+  interval_ratios: [4, 2, 1]
+  base_depth_count: 192
+  warp_align_corners: true
+data:
+  unit: mm
+  sources: 4
+  depth_count: 192
+  interval_scale: 1.06
+training:
+  kind: smooth_l1
+  beta_m: 0.001
+  stage_weights: [0.5, 1.0, 2.0]

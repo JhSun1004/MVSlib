@@ -51,3 +51,19 @@ python tools/evaluate.py --cloud runs/mvsnet-recon/fusion/cloud.ply \
 - 参考 RGB 网格上的深度和置信度可独立导出，公共融合在毫米单位下执行双向几何验证。诊断支持深度 MAE 和覆盖率、点云 accuracy/completeness/overall、precision/recall/F，以及相同参考查询的增益和损失。正式 DTU 评价和 RobustMVD 评价使用各自冻结的输入与官方评分流程。
 
 [架构图和完整张量协议](PYTORCH.md) · [逐方法模块矩阵](METHOD_MATRIX.md) · [仓库审计与许可证选项](REPOSITORY_AUDIT.md) · [真实 GPU 验收合同](GPU_ACCEPTANCE.md)
+
+## 作者权重、消融与训练记录
+
+CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填充、候选轴及三阶段权重。可执行的权重转换与逐级对照见[作者语义审计](AUTHOR_PARITY.md)。原版 MVSNet 的 TensorFlow 恢复入口需安装作者环境。现有原生 MVSNet 以自己的 checkpoint 训练和推理。
+
+`tools/ablate.py` 读取统一 YAML 矩阵，对 FPN 方差、组相关、均匀候选、不确定候选、三槽／五槽局部读出及两种置信度配置分别重新训练。使用同一评分场景、参考查询和融合参数输出绝对结果与配对差值。合成示例在 [README](../README.md#author-checkpoints-and-controlled-experiments)。训练输出 `steps.jsonl`，安装 `.[torch,logging]` 后可用 `--tensorboard`。
+
+## 完整场景复现与自定义组件
+
+[完整场景运行文档](FULL_SCENE_REPRODUCTION.md)包含固定作者版本、严格导入作者权重、同输入对照、阶段张量记录、彩色融合与独立激光 DTU 评价命令。训练场景结果单列为 TRAIN 工程复核。三维评分输入包含观察掩码和地平面，逐阈值输出固定查询增益和损失。
+
+[自定义代价正则教程](COMPONENT_TUTORIAL.md)可直接执行训练、重建和评分，说明深度候选、匹配、聚合、正则和读出替换后何时需重训。
+
+## v0.2 候选版
+
+[发布、安装及升级说明](RELEASE_CANDIDATE_V02.md)列出支持等级、已知限制和 wheel 安装方式。基础安装支持 CPU 重建和独立 DTU 点云评价。需要训练时安装 `torch` extra。可在仓库目录外使用安装后的命令，先准备需要的 YAML 与其继承文件。真实场景结果和输入协议见[复现报告](FULL_SCENE_REPRODUCTION.md)。

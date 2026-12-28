@@ -5,7 +5,7 @@ import math
 import torch
 from torch import nn
 
-from . import features, hypotheses, matching, readout, regularizers  # Register built-ins.
+from . import author_cascade, features, hypotheses, matching, readout, regularizers  # Register built-ins.
 from .contracts import Prediction, StagePrediction
 from .geometry import resample_map, scale_intrinsics, warp
 from .registry import register, resolve

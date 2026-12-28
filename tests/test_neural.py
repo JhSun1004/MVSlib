@@ -15,7 +15,7 @@ import torch
 from torch import nn
 
 from mvslib.benchmark import read_cloud
-from mvslib.neural import Prediction, StagePrediction, build_model, register
+from mvslib.neural import Prediction, StagePrediction, build_model, collate_mvs, register
 from mvslib.neural.config import load_config
 from mvslib.neural.datasets import CalibratedScene, DTUTrainingScan
 from mvslib.neural.engine import fuse, infer, train
@@ -60,6 +60,17 @@ class Geometry(unittest.TestCase):
         self.assertEqual(valid.sum().item(),42)
         scaled = scale_intrinsics(K,.25,.5)
         torch.testing.assert_close(scaled[0,:2,2],torch.tensor([.25,1.]))
+
+    def test_author_flash_layout_sdpa_matches_unfused_attention(self):
+        from mvslib.neural.author_former import flash_layout_sdpa
+
+        rng = torch.Generator().manual_seed(29)
+        q = torch.randn((1,7,2,4),generator=rng,dtype=torch.float64)
+        k,v = [torch.randn((1,9,2,4),generator=rng,dtype=torch.float64) for _ in range(2)]
+        scale = .23
+        expected = torch.einsum("blhu,bmhu->bhlm",q,k).mul(scale).softmax(-1)
+        output = torch.einsum("bhlm,bmhu->blhu",expected,v)
+        torch.testing.assert_close(flash_layout_sdpa(q,k,v,softmax_scale=scale),output,atol=1e-12,rtol=1e-12)
 
     def test_variance_interior_matches_published_population_formula(self):
         # Shared interior where all author plane-sweep projections are valid.
@@ -154,6 +165,28 @@ class NeuralPipeline(unittest.TestCase):
         with torch.no_grad():
             torch.testing.assert_close(model(batch).depth,model(padded).depth)
 
+    def test_collate_variable_view_training(self):
+        small = CalibratedScene(self.scene,sources=1,supervised=True)[0]
+        large = self.data[1]
+        batch = collate_mvs([small,large])
+        self.assertEqual(batch.view_ids.shape,(2,3))
+        self.assertEqual(batch.view_valid[0].tolist(),[True,True,False])
+        self.assertEqual(batch.view_ids[0,-1].item(),-1)
+        self.assertEqual(batch.target.shape,(2,60,88))
+        model = build_model("mvsnet",depths=[8],**self.options)
+        loss,_,_ = depth_supervision(batch,model(batch))
+        loss.backward()
+        self.assertTrue(any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.parameters()))
+
+    def test_confidence_variants_keep_invalid_pixels_zero(self):
+        from mvslib.neural import resolve
+
+        p = torch.tensor([[[[.5,0],[1.,0]],[[.5,0],[0.,0]]]])
+        peak = resolve("confidence","peak")(p)
+        entropy = resolve("confidence","entropy")(p)
+        torch.testing.assert_close(peak,torch.tensor([[[.5,0],[1,0]]]))
+        torch.testing.assert_close(entropy,torch.tensor([[[0.,0],[1,0]]]))
+
     def test_full_model_registration(self):
         @register("model","test_constant_depth")
         class ConstantDepth(nn.Module):
@@ -211,9 +244,15 @@ class NeuralPipeline(unittest.TestCase):
             model="mvsnet",seed=123,
             model_options=dict(depths=[12],**self.options),
             data=dict(sources=2),fusion=dict(votes=1,z_threshold=12),
-            training=dict(steps=60,lr=.003),
+            training=dict(steps=60,lr=.003,capture_step_stats=True),
         )
-        train(config,[self.scene],self.root/"train")
+        events = []
+        train(config,[self.scene],self.root/"train",event_sink=events.append)
+        self.assertEqual(len(events),60)
+        self.assertEqual(len((self.root/"train/steps.jsonl").read_text().splitlines()),60)
+        first = json.loads((self.root/"train/first_update.json").read_text())
+        self.assertGreater(first["grad_l2"],0)
+        self.assertGreater(first["changed_tensors"],0)
         ckpt = self.root/"train/model.ckpt"
         resumed = {**config,"training":{**config["training"],"steps":70}}
         train(resumed,[self.scene],self.root/"resume",resume=ckpt)

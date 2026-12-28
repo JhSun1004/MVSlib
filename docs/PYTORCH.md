@@ -68,3 +68,11 @@ Common fusion verifies source depths with a round trip and configurable absolute
 ## Scope of the two native models
 
 MVSNet here implements the shared CNN, calibrated sweep, variance, 3D encoder-decoder, depth expectation and supervised optimization. CasMVSNet also implements the three-stage FPN, detached scheduled local hypotheses, per-stage 3D regularizers and weighted Smooth L1. The models use a common masked-border policy and the documented image-grid geometry. They use independent parameter names and weights, PyTorch feature normalization, anchored resampling and common fusion. Optional paper refinement and TensorFlow checkpoint conversion remain future work. The fixture configs reduce widths and depth counts for CPU testing. [Method provenance and verified upstream boundaries](METHOD_MATRIX.md)
+
+## Custom datasets and distributed model integration
+
+A custom `Dataset` can return one `MVSBatch` with B=1 per item. Use `DataLoader(dataset, collate_fn=collate_mvs)` to combine samples on a common spatial grid and pad source slots with boolean validity. The tensor batch can be passed to a native model wrapped in PyTorch DistributedDataParallel. A distributed application owns process-group initialization, `DistributedSampler.set_epoch`, rank-aware checkpointing and metrics reduction. The built-in CLI remains single-device. The author compatibility graph has a B=1 input constraint.
+
+For adding a model, define an `nn.Module` that accepts calibrated `MVSBatch` and returns `Prediction`. Register its factory under `model`, create a YAML entry, and test both a CPU backward pass and valid/invalid reference export. New components should declare channel and candidate conventions and test support masks, finite gradients and behavior under view padding. Training configurations that change proposal, matching or regression distributions get new checkpoints.
+
+If a model refuses an author checkpoint, compare model names, graph versions and input normalization before retrying. For empty geometric fusion, inspect input units and image-grid camera alignment, then read confidence and support maps. Record threshold changes as new experiments.

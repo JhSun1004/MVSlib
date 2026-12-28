@@ -100,6 +100,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="mvslib-torch")
     parser.add_argument("--threads",type=int,default=0,help="Override PyTorch intra-op threads")
     parser.add_argument("--plugin",action="append",default=[],help="Import a trusted installed registration module")
+    parser.add_argument("--plugin-lock",type=Path)
     sub = parser.add_subparsers(dest="command",required=True)
     for name in COMMANDS:
         command = sub.add_parser(name)
@@ -136,7 +137,7 @@ def main(argv=None):
         parser.error("--threads must be nonnegative")
     if args.threads:
         torch.set_num_threads(args.threads)
-    args.plugin_sources = load_plugins(args.plugin)
+    args.plugin_sources = load_plugins(args.plugin,lock=args.plugin_lock)
     command = args.command
     if command == "evaluate":
         report = _evaluate(args)
@@ -178,10 +179,13 @@ def tool_main(command):
     globals_parser = argparse.ArgumentParser(add_help=False,allow_abbrev=False)
     globals_parser.add_argument("--threads")
     globals_parser.add_argument("--plugin",action="append",default=[])
+    globals_parser.add_argument("--plugin-lock")
     options, argv = globals_parser.parse_known_args(sys.argv[1:])
     prefix = ["--threads",options.threads] if options.threads is not None else []
     for plugin in options.plugin:
         prefix.extend(("--plugin",plugin))
+    if options.plugin_lock is not None:
+        prefix.extend(("--plugin-lock",options.plugin_lock))
     main([*prefix,command,*argv])
 
 

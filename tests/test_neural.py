@@ -72,6 +72,20 @@ class Geometry(unittest.TestCase):
         output = torch.einsum("bhlm,bmhu->blhu",expected,v)
         torch.testing.assert_close(flash_layout_sdpa(q,k,v,softmax_scale=scale),output,atol=1e-12,rtol=1e-12)
 
+    def test_author_attention_scope_restores_attributes_when_forward_raises(self):
+        from types import SimpleNamespace
+        from mvslib.neural.author_former import _attention_scope
+        upstream=SimpleNamespace(available=False)
+        with self.assertRaises(RuntimeError):
+            with _attention_scope(upstream,{"available":True,"callback":len}):
+                self.assertTrue(upstream.available)
+                with _attention_scope(upstream,{"callback":sum}):
+                    self.assertIs(upstream.callback,sum)
+                self.assertIs(upstream.callback,len)
+                raise RuntimeError("fixture")
+        self.assertFalse(upstream.available)
+        self.assertFalse(hasattr(upstream,"callback"))
+
     def test_variance_interior_matches_published_population_formula(self):
         # Shared interior where all author plane-sweep projections are valid.
         x = torch.arange(1,25,dtype=torch.float32).reshape(1,3,2,2,1,2)
@@ -167,6 +181,25 @@ class NeuralPipeline(unittest.TestCase):
         self.assertEqual(calls[0][1],8)
         with self.assertRaisesRegex(ValueError,"requires warped_features"):
             build_model("mvsnet",matching="groupwise_correlation",aggregation="variance",**self.options)
+
+    def test_frozen_inference_keeps_checkpoint_and_limits_nominal_work(self):
+        config=dict(model="mvsnet",model_options=dict(depths=[8],**self.options),
+                    data=dict(sources=2),training=dict(steps=1))
+        path=self.root/"frozen-training"
+        train(config,[self.scene],path)
+        checkpoint=path/"model.ckpt"
+        with self.assertRaisesRegex(ValueError,"budget exceeded"):
+            infer(config,self.scene,self.root/"too-small",checkpoint,
+                  frozen_overrides={},max_warp_cells=1)
+        a=infer(config,self.scene,self.root/"frozen-first",checkpoint,
+                frozen_overrides={},max_warp_cells=1_000_000)
+        b=infer(config,self.scene,self.root/"frozen-second",checkpoint,
+                frozen_overrides={"regression":"local_peak","confidence":"entropy"},max_warp_cells=1_000_000)
+        self.assertEqual(a["checkpoint_sha256"],b["checkpoint_sha256"])
+        self.assertEqual(a["nominal_warp_cells"],b["nominal_warp_cells"])
+        with self.assertRaisesRegex(ValueError,"Frozen overrides"):
+            infer(config,self.scene,self.root/"rejected",checkpoint,
+                  frozen_overrides={"regularizer":"costregnet"},max_warp_cells=1_000_000)
 
     def test_candidate_override_changes_slot_count_and_preserves_gradients(self):
         batch = self.data[2]

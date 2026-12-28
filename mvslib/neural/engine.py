@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 from time import perf_counter
+from types import FunctionType
 
 import numpy as np
 import torch
@@ -15,7 +16,7 @@ from ..registry import resolve as resolve_cpu
 from .config import model_spec
 from .datasets import CalibratedScene, DTUTrainingScan, fusion_views_mm
 from . import losses  # Register built-in training objectives.
-from .models import build_model
+from .models import PlaneSweepNet, build_model
 from .registry import component_contract, resolve
 
 
@@ -226,16 +227,48 @@ def _synchronize(device):
         torch.cuda.synchronize(device)
 
 
-def infer(config, root, out, checkpoint, *, device="cpu"):
+_FROZEN_COMPONENTS = {"hypothesis":"sample","volume":"volume","regression":"regress","confidence":"confidence"}
+
+
+def prepare_frozen(model, scene, overrides, *, max_warp_cells):
+    """Apply only function substitutions, with a shared nominal projection budget."""
+    if not isinstance(model,PlaneSweepNet) or not isinstance(overrides,dict) or set(overrides)-set(_FROZEN_COMPONENTS):
+        raise ValueError("Frozen overrides support native hypothesis, volume, regression and confidence functions")
+    if type(max_warp_cells) is not int or max_warp_cells < 1:
+        raise ValueError("Frozen experiments require a positive max_warp_cells")
+    count=0
+    grids=[]
+    for ref,sources in scene.pairs.items():
+        h,w=scene.views[ref].rgb.shape[:2]
+        shapes=[(depth,(h+s-1)//s,(w+s-1)//s) for s,depth in zip(model.strides,model.depths)]
+        grids.append(shapes)
+        count+=len(sources)*sum(d*y*x for d,y,x in shapes)
+    if count>max_warp_cells:
+        raise ValueError(f"Nominal warp budget exceeded before forward: {count} > {max_warp_cells}")
+    for kind,name in overrides.items():
+        function=resolve(kind,name)
+        if not isinstance(function,FunctionType):
+            raise ValueError(f"Frozen {kind} override must be a registered function")
+        setattr(model,_FROZEN_COMPONENTS[kind],function)
+    return count,grids
+
+
+def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None, max_warp_cells=None):
     out = Path(out)
     device = _device(device)
     scene = CalibratedScene(root,**config.get("data",{}))
     name, options = model_spec(config)
     model = build_model(name,**options).to(device)
     state = torch.load(checkpoint,map_location="cpu",weights_only=True)
-    if tuple(state["spec"][:2]) != (name,options) or state.get("plugins",{}) != config.get("plugin_sources",{}):
-        raise ValueError("Checkpoint architecture differs from the inference config")
-    model.load_state_dict(state["model"])
+    enrollment = state.get("plugins",{})
+    active = config.get("plugin_sources",{})
+    frozen = frozen_overrides is not None
+    plugins_match = all(active.get(k)==v for k,v in enrollment.items()) if frozen else enrollment==active
+    if tuple(state["spec"][:2]) != (name,options) or not plugins_match:
+        raise ValueError("Checkpoint architecture or enrolled plugin differs from the inference config")
+    model.load_state_dict(state["model"],strict=True)
+    if frozen:
+        budget,grids = prepare_frozen(model,scene,frozen_overrides,max_warp_cells=max_warp_cells)
     model.eval()
     out.mkdir(parents=True,exist_ok=False)
     save_json(out/"config.json",config)
@@ -250,6 +283,8 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
             _synchronize(device)
             started = perf_counter()
             result = model(batch)
+            if frozen and [tuple(s.logits.shape[1:]) for s in result.stages] != grids[i]:
+                raise ValueError("Frozen intervention changed the nominal stage grid")
             _synchronize(device)
             elapsed = perf_counter()-started
             seconds += elapsed
@@ -267,6 +302,11 @@ def infer(config, root, out, checkpoint, *, device="cpu"):
         software_version=__version__, model=name, views=refs, inference_s=seconds,
         checkpoint_sha256=digest(checkpoint), **_stats(model,device),
     )
+    if frozen:
+        if any(not torch.equal(value.detach().cpu(),state["model"][key]) for key,value in model.state_dict().items()):
+            raise ValueError("Frozen intervention mutated checkpoint tensors")
+        report.update(frozen=True,frozen_overrides=frozen_overrides,nominal_warp_cells=budget,
+                      max_warp_cells=max_warp_cells)
     save_json(out/"run.json",report)
     return report
 

@@ -116,8 +116,9 @@ def main(argv=None):
     parser.add_argument("manifest",type=Path)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--plugin",action="append",default=[])
+    parser.add_argument("--plugin-lock",type=Path)
     args=parser.parse_args(argv)
-    report=run_manifest(args.manifest,plugins=load_plugins(args.plugin))
+    report=run_manifest(args.manifest,plugins=load_plugins(args.plugin,lock=args.plugin_lock))
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"benchmark.json",report)
     rows=[dict(arm=name,accuracy_mm=run["metrics"]["accuracy_mm"],

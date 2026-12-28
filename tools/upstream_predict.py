@@ -1,9 +1,8 @@
-"""Run pinned PatchmatchNet or GeoMVSNet modules on calibrated scenes."""
+"""Run pinned PatchmatchNet, GeoMVSNet or UCS-Net modules on calibrated scenes."""
 
 import argparse
 import importlib
 from pathlib import Path
-import subprocess
 import sys
 from time import perf_counter
 
@@ -11,26 +10,37 @@ import numpy as np
 import torch
 
 from mvslib.benchmark import digest, save_json
+from mvslib.neural.author_former import check_author_repo
 from mvslib.neural.datasets import CalibratedScene
 from mvslib.neural.geometry import scale_intrinsics
 
 PINS = {
     "patchmatchnet":"8dc6cb40bdb7053e856598b378425c76a9dcf5e0",
     "geomvsnet":"8ee8fd2cb06989f589e201cc9d15ad3189e4c563",
+    "ucsnet":"a1361810f47b420941a1e7b32e24f37c305f0953",
 }
 
 
-def _verify(repo,name):
-    head = subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
-    if head != PINS[name]:
-        raise ValueError(f"Expected {name} commit {PINS[name]}")
-    subprocess.run(["git","-C",str(repo),"diff","--quiet","HEAD","--","models"],check=True)
+class _Torch12Functional:
+    """Keep the pinned UCS-Net warp's historical grid_sample convention."""
+
+    def __getattr__(self,name):
+        return getattr(torch.nn.functional,name)
+
+    @staticmethod
+    def grid_sample(*args,**kwargs):
+        kwargs.setdefault("align_corners",True)
+        return torch.nn.functional.grid_sample(*args,**kwargs)
 
 
 def _model(name):
     if name == "patchmatchnet":
         cls = importlib.import_module("models.net").PatchmatchNet
         return cls([.005,.0125,.025],[6,4,2],[1,2,2],[8,8,16],[0,8,16],[9,9,9])
+    if name == "ucsnet":
+        graph=importlib.import_module("networks.ucsnet")
+        importlib.import_module("networks.submodules").F=_Torch12Functional()
+        return graph.UCSNet()
     cls = importlib.import_module("models.geomvsnet").GeoMVSNet
     return cls(4,[8,8,4,4],[.5,.5,.5,1],8,8,[8,8,4,4])
 
@@ -44,10 +54,11 @@ def _forward(name,model,batch):
         depth,conf,stages = model(rgb,batch.K.clone(),T,minimum,maximum)
         return depth[:,0],conf,{str(i):[list(d.shape) for d in values] for i,values in stages.items()}
 
-    if any(size % 64 for size in batch.rgb.shape[-2:]):
-        raise ValueError("Use RGB dimensions divisible by 64 for the four-level GeoMVSNet adapter")
+    grid=32 if name=="ucsnet" else 64
+    if any(size % grid for size in batch.rgb.shape[-2:]):
+        raise ValueError(f"Use RGB dimensions divisible by {grid} for {name}")
     projections,intrinsics = {},{}
-    for i,stride in enumerate((8,4,2,1),1):
+    for i,stride in enumerate((4,2,1) if name=="ucsnet" else (8,4,2,1),1):
         key = f"stage{i}"
         K = scale_intrinsics(batch.K,1/stride,1/stride)
         embedded = torch.zeros_like(T)
@@ -55,6 +66,10 @@ def _forward(name,model,batch):
         projections[key] = torch.stack((T,embedded),dim=2)
         intrinsics[key] = K[:,0]
     axes = torch.lerp(minimum[:,None],maximum[:,None],torch.linspace(0,1,192,device=T.device)[None])
+    if name=="ucsnet":
+        outputs=model(batch.rgb,projections,axes)
+        final=outputs["stage3"]
+        return final["depth"],final["confidence"],{k:list(v["depth"].shape) for k,v in outputs.items()}
     outputs = model(rgb,projections,intrinsics,axes)
     return outputs["depth"],outputs["photometric_confidence"],{
         f"stage{i}":list(outputs[f"stage{i}"]["depth"].shape) for i in range(1,5)
@@ -77,13 +92,17 @@ def main():
     parser.add_argument("--seed",type=int,default=123)
     parser.add_argument("--interval-scale",type=float,default=1.,
                         help="Explicit scale of the camera depth interval; use the same value for common-bound comparisons")
+    parser.add_argument("--only-refs",nargs="+",type=int)
+    parser.add_argument("--deterministic",action="store_true")
     args = parser.parse_args()
     if args.sha256 and args.checkpoint is None:
         parser.error("--sha256 requires --checkpoint")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
-    _verify(args.repo,args.model)
-    sys.path.insert(0,str(args.repo.resolve()))
+    if args.deterministic:
+        torch.use_deterministic_algorithms(True)
+    repo=check_author_repo(args.repo,PINS[args.model],("networks",) if args.model=="ucsnet" else ("models",))
+    sys.path.insert(0,str(repo))
     model = _model(args.model).to(args.device).eval()
     weight_sha = None
     if args.checkpoint is not None:
@@ -98,12 +117,17 @@ def main():
         model.load_state_dict(state,strict=True)
     data = dict(unit="mm",sources=args.sources,depth_count=192,interval_scale=args.interval_scale)
     scene = CalibratedScene(args.scene,**data)
+    selected=set(scene.refs) if args.only_refs is None else set(args.only_refs)
+    if selected-set(scene.refs):
+        raise ValueError("Unknown reference IDs")
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"inputs.json",scene.inputs)
     save_json(args.out/"config.json",dict(model=args.model,data=data,seed=args.seed))
     refs = []
     with torch.inference_mode():
         for i,ref in enumerate(scene.refs):
+            if ref not in selected:
+                continue
             batch = scene[i].to(args.device)
             if args.device == "cuda":
                 torch.cuda.synchronize()
@@ -123,6 +147,8 @@ def main():
         device=args.device,parameters=sum(p.numel() for p in model.parameters()),views=refs,
         inference_s=sum(row["seconds"] for row in refs),
         peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated() if args.device=="cuda" else None,
+        deterministic=args.deterministic,full_scene=len(refs)==len(scene),
+        warp_align_corners=True if args.model=="ucsnet" else None,
         mode="checkpoint_inference" if weight_sha else "untrained_forward",
     )
     save_json(args.out/"run.json",report)

@@ -47,17 +47,40 @@ mvslib-torch --threads 2 reconstruct --config configs/experiments/mvsnet_fixture
 
 *Shown above is the generated MVSlib fixture, a synthetic Cascade engineering example.*
 
-## Model support in v0.2.0
+<!-- algorithms:start -->
+## Algorithms with Code
 
-| Model and path | Level | Verified scope |
-|---|---:|---|
-| MVSNet native | L4 | Real DTU TRAIN training and checkpoint recovery |
-| MVSNet original TensorFlow | L1 | Pinned external adapter and checkpoint-shard validation |
-| CasMVSNet native | L4 | Real DTU TRAIN training and checkpoint recovery |
-| CasMVSNet author FPN | L5 | Strict weights and numerical checks against the pinned author graph |
-| MVSFormer++ author | L3 | Strict weights, four stages, and 49-view DTU TRAIN prediction and fusion |
+The released baseline is [v0.2.0](https://github.com/JhSun1004/MVSlib/releases/tag/v0.2.0).
+Draft routes below use the development checkout. Author weight links are provisioning references.
+The table follows the method-first navigation of [PFLlib](https://github.com/TsingZ0/PFLlib).
 
-L0 is indexed, L1 is adapted, L2 has a reusable independent component, L3 has run the full forward, L4 has trained and resumed, L5 has author-weight numerical comparison, and L6 is formal evaluation. See the [method matrix](docs/METHOD_MATRIX.md) and [release notes](docs/RELEASE_V02.md) for details.
+| Method | Venue | Paper | Author | Weights | MVSlib route | Train / predict | Config and evidence |
+|---|---|---|---|---|---|---|---|
+| MVSNet | ECCV 2018 | [MVSNet: Depth Inference for Unstructured Multi-view Stereo](https://openaccess.thecvf.com/content_ECCV_2018/papers/Yao_Yao_MVSNet_Depth_Inference_ECCV_2018_paper.pdf) | [code](https://github.com/YoYo000/MVSNet) | [author entry](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md) | [mvsnet](mvslib/neural/models.py) L4 (v0.2 L4)<br>[mvsnet_author](tools/mvsnet_tf.py) L3 (v0.2 L1) | mvsnet / mvsnet, mvsnet_author | [mvsnet config](configs/models/mvsnet.yaml), [evidence](docs/TRAIN_AUTHOR_VERIFICATION.md), [evidence](docs/V04_VERIFICATION.md) |
+| CasMVSNet | CVPR 2020 | [Cascade Cost Volume for High-Resolution Multi-View Stereo and Stereo Matching](https://openaccess.thecvf.com/content_CVPR_2020/papers/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.pdf) | [code](https://github.com/alibaba/cascade-stereo) | [author entry](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/README.md) | [casmvsnet](mvslib/neural/models.py) L4 (v0.2 L4)<br>[casmvsnet_author](tools/author_scene.py) L5 (v0.2 L5) | casmvsnet / casmvsnet, casmvsnet_author | [casmvsnet config](configs/models/casmvsnet.yaml), [casmvsnet_author config](configs/models/casmvsnet_author.yaml), [evidence](docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| UCS-Net | CVPR 2020 | [Deep Stereo Using Adaptive Thin Volume Representation with Uncertainty Awareness](https://openaccess.thecvf.com/content_CVPR_2020/papers/Cheng_Deep_Stereo_Using_Adaptive_Thin_Volume_Representation_With_Uncertainty_Awareness_CVPR_2020_paper.pdf) | [code](https://github.com/touristCheng/UCSNet) | [author entry](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/README.md) | [ucsnet](mvslib/neural/models.py) L4 (draft only)<br>[ucsnet_author](tools/upstream_predict.py) L3 (draft only) | ucsnet / ucsnet, ucsnet_author | [ucsnet config](configs/models/ucsnet.yaml), [evidence](docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| PatchmatchNet | CVPR 2021 | [PatchmatchNet: Learned Multi-View Patchmatch Stereo](https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf) | [code](https://github.com/FangjinhuaWang/PatchmatchNet) | [author entry](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/README.md) | [patchmatchnet](tools/upstream_predict.py) L3 (draft only) | — / patchmatchnet | [evidence](docs/V04_VERIFICATION.md) |
+| GeoMVSNet | CVPR 2023 | [GeoMVSNet: Learning Multi-View Stereo With Geometry Perception](https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf) | [code](https://github.com/doubleZ0108/GeoMVSNet) | [author entry](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/README.md) | [geomvsnet](tools/upstream_predict.py) L3 (draft only) | — / geomvsnet | [evidence](docs/V04_VERIFICATION.md) |
+| MVSFormer++ | ICLR 2024 | [MVSFormer++: Revealing the Devil in Transformer’s Details for Multi-View Stereo](https://openreview.net/forum?id=wXWfvSpYHh) | [code](https://github.com/maybeLx/MVSFormerPlusPlus) | [author entry](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/README.md) | [mvsformerpp](tools/author_scene.py) L3 (v0.2 L3) | — / mvsformerpp | [evidence](docs/V04_VERIFICATION.md) |
+| TransMVSNet | CVPR 2022 | [TransMVSNet: Global Context-aware Multi-view Stereo Network with Transformers](https://arxiv.org/abs/2111.14600) | [code](https://github.com/megvii-research/TransMVSNet) | [author entry](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| MVSFormer | TMLR 2023 | [MVSFormer: Multi-View Stereo by Learning Robust Image Features and Temperature-based Depth](https://arxiv.org/abs/2208.02541) | [code](https://github.com/ewrfcas/MVSFormer) | [author entry](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| GoMVS | CVPR 2024 | [GoMVS: Geometrically Consistent Cost Aggregation for Multi-View Stereo](https://arxiv.org/abs/2404.07992) | [code](https://github.com/Wuuu3511/GoMVS) | [author entry](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md) | [gomvs](tools/upstream_predict.py) L3 (draft only) | — / gomvs | [evidence](docs/ALGORITHM_PLATFORM.md) |
+| CasDiffMVS | IEEE TPAMI 2025 | [Lightweight and Accurate Multi-View Stereo With Confidence-Aware Diffusion Model](https://ieeexplore.ieee.org/abstract/document/11120351) | [code](https://github.com/cvg/diffmvs) | [author entry](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| MVSAnywhere | CVPR 2025 | [MVSAnywhere: Zero-Shot Multi-View Stereo](https://arxiv.org/abs/2503.22430) | [code](https://github.com/nianticlabs/mvsanywhere) | [author entry](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| MonoMVSNet | ICCV 2025 | [MonoMVSNet: Monocular Priors Guided Multi-View Stereo Network](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) | [code](https://github.com/JianfeiJ/MonoMVSNet) | [author entry](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| MVSMamba | NeurIPS 2025 | [MVSMamba: Multi-View Stereo with State Space Model](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html) | [code](https://github.com/JianfeiJ/MVSMamba) | [author entry](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| COLMAP | ECCV 2016 | [Pixelwise View Selection for Unstructured Multi-View Stereo](https://colmap.github.io/) | [code](https://github.com/colmap/colmap) | — | [colmap](tools/colmap_dense.py) L1 (draft only) | — / — | [evidence](docs/ALGORITHM_PLATFORM.md) |
+| R-MVSNet | CVPR 2019 | [Recurrent MVSNet for High-resolution Multi-view Stereo Depth Inference](https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf) | [code](https://github.com/YoYo000/MVSNet) | [author entry](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| CVP-MVSNet | CVPR 2020 | [Cost Volume Pyramid Based Depth Inference for Multi-View Stereo](https://openaccess.thecvf.com/content_CVPR_2020/papers/Yang_Cost_Volume_Pyramid_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2020_paper.pdf) | [code](https://github.com/JiayuYANG/CVP-MVSNet) | [author entry](https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| BridgeMVS | arXiv preprint 2026 | [BridgeMVS: Bridging Multi-View Stereo and Monodepth via Bidirectional Dynamic Fusion](https://arxiv.org/abs/2611.30787) | [code](https://github.com/JianfeiJ/BridgeMVS) | [author entry](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| S2S-MVS | NeurIPS (author release) 2026 | [Revisiting Multi-View Stereo: A Sequence-to-Sequence Formulation](https://arxiv.org/abs/2609.24850) | [code](https://github.com/AoxiangFan/S2S_MVS_release) | [author entry](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/README.md) | Source analysis | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| AA-RMVSNet | ICCV 2021 | [AA-RMVSNet: Adaptive Aggregation Recurrent Multi-view Stereo Network](https://openaccess.thecvf.com/content/ICCV2021/html/Wei_AA-RMVSNet_Adaptive_Aggregation_Recurrent_Multi-View_Stereo_Network_ICCV_2021_paper.html) | [code](https://github.com/QT-Zhu/AA-RMVSNet) | [author entry](https://github.com/QT-Zhu/AA-RMVSNet) | Indexed | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| GBi-Net | CVPR 2022 | [Generalized Binary Search Network for Highly-Efficient Multi-View Stereo](https://openaccess.thecvf.com/content/CVPR2022/html/Mi_Generalized_Binary_Search_Network_for_Highly-Efficient_Multi-View_Stereo_CVPR_2022_paper.html) | [code](https://github.com/MiZhenxing/GBi-Net) | [author entry](https://github.com/MiZhenxing/GBi-Net) | Indexed | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| NP-CVP-MVSNet | CVPR 2022 | [Non-Parametric Depth Distribution Modelling Based Depth Inference for Multi-View Stereo](https://openaccess.thecvf.com/content/CVPR2022/html/Yang_Non-Parametric_Depth_Distribution_Modelling_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2022_paper.html) | [code](https://github.com/NVlabs/NP-CVP-MVSNet) | [author entry](https://github.com/NVlabs/NP-CVP-MVSNet) | Indexed | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+| LG-MVSNet | arXiv preprint 2026 | [LG-MVSNet: Local Geometry-Guided Distribution Transport for Multi-View Stereo](https://arxiv.org/abs/2612.16250) | — | — | Indexed | — / — | [source and requirements](docs/METHOD_MATRIX.md) |
+
+[Support levels](docs/MODEL_SUPPORT.md) · [Benchmark matrix](docs/BENCHMARK_MATRIX.md) · [Method details](docs/METHOD_MATRIX.md) · [Machine-readable directory](mvslib/algorithms.json)
+<!-- algorithms:end -->
 
 ## Reconstruct and compare
 
@@ -74,8 +97,8 @@ Read the [contribution guide](CONTRIBUTING.md), [roadmap](docs/ROADMAP.md), and 
 
 MVSlib project code covered by the maintainers' authorization uses [Apache-2.0](LICENSE). External sources, model checkpoints, and datasets retain their applicable terms.
 
-## v0.3 model verification
+## Development platform
 
-The draft adds the [v0.3 support matrix](docs/MODEL_SUPPORT.md) and [controlled DTU TRAIN verification](docs/TRAIN_AUTHOR_VERIFICATION.md). The v0.2 table above documents the released baseline.
-
-For v0.4 development see [module contracts, external plugins and benchmark tracks](docs/RESEARCH_FRAMEWORK.md).
+[Unified CLI quickstart](docs/ALGORITHM_PLATFORM.md) · [Dataset support](docs/DATASET_MATRIX.md) ·
+[Controlled DTU TRAIN verification](docs/TRAIN_AUTHOR_VERIFICATION.md) ·
+[Research modules and plugins](docs/RESEARCH_FRAMEWORK.md).

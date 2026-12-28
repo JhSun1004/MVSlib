@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "review_date": "2026-12-26",
   "methods": [
     {
@@ -21,10 +21,6 @@
       "code_license_url": "https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/LICENSE",
       "weight_release": "No MVS checkpoints applicable",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "design_reference",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Experiment runner with shared model definitions and algorithm-specific server/client classes",
       "feature": "Task-dependent backbones",
       "interaction": "Client-server interaction defined per method",
@@ -42,7 +38,9 @@
       "protocol": "Federated dataset partition and run-level reporting",
       "integration": "Design reference",
       "reuse": "Shared setup, repeatable runs, method-specific ownership",
-      "adapter_boundary": "Use registries rather than a central algorithm if/elif chain. Keep MVS engines independent of model topology"
+      "adapter_boundary": "Use registries rather than a central algorithm if/elif chain. Keep MVS engines independent of model topology",
+      "paths": [],
+      "design_reference": true
     },
     {
       "name": "MVSNet",
@@ -62,10 +60,6 @@
       "code_license_url": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE",
       "weight_release": "Author README links DTU, BlendedMVS and ETH3D models. Verify model variant.",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "implemented",
-      "trained": "synthetic_cpu",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Single reference plane sweep with optional image-guided residual refinement",
       "feature": "Shared 2D CNN at quarter scale",
       "interaction": "Interaction through warped features",
@@ -84,7 +78,65 @@
       "integration": "Native research implementation",
       "reuse": "Warping, variance, 3D regularizer family and expectation",
       "adapter_boundary": "Match TF image normalization, border padding, CNN normalization, optional refinement and fusion to claim parity",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "mvsnet",
+          "path": "native",
+          "level": 4,
+          "evidence": [
+            "synthetic_cpu",
+            "real_cuda_train",
+            "resume",
+            "common_fusion"
+          ],
+          "id": "mvsnet",
+          "kind": "native",
+          "commands": [
+            "train",
+            "predict",
+            "reconstruct",
+            "benchmark"
+          ],
+          "entry": "mvslib/neural/models.py",
+          "config": "configs/models/mvsnet.yaml",
+          "fixture": "configs/experiments/mvsnet_fixture.yaml",
+          "level_v020": 4,
+          "verification": "docs/TRAIN_AUTHOR_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN",
+            "Synthetic"
+          ]
+        },
+        {
+          "model": "mvsnet",
+          "path": "author_tensorflow",
+          "level": 3,
+          "evidence": [
+            "pinned_entry",
+            "checkpoint_shard_preflight",
+            "original_dtu_step150000_restore",
+            "one_train_ref_cpu_tf2_v1_compat_forward",
+            "tf_compat_49_train_references",
+            "common_fusion_native_grid"
+          ],
+          "id": "mvsnet_author",
+          "kind": "external",
+          "commands": [
+            "predict"
+          ],
+          "entry": "tools/mvsnet_tf.py",
+          "level_v020": 1,
+          "verification": "docs/V04_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "mvsnet",
+      "batch": 1,
+      "environment": "PyTorch or original TensorFlow v1 graph / TF 2.15 compatibility",
+      "weight_source": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md",
+      "benchmark_target": true
     },
     {
       "name": "R-MVSNet",
@@ -104,10 +156,6 @@
       "code_license_url": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE",
       "weight_release": "R-MVSNet checkpoint references in the joint author release",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Reference-depth recurrence over ordered hypotheses",
       "feature": "Shared quarter-resolution 2D features",
       "interaction": "Warped feature matching",
@@ -125,7 +173,13 @@
       "protocol": "DTU and Tanks & Temples, author inference scripts preserve sweep direction",
       "integration": "Adapter candidate",
       "reuse": "Warping, variance and MAP as primitives",
-      "adapter_boundary": "Preserve depth scan direction and GRU state. Do not reorder the axis on input without accounting for recurrence"
+      "adapter_boundary": "Preserve depth scan direction and GRU state. Do not reorder the axis on input without accounting for recurrence",
+      "paths": [],
+      "weight_source": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md",
+      "id": "r_mvsnet",
+      "batch": 3,
+      "environment": "Original author TensorFlow/CUDA and recurrent graph",
+      "benchmark_target": true
     },
     {
       "name": "CasMVSNet",
@@ -146,10 +200,6 @@
       "code_license_url": "https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/LICENSE",
       "weight_release": "Author CasMVSNet README links a 48/32/8 checkpoint",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "implemented",
-      "trained": "synthetic_cpu",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Three coarse-to-fine reference cost volumes",
       "feature": "Shared CNN pyramid, FPN or U-Net",
       "interaction": "Cross-view interaction in the sweep",
@@ -168,7 +218,65 @@
       "integration": "Native research implementation and existing upstream command fixture",
       "reuse": "Pyramid, stride-aware warp, scheduled local candidates, variance, expectation",
       "adapter_boundary": "Maintain author stage interval, detach, resize, border behavior, reduction and output grid when targeting author parity",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "casmvsnet",
+          "path": "native",
+          "level": 4,
+          "evidence": [
+            "synthetic_cpu",
+            "real_cuda_train",
+            "resume",
+            "common_fusion"
+          ],
+          "id": "casmvsnet",
+          "kind": "native",
+          "commands": [
+            "train",
+            "predict",
+            "reconstruct",
+            "benchmark"
+          ],
+          "entry": "mvslib/neural/models.py",
+          "config": "configs/models/casmvsnet.yaml",
+          "fixture": "configs/experiments/casmvsnet_fixture.yaml",
+          "level_v020": 4,
+          "verification": "docs/TRAIN_AUTHOR_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN",
+            "Synthetic"
+          ]
+        },
+        {
+          "model": "casmvsnet",
+          "path": "author_fpn",
+          "level": 5,
+          "evidence": [
+            "author_checkpoint",
+            "synthetic_stage_parity",
+            "real_cuda_train_inference"
+          ],
+          "id": "casmvsnet_author",
+          "kind": "external",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "entry": "tools/author_scene.py",
+          "adapter_model": "casmvsnet",
+          "config": "configs/models/casmvsnet_author.yaml",
+          "level_v020": 5,
+          "verification": "docs/TRAIN_AUTHOR_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "casmvsnet",
+      "batch": 1,
+      "environment": "PyTorch; original FPN weights use the separate compatible graph",
+      "weight_source": "https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/README.md",
+      "benchmark_target": true
     },
     {
       "name": "UCS-Net",
@@ -188,10 +296,6 @@
       "code_license_url": "https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/LICENSE",
       "weight_release": "Pinned author tree contains checkpoints/model.ckpt",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Uncertainty-aware adaptive thin cascade",
       "feature": "Multilevel CNN",
       "interaction": "Cross-view interaction in the sweep",
@@ -210,7 +314,68 @@
       "integration": "Native model pending",
       "reuse": "Warp, variance and uncertainty primitive",
       "adapter_boundary": "Match variance scaling, detach, interpolation, interval rule and weights. Generic adaptive ablation is a separate variant",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "ucsnet",
+          "path": "native",
+          "level": 4,
+          "evidence": [
+            "synthetic_cpu",
+            "resume",
+            "common_fusion",
+            "real_cuda_train_optimizer_resume",
+            "real_train_five_reference_prediction",
+            "train_depth_diagnostic"
+          ],
+          "id": "ucsnet",
+          "kind": "native",
+          "commands": [
+            "train",
+            "predict",
+            "reconstruct",
+            "benchmark"
+          ],
+          "entry": "mvslib/neural/models.py",
+          "config": "configs/models/ucsnet.yaml",
+          "fixture": "configs/experiments/ucsnet_fixture.yaml",
+          "level_v020": null,
+          "verification": "docs/TRAIN_AUTHOR_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN",
+            "Synthetic"
+          ]
+        },
+        {
+          "model": "ucsnet",
+          "path": "author",
+          "level": 3,
+          "evidence": [
+            "pinned_author_source",
+            "strict_weights",
+            "legacy_align_corners_true",
+            "real_cuda_49_view_train",
+            "common_fusion"
+          ],
+          "id": "ucsnet_author",
+          "kind": "external",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "entry": "tools/upstream_predict.py",
+          "adapter_model": "ucsnet",
+          "level_v020": null,
+          "verification": "docs/TRAIN_AUTHOR_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "ucsnet",
+      "batch": 1,
+      "environment": "PyTorch; pinned author grid convention is retained",
+      "weight_source": "https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/README.md",
+      "benchmark_target": true
     },
     {
       "name": "CVP-MVSNet",
@@ -230,10 +395,6 @@
       "code_license_url": null,
       "weight_release": "Pinned author tree contains CVP_MVSNet/checkpoints/pretrained/model_000027.ckpt",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Image pyramid with coarse absolute depth and fine residual search",
       "feature": "Weight-shared CNN across resized input levels",
       "interaction": "Cross-view interaction in sweep",
@@ -251,7 +412,13 @@
       "protocol": "DTU training and standard reconstruction evaluation",
       "integration": "External adapter candidate",
       "reuse": "Geometric warping and variance",
-      "adapter_boundary": "Keep image-pyramid feature sharing, projection-dependent interval selection and residual update together"
+      "adapter_boundary": "Keep image-pyramid feature sharing, projection-dependent interval selection and residual update together",
+      "paths": [],
+      "weight_source": "https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/README.md",
+      "id": "cvp_mvsnet",
+      "batch": 3,
+      "environment": "Original PyTorch/CUDA environment; source license unresolved",
+      "benchmark_target": true
     },
     {
       "name": "PatchmatchNet",
@@ -272,10 +439,6 @@
       "code_license_url": "https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/LICENSE",
       "weight_release": "Official trained state dict and TorchScript documented. Author pins a historical paper-reproduction revision.",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Learned iterative PatchMatch plus image-guided refinement",
       "feature": "Shared lightweight CNN FPN",
       "interaction": "Adaptive propagation neighbors and learned evaluation/view weights",
@@ -294,7 +457,39 @@
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated warping with method-specific candidate order",
       "adapter_boundary": "Preserve proposal ordering, adaptive offsets, iteration state, view weights and final refine path",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "patchmatchnet",
+          "path": "author",
+          "level": 3,
+          "evidence": [
+            "author_checkpoint_strict_load",
+            "synthetic_cpu_forward",
+            "real_cuda_49_view_train",
+            "common_fusion",
+            "real_train_author_filter_two_votes",
+            "ten_source_author_filter_five_votes"
+          ],
+          "id": "patchmatchnet",
+          "kind": "external",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "entry": "tools/upstream_predict.py",
+          "adapter_model": "patchmatchnet",
+          "level_v020": null,
+          "verification": "docs/V04_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "patchmatchnet",
+      "batch": 1,
+      "environment": "PyTorch; preserve randomized proposal seed",
+      "weight_source": "https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/README.md",
+      "benchmark_target": true
     },
     {
       "name": "TransMVSNet",
@@ -315,10 +510,6 @@
       "code_license_url": "https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/LICENSE",
       "weight_release": "DTU and BlendedMVS-trained releases linked in README",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Context-aware cascade",
       "feature": "CNN FPN with feature matching transformer (FMT)",
       "interaction": "Intra-view self-attention and reference/source inter-view attention",
@@ -336,7 +527,14 @@
       "protocol": "DTU and Tanks & Temples",
       "integration": "Whole-network adapter first",
       "reuse": "Warp and matching only after verifying stage shapes",
-      "adapter_boundary": "Preserve feature interaction ordering, matching adaptation, reused weights, focal supervision and depth readout"
+      "adapter_boundary": "Preserve feature interaction ordering, matching adaptation, reused weights, focal supervision and depth readout",
+      "paths": [],
+      "id": "transmvsnet",
+      "batch": 2,
+      "environment": "Python 3.6–3.8, PyTorch 1.6–1.9, pytorch-fast-transformers",
+      "next_step": "Pin fast-transformers and verify the FMT and adaptive receptive-field graph on a known input.",
+      "weight_source": "https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/README.md",
+      "benchmark_target": true
     },
     {
       "name": "GeoMVSNet",
@@ -357,10 +555,6 @@
       "code_license_url": "https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/LICENSE",
       "weight_release": "Author DTU weights and BlendedMVS fine-tuned variants are linked",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Geometry-guided multistage reference estimation",
       "feature": "CNN FPN and prior-geometry-feature fusion",
       "interaction": "Matching-driven across sources",
@@ -379,7 +573,41 @@
       "integration": "Whole-network adapter first",
       "reuse": "Calibrated warp and group-wise correlation algebra",
       "adapter_boundary": "Keep cross-stage geometry and confidence, distribution supervision and regularization boundaries together",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "geomvsnet",
+          "path": "author",
+          "level": 3,
+          "evidence": [
+            "synthetic_cpu_forward_untrained",
+            "author_checkpoint_strict_load",
+            "real_cuda_49_view_train",
+            "common_fusion",
+            "single_reference_numerical_sensitivity",
+            "same_ref_deterministic_zero_repeat",
+            "full_scene_tf32_ablation",
+            "author_pcd_alternative"
+          ],
+          "id": "geomvsnet",
+          "kind": "external",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "entry": "tools/upstream_predict.py",
+          "adapter_model": "geomvsnet",
+          "level_v020": null,
+          "verification": "docs/V04_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "geomvsnet",
+      "batch": 1,
+      "environment": "PyTorch; CUDA/cuDNN arithmetic settings are recorded",
+      "weight_source": "https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/README.md",
+      "benchmark_target": true
     },
     {
       "name": "MVSFormer",
@@ -400,10 +628,6 @@
       "code_license_url": "https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/LICENSE",
       "weight_release": "Author releases model checkpoints and lists separately needed DINO/Twins backbones",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Transformer-enhanced cascade",
       "feature": "DINO or Twins with CNN/FPN hierarchy",
       "interaction": "Learned image context, matching and entropy/visibility weighting",
@@ -421,7 +645,14 @@
       "protocol": "DTU and Tanks & Temples",
       "integration": "Whole-network adapter first",
       "reuse": "Geometry and normalization after checkpoint/config match",
-      "adapter_boundary": "Keep backbone config, volume type, train-vs-inference readout, temperature and confidence aggregation together"
+      "adapter_boundary": "Keep backbone config, volume type, train-vs-inference readout, temperature and confidence aggregation together",
+      "paths": [],
+      "id": "mvsformer",
+      "batch": 2,
+      "environment": "Author PyTorch/CUDA presets and separate DINO/Twins assets",
+      "next_step": "Pin one model variant and compare stage tensors under its own preprocessing.",
+      "weight_source": "https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/README.md",
+      "benchmark_target": true
     },
     {
       "name": "MVSFormer++",
@@ -444,10 +675,6 @@
       "code_license_url": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/LICENSE",
       "weight_release": "Pinned README provides model variants, checkpoint links and GPU-specific environments",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "command_adapter",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Transformer-enhanced multistage reference depth",
       "feature": "DINOv2 and CNN pyramid",
       "interaction": "Cross-view feature matching transformer",
@@ -466,7 +693,42 @@
       "integration": "Existing CLI command fixture; whole-network adapter pending",
       "reuse": "Geometry I/O conversion and export only in first faithful integration",
       "adapter_boundary": "Import pinned author model with exact config, DINO weights, normalization, grouped evidence, masks and fusion",
-      "reproduction_status": "See model support and experimental scope in MODEL_SUPPORT.md"
+      "paths": [
+        {
+          "model": "mvsformerpp",
+          "path": "author_checkpoint",
+          "level": 3,
+          "evidence": [
+            "pinned_author_source",
+            "strict_weights",
+            "real_cuda_49_view_train",
+            "four_stage_trace",
+            "common_fusion",
+            "native_flash_attention_bf16",
+            "paired_attention_traces",
+            "tf32_and_amp_controls",
+            "full_scene_math_sdpa_paired_common_fusion"
+          ],
+          "id": "mvsformerpp",
+          "kind": "external",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "entry": "tools/author_scene.py",
+          "adapter_model": "mvsformerpp",
+          "level_v020": 3,
+          "verification": "docs/V04_VERIFICATION.md",
+          "datasets": [
+            "DTU TRAIN"
+          ]
+        }
+      ],
+      "id": "mvsformerpp",
+      "batch": 1,
+      "environment": "PyTorch; author dependencies, DINO and attention backend",
+      "weight_source": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/README.md",
+      "benchmark_target": true
     },
     {
       "name": "GoMVS",
@@ -487,10 +749,6 @@
       "code_license_url": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/LICENSE",
       "weight_release": "Author links DTU and BlendedMVS-pretrained checkpoints",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Normal-guided cost aggregation in a reference cascade",
       "feature": "CNN/FPN matching features",
       "interaction": "Cross-view warped matching and learned view weights",
@@ -510,8 +768,37 @@
       "reuse": "Calibration and warp",
       "adapter_boundary": "Normal frames, proposal alignment and geometry-aware convolution form one module boundary",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md"
+      "weight_source": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md",
+      "paths": [
+        {
+          "id": "gomvs",
+          "model": "gomvs",
+          "path": "author",
+          "kind": "external",
+          "level": 3,
+          "level_v020": null,
+          "entry": "tools/upstream_predict.py",
+          "adapter_model": "gomvs",
+          "commands": [
+            "predict",
+            "reconstruct"
+          ],
+          "evidence": [
+            "pinned_author_graph",
+            "untrained_cpu_synthetic_forward",
+            "explicit_rgb_grid_normal_inputs"
+          ],
+          "verification": "docs/ALGORITHM_PLATFORM.md",
+          "datasets": [
+            "Synthetic (untrained)"
+          ]
+        }
+      ],
+      "id": "gomvs",
+      "batch": 2,
+      "environment": "Author baseline Python 3.8, PyTorch 1.12, CUDA 11.6",
+      "next_step": "Check the affine candidate axis, normal state and author GCA stage inputs.",
+      "benchmark_target": true
     },
     {
       "name": "CasDiffMVS",
@@ -534,10 +821,6 @@
       "code_license_url": "https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/LICENSE",
       "weight_release": "Author links DiffMVS/CasDiffMVS and newer blended checkpoint variants",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Confidence-aware diffusion refinement starting from a coarse depth",
       "feature": "Multi-scale CNN matching features",
       "interaction": "Cross-view matching via cost volumes",
@@ -557,8 +840,13 @@
       "reuse": "Calibrated I/O and evaluation export",
       "adapter_boundary": "Retain denoising schedule, seed, initialization, uncertainty units, and conditioning state",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md"
+      "weight_source": "https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md",
+      "paths": [],
+      "id": "casdiffmvs",
+      "batch": 2,
+      "environment": "Author diffusion runtime; optional VGGT has a separate environment",
+      "next_step": "Pin a checkpoint variant and preserve denoising steps and seed.",
+      "benchmark_target": true
     },
     {
       "name": "MVSAnywhere",
@@ -580,10 +868,6 @@
       "code_license_url": "https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/LICENSE",
       "weight_release": "Author README provides hero model and variants",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Reference-centric general-purpose zero-shot network with monocular and multiview pathways",
       "feature": "Foundation reference encoder plus learned matching encoder",
       "interaction": "Geometric multiview matching with view/pose metadata",
@@ -603,8 +887,13 @@
       "reuse": "Explicit physical view, metric range, K/T conversion",
       "adapter_boundary": "Preserve camera conventions, configurable range estimation, native weights, and separate noncommercial dependency environment",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md"
+      "weight_source": "https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md",
+      "paths": [],
+      "id": "mvsanywhere",
+      "batch": 2,
+      "environment": "Author PyTorch/CUDA demo runtime",
+      "next_step": "Review the custom non-commercial license before any integration; pin one depth-export recipe.",
+      "benchmark_target": true
     },
     {
       "name": "BridgeMVS",
@@ -625,10 +914,6 @@
       "code_license_url": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/LICENSE",
       "weight_release": "Author supplies low/high DTU and Tanks & Temples models plus separate Depth Anything V2 backbone",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Coupled multi-stage metric MVS and monodepth",
       "feature": "CNN pyramid plus Depth Anything V2 features",
       "interaction": "Multiview correlation and bidirectional coupling of mono and cost states",
@@ -648,8 +933,13 @@
       "reuse": "Calibrated projection and normalized metrics",
       "adapter_boundary": "Preserve both branches, BDF state, loss scales, pretrained dependency and native fusion parameters",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md"
+      "weight_source": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md",
+      "paths": [],
+      "id": "bridgemvs",
+      "batch": 3,
+      "environment": "Author requirements and separate Depth Anything V2 backbone",
+      "next_step": "Track BDF stage coupling and separately licensed dependencies.",
+      "benchmark_target": true
     },
     {
       "name": "S2S-MVS",
@@ -671,10 +961,6 @@
       "code_license_url": "https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/LICENSE",
       "weight_release": "Official GCV and LCV full model checkpoints, including DINOv3, are linked",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "All-view sequence-to-sequence camera-aware transformer",
       "feature": "DINOv3 patch encoder and ResNet matching features",
       "interaction": "Global attention across ordered view tokens",
@@ -692,7 +978,13 @@
       "protocol": "Cross-domain posed inputs; paper's datasets and source-view populations differ from a single-reference DTU run",
       "integration": "Whole network with a dedicated all-view protocol",
       "reuse": "Camera metadata and explicit coordinate conversion only",
-      "adapter_boundary": "Preserve sequence/view order, GCV vs LCV, global coordinates, all-view output and adaptive range decisions"
+      "adapter_boundary": "Preserve sequence/view order, GCV vs LCV, global coordinates, all-view output and adaptive range decisions",
+      "paths": [],
+      "id": "s2s_mvs",
+      "batch": 3,
+      "environment": "Author PyTorch 2.10/cu128 recipe and checkpoint with DINOv3",
+      "next_step": "Track GCV/LCV entry points and verify bundled weight terms.",
+      "weight_source": "https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/README.md"
     },
     {
       "name": "RobustMVD",
@@ -713,10 +1005,6 @@
       "code_license_url": "https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/LICENSE",
       "weight_release": "Model factory provides RobustMVD weights; external wrappers have their own terms",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Cross-domain benchmark and DispNet-derived robust baseline",
       "feature": "Shared image encoding and cost feature decoder",
       "interaction": "Key-view/source correlation",
@@ -734,7 +1022,9 @@
       "protocol": "Cross-dataset masks, source ordering, clipping, optional alignment and AbsRel/threshold metrics",
       "integration": "Benchmark and native-model adapter candidates",
       "reuse": "Registry and benchmark input/output discipline",
-      "adapter_boundary": "Run the authored preprocessing, source selection and metrics to report RobustMVD benchmark scores"
+      "adapter_boundary": "Run the authored preprocessing, source selection and metrics to report RobustMVD benchmark scores",
+      "paths": [],
+      "weight_source": "https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/README.md"
     },
     {
       "name": "MonoMVSNet",
@@ -755,10 +1045,6 @@
       "code_license_url": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE",
       "weight_release": "Official DTU and blended weights; separately sourced Depth Anything V2 and TEED",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Monocular-prior-guided multistage MVS",
       "feature": "CNN pyramid, reference-only Depth Anything V2 and edge features",
       "interaction": "Reference monocular features transferred to sources using cross-view position encoding",
@@ -778,8 +1064,13 @@
       "reuse": "Geometry and export",
       "adapter_boundary": "Preserve reference-only mono branch, CVPE, edge cues and confidence-dependent joint loss",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md"
+      "weight_source": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md",
+      "paths": [],
+      "id": "monomvsnet",
+      "batch": 2,
+      "environment": "Author PyTorch runtime; Depth Anything V2 and TEED assets",
+      "next_step": "Trace raw and normalized images, CVPE/MDDS axes and priors.",
+      "benchmark_target": true
     },
     {
       "name": "MVSMamba",
@@ -800,10 +1091,6 @@
       "code_license_url": "https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE",
       "weight_release": "Author announced pretrained weights and code release; see README",
       "weight_redistribution": "Not verified for individual artifacts",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "State-space-enhanced cascaded MVS",
       "feature": "CNN pyramid and dynamic Mamba feature interaction",
       "interaction": "Reference-centered dynamic scan for intra- and inter-view context",
@@ -823,8 +1110,13 @@
       "reuse": "Camera I/O and warp",
       "adapter_boundary": "Keep reference/source scan order, state-space operators and author texture/geometry preprocessing",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending",
-      "weight_source": "https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md"
+      "weight_source": "https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md",
+      "paths": [],
+      "id": "mvsmamba",
+      "batch": 2,
+      "environment": "PyTorch 1.13.1/cu117 author recipe and Mamba dependencies",
+      "next_step": "Validate compiled scan ops and reference-centric token ordering.",
+      "benchmark_target": true
     },
     {
       "name": "RRT-MVS",
@@ -846,10 +1138,6 @@
       "weight_release": "Author README links DTU and Tanks and Temples pretrained models",
       "weight_source": "https://drive.google.com/drive/folders/1D6qCEG-Iqy55zbcuXN7RviiCYEp0QAmQ?usp=sharing",
       "weight_redistribution": "Artifact terms unverified",
-      "status": "indexed",
-      "trained": "none",
-      "reproduced": false,
-      "official_evaluation": false,
       "architecture": "Cascade with recurrent Transformer regularization",
       "feature": "Image pyramid feeds multiscale matching",
       "interaction": "Multi-view correlation and recurrent slice interaction after matching",
@@ -869,7 +1157,230 @@
       "reuse": "Projection, view packing, point export and controlled evaluation",
       "adapter_boundary": "Preserve depth slice order, spatial position adaptation and recurrent state",
       "source_rechecked": "2026-12-28",
-      "reproduction_status": "L0 — source and weight links indexed, numerical reproduction pending"
+      "paths": []
+    },
+    {
+      "title": "Pixelwise View Selection for Unstructured Multi-View Stereo",
+      "venue": "ECCV",
+      "year": 2016,
+      "paper": "https://colmap.github.io/",
+      "code": "https://github.com/colmap/colmap",
+      "commit": "61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8",
+      "last_commit_date": "2026-12-27",
+      "code_license": "BSD-style top-level; dependency terms vary",
+      "architecture": "Classical PatchMatch with joint depth/normal and pixelwise view selection",
+      "environment": "External COLMAP binary and authorized dense backend",
+      "batch": 2,
+      "id": "colmap",
+      "next_step": "Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.",
+      "name": "COLMAP",
+      "readme": "https://github.com/colmap/colmap",
+      "source_files": {},
+      "paths": [
+        {
+          "id": "colmap",
+          "model": "colmap",
+          "path": "author_dense",
+          "kind": "external",
+          "standalone": true,
+          "level": 1,
+          "level_v020": null,
+          "entry": "tools/colmap_dense.py",
+          "commands": [
+            "reconstruct"
+          ],
+          "evidence": [
+            "workspace_plan_fixture"
+          ],
+          "verification": "docs/ALGORITHM_PLATFORM.md",
+          "datasets": []
+        }
+      ],
+      "code_license_url": "https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE",
+      "weight_release": "Classical method; no checkpoint",
+      "weight_redistribution": "Not verified for individual artifacts",
+      "benchmark_target": true
+    },
+    {
+      "title": "AA-RMVSNet: Adaptive Aggregation Recurrent Multi-view Stereo Network",
+      "venue": "ICCV",
+      "year": 2021,
+      "paper": "https://openaccess.thecvf.com/content/ICCV2021/html/Wei_AA-RMVSNet_Adaptive_Aggregation_Recurrent_Multi-View_Stereo_Network_ICCV_2021_paper.html",
+      "code": "https://github.com/QT-Zhu/AA-RMVSNet",
+      "commit": "753206e22fc281a1bddeb3d34b5ed472dd960f2a",
+      "last_commit_date": "2023-05-25",
+      "code_license": "Unconfirmed at inspected revision",
+      "architecture": "Recurrent depth sweep with adaptive intra-view and inter-view aggregation",
+      "environment": "Author TensorFlow/CUDA environment needs clean validation",
+      "batch": 3,
+      "id": "aa_rmvsnet",
+      "name": "AA-RMVSNet",
+      "readme": "https://github.com/QT-Zhu/AA-RMVSNet",
+      "source_files": {},
+      "paths": [],
+      "code_license_url": null,
+      "weight_release": "Check author release and pin available artifacts",
+      "weight_redistribution": "Not verified for individual artifacts",
+      "weight_source": "https://github.com/QT-Zhu/AA-RMVSNet",
+      "benchmark_target": true
+    },
+    {
+      "title": "Generalized Binary Search Network for Highly-Efficient Multi-View Stereo",
+      "venue": "CVPR",
+      "year": 2022,
+      "paper": "https://openaccess.thecvf.com/content/CVPR2022/html/Mi_Generalized_Binary_Search_Network_for_Highly-Efficient_Multi-View_Stereo_CVPR_2022_paper.html",
+      "code": "https://github.com/MiZhenxing/GBi-Net",
+      "commit": null,
+      "last_commit_date": "—",
+      "code_license": "MIT at reported repository default; revision pin pending",
+      "architecture": "Iterated generalized binary search over depth intervals",
+      "environment": "Author PyTorch/CUDA; exact closure pending",
+      "batch": 3,
+      "id": "gbi_net",
+      "name": "GBi-Net",
+      "readme": "https://github.com/MiZhenxing/GBi-Net",
+      "source_files": {},
+      "paths": [],
+      "code_license_url": "https://github.com/MiZhenxing/GBi-Net/blob/main/LICENSE",
+      "weight_release": "Check author release and pin available artifacts",
+      "weight_redistribution": "Not verified for individual artifacts",
+      "weight_source": "https://github.com/MiZhenxing/GBi-Net",
+      "benchmark_target": true
+    },
+    {
+      "title": "Non-Parametric Depth Distribution Modelling Based Depth Inference for Multi-View Stereo",
+      "venue": "CVPR",
+      "year": 2022,
+      "paper": "https://openaccess.thecvf.com/content/CVPR2022/html/Yang_Non-Parametric_Depth_Distribution_Modelling_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2022_paper.html",
+      "code": "https://github.com/NVlabs/NP-CVP-MVSNet",
+      "commit": "dcc92fdab4a827a06d6a2d64949a5747aa8bef3c",
+      "last_commit_date": "2022-04-20",
+      "code_license": "Author-specific terms; review before reuse",
+      "architecture": "Sparse non-parametric distributions in a cost-volume pyramid",
+      "environment": "Author PyTorch/CUDA, sparse cost aggregation dependencies",
+      "batch": 3,
+      "id": "np_cvp_mvsnet",
+      "name": "NP-CVP-MVSNet",
+      "readme": "https://github.com/NVlabs/NP-CVP-MVSNet",
+      "source_files": {},
+      "paths": [],
+      "code_license_url": "https://github.com/NVlabs/NP-CVP-MVSNet/blob/dcc92fdab4a827a06d6a2d64949a5747aa8bef3c/LICENSE",
+      "weight_release": "Check author release and pin available artifacts",
+      "weight_redistribution": "Not verified for individual artifacts",
+      "weight_source": "https://github.com/NVlabs/NP-CVP-MVSNet",
+      "benchmark_target": true
+    },
+    {
+      "name": "LG-MVSNet",
+      "id": "lg_mvsnet",
+      "batch": 3,
+      "venue": "arXiv preprint",
+      "year": 2026,
+      "title": "LG-MVSNet: Local Geometry-Guided Distribution Transport for Multi-View Stereo",
+      "paper": "https://arxiv.org/abs/2612.16250",
+      "code": "",
+      "commit": null,
+      "last_commit_date": "—",
+      "readme": "",
+      "source_files": {},
+      "paths": [],
+      "code_license": "No author implementation verified",
+      "code_license_url": null,
+      "weight_release": "No author weight entry verified",
+      "weight_redistribution": "Unverified",
+      "architecture": "Local distribution transport guided by geometry",
+      "environment": "Pending author source",
+      "next_step": "Recheck author source and release assets before planning an adapter."
+    }
+  ],
+  "official_reproductions": [],
+  "benchmark_targets": [
+    "COLMAP",
+    "MVSNet",
+    "R-MVSNet",
+    "CasMVSNet",
+    "UCS-Net",
+    "CVP-MVSNet",
+    "PatchmatchNet",
+    "AA-RMVSNet",
+    "TransMVSNet",
+    "GBi-Net",
+    "NP-CVP-MVSNet",
+    "GeoMVSNet",
+    "MVSFormer",
+    "MVSFormer++",
+    "GoMVS",
+    "CasDiffMVS",
+    "MVSAnywhere",
+    "MonoMVSNet",
+    "MVSMamba",
+    "BridgeMVS"
+  ],
+  "score_tracks": {
+    "A": "Paper-reported scores",
+    "B": "Verified author-configuration reproduction scores",
+    "C": "Controlled common input and fusion scores",
+    "D": "Limited-view and industrial scores"
+  },
+  "scores": [
+    {
+      "track": "A",
+      "method": "GoMVS",
+      "protocol": "DTU · author-reported",
+      "accuracy": "0.347",
+      "completeness": "0.227",
+      "overall": "0.287",
+      "evidence": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md#section_dtu"
+    },
+    {
+      "track": "C",
+      "method": "CasMVSNet",
+      "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
+      "accuracy": "0.329889",
+      "completeness": "0.216833",
+      "overall": "0.273361",
+      "f": "0.979162 @1 mm",
+      "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
+    },
+    {
+      "track": "C",
+      "method": "MVSFormer++",
+      "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
+      "accuracy": "0.392501",
+      "completeness": "0.227987",
+      "overall": "0.310244",
+      "f": "0.968403 @1 mm",
+      "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
+    },
+    {
+      "track": "C",
+      "method": "PatchmatchNet",
+      "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
+      "accuracy": "0.457787",
+      "completeness": "0.240753",
+      "overall": "0.349270",
+      "f": "0.953004 @1 mm",
+      "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
+    },
+    {
+      "track": "C",
+      "method": "GeoMVSNet",
+      "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
+      "accuracy": "1.128400",
+      "completeness": "0.295854",
+      "overall": "0.712127",
+      "f": "0.863576 @1 mm",
+      "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
+    },
+    {
+      "track": "C",
+      "method": "UCS-Net",
+      "protocol": "DTU TRAIN scan2 · matched four-source graph, seeded laser",
+      "accuracy": "0.336662",
+      "completeness": "0.216159",
+      "overall": "0.276410",
+      "f": "0.974826 @1 mm",
+      "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
     }
   ]
 }

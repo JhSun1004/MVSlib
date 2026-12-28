@@ -4,37 +4,42 @@ Public source revisions checked on 2026-12-26.
 The commit date measures recency of the inspected revision. Weight entries record author references.
 See the per-method evidence before selecting a checkpoint. Artifact-specific redistribution remains unverified.
 
-[Machine-readable matrix](method_matrix.json) · [Reading index](PAPERS.md)
+[Machine-readable matrix](../mvslib/algorithms.json) · [Reading index](PAPERS.md)
 
 | Method | Venue | MVSlib status | Pinned commit date | Code terms |
 |---|---|---|---|---|
 | PFLlib | Software project | Design reference | 2026-01-25 | [Apache-2.0](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/LICENSE) |
-| MVSNet | ECCV 2018 | Implemented and CPU-trained on synthetic data | 2021-06-02 | [MIT](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE) |
-| R-MVSNet | CVPR 2019 | Indexed | 2021-06-02 | [MIT](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE) |
-| CasMVSNet | CVPR 2020 | Implemented and CPU-trained on synthetic data | 2022-12-24 | [MIT](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/LICENSE) |
-| UCS-Net | CVPR 2020 | Indexed | 2023-12-31 | [MIT](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/LICENSE) |
-| CVP-MVSNet | CVPR 2020 | Indexed | 2020-08-20 | No license file found in the pinned tree |
-| PatchmatchNet | CVPR 2021 | Indexed | 2025-09-19 | [MIT](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/LICENSE) |
-| TransMVSNet | CVPR 2022 | Indexed | 2022-09-25 | [MIT-style](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/LICENSE) |
-| GeoMVSNet | CVPR 2023 | Indexed | 2026-09-01 | [Apache-2.0](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/LICENSE) |
-| MVSFormer | TMLR 2023 | Indexed | 2026-11-11 | [Apache-2.0](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/LICENSE) |
-| MVSFormer++ | ICLR 2024 | Command and export-format fixtures | 2025-01-09 | [Apache-2.0](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/LICENSE) |
-| GoMVS | CVPR 2024 | Indexed | 2024-08-28 | [MIT](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/LICENSE) |
-| CasDiffMVS | IEEE TPAMI 2025 | Indexed | 2025-12-24 | [Apache-2.0](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/LICENSE) |
-| MVSAnywhere | CVPR 2025 | Indexed | 2026-06-30 | [Niantic MVSAnywhere custom non-commercial license](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/LICENSE) |
-| BridgeMVS | arXiv preprint 2026 | Indexed | 2026-11-28 | [MIT; bundled dependencies include Apache-2.0](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/LICENSE) |
-| S2S-MVS | NeurIPS (author release) 2026 | Indexed | 2026-10-30 | [MIT; separately review DINOv3 and released weight terms](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/LICENSE) |
-| RobustMVD | 3DV 2022 | Indexed | 2026-09-14 | [Apache-2.0](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/LICENSE) |
-| MonoMVSNet | ICCV 2025 | Indexed | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
-| MVSMamba | NeurIPS 2025 | Indexed | 2026-01-16 | [MIT](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE) |
-| RRT-MVS | AAAI 2025 | Indexed | 2025-11-04 | [MIT](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE) |
+| MVSNet | ECCV 2018 | Verified runtime | 2021-06-02 | [MIT](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE) |
+| R-MVSNet | CVPR 2019 | Source analysis | 2021-06-02 | [MIT](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/LICENSE) |
+| CasMVSNet | CVPR 2020 | Verified runtime | 2022-12-24 | [MIT](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/LICENSE) |
+| UCS-Net | CVPR 2020 | Verified runtime | 2023-12-31 | [MIT](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/LICENSE) |
+| CVP-MVSNet | CVPR 2020 | Source analysis | 2020-08-20 | No license file found in the pinned tree |
+| PatchmatchNet | CVPR 2021 | Verified runtime | 2025-09-19 | [MIT](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/LICENSE) |
+| TransMVSNet | CVPR 2022 | Source analysis | 2022-09-25 | [MIT-style](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/LICENSE) |
+| GeoMVSNet | CVPR 2023 | Verified runtime | 2026-09-01 | [Apache-2.0](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/LICENSE) |
+| MVSFormer | TMLR 2023 | Source analysis | 2026-11-11 | [Apache-2.0](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/LICENSE) |
+| MVSFormer++ | ICLR 2024 | Verified runtime | 2025-01-09 | [Apache-2.0](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/LICENSE) |
+| GoMVS | CVPR 2024 | Verified runtime | 2024-08-28 | [MIT](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/LICENSE) |
+| CasDiffMVS | IEEE TPAMI 2025 | Source analysis | 2025-12-24 | [Apache-2.0](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/LICENSE) |
+| MVSAnywhere | CVPR 2025 | Source analysis | 2026-06-30 | [Niantic MVSAnywhere custom non-commercial license](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/LICENSE) |
+| BridgeMVS | arXiv preprint 2026 | Source analysis | 2026-11-28 | [MIT; bundled dependencies include Apache-2.0](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/LICENSE) |
+| S2S-MVS | NeurIPS (author release) 2026 | Source analysis | 2026-10-30 | [MIT; separately review DINOv3 and released weight terms](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/LICENSE) |
+| RobustMVD | 3DV 2022 | Source analysis | 2026-09-14 | [Apache-2.0](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/LICENSE) |
+| MonoMVSNet | ICCV 2025 | Source analysis | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
+| MVSMamba | NeurIPS 2025 | Source analysis | 2026-01-16 | [MIT](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE) |
+| RRT-MVS | AAAI 2025 | Source analysis | 2025-11-04 | [MIT](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE) |
+| COLMAP | ECCV 2016 | Adapter route | 2026-12-27 | [BSD-style top-level; dependency terms vary](https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE) |
+| AA-RMVSNet | ICCV 2021 | Indexed | 2023-05-25 | Unconfirmed at inspected revision |
+| GBi-Net | CVPR 2022 | Indexed | — | [MIT at reported repository default; revision pin pending](https://github.com/MiZhenxing/GBi-Net/blob/main/LICENSE) |
+| NP-CVP-MVSNet | CVPR 2022 | Indexed | 2022-04-20 | [Author-specific terms; review before reuse](https://github.com/NVlabs/NP-CVP-MVSNet/blob/dcc92fdab4a827a06d6a2d64949a5747aa8bef3c/LICENSE) |
+| LG-MVSNet | arXiv preprint 2026 | Indexed | — | No author implementation verified |
 
 See [model support](MODEL_SUPPORT.md) for experimental scope. Author benchmark claims belong to their original papers.
 The legacy CasMVSNet command adapter remains available alongside its native implementation.
 
 ## PFLlib
 
-PFLlib. [Publication](https://github.com/TsingZ0/PFLlib) · [Pinned author repository](https://github.com/TsingZ0/PFLlib/tree/0169ba7e412c9856a08bb3faefab1e35f538a3c1) · [README](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/README.md)
+PFLlib. [Publication](https://github.com/TsingZ0/PFLlib) · [Author repository](https://github.com/TsingZ0/PFLlib/tree/0169ba7e412c9856a08bb3faefab1e35f538a3c1) · [README](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/README.md)
 
 Source entry points reviewed include [system/main.py](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/system/main.py), [system/flcore/servers/serveravg.py](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/system/flcore/servers/serveravg.py), [system/flcore/clients/clientavg.py](https://github.com/TsingZ0/PFLlib/blob/0169ba7e412c9856a08bb3faefab1e35f538a3c1/system/flcore/clients/clientavg.py).
 
@@ -63,13 +68,13 @@ Source entry points reviewed include [system/main.py](https://github.com/TsingZ0
 
 ## MVSNet
 
-MVSNet: Depth Inference for Unstructured Multi-view Stereo. [Publication](https://openaccess.thecvf.com/content_ECCV_2018/papers/Yao_Yao_MVSNet_Depth_Inference_ECCV_2018_paper.pdf) · [Pinned author repository](https://github.com/YoYo000/MVSNet/tree/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5) · [README](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md)
+MVSNet: Depth Inference for Unstructured Multi-view Stereo. [Publication](https://openaccess.thecvf.com/content_ECCV_2018/papers/Yao_Yao_MVSNet_Depth_Inference_ECCV_2018_paper.pdf) · [Author repository](https://github.com/YoYo000/MVSNet/tree/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5) · [README](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md)
 
 Source entry points reviewed include [mvsnet/model.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/mvsnet/model.py), [cnn_wrapper/network.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/cnn_wrapper/network.py).
 
 **Weight release.** Author README links DTU, BlendedMVS and ETH3D models. Verify model variant..
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch or original TensorFlow v1 graph / TF 2.15 compatibility.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -94,11 +99,13 @@ Source entry points reviewed include [mvsnet/model.py](https://github.com/YoYo00
 
 ## R-MVSNet
 
-Recurrent MVSNet for High-resolution Multi-view Stereo Depth Inference. [Publication](https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf) · [Pinned author repository](https://github.com/YoYo000/MVSNet/tree/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5) · [README](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md)
+Recurrent MVSNet for High-resolution Multi-view Stereo Depth Inference. [Publication](https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf) · [Author repository](https://github.com/YoYo000/MVSNet/tree/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5) · [README](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/README.md)
 
 Source entry points reviewed include [mvsnet/model.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/mvsnet/model.py), [cnn_wrapper/network.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/cnn_wrapper/network.py).
 
 **Weight release.** R-MVSNet checkpoint references in the joint author release.
+
+**Runtime.** Original author TensorFlow/CUDA and recurrent graph.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -123,13 +130,13 @@ Source entry points reviewed include [mvsnet/model.py](https://github.com/YoYo00
 
 ## CasMVSNet
 
-Cascade Cost Volume for High-Resolution Multi-View Stereo and Stereo Matching. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.pdf) · [Pinned author repository](https://github.com/alibaba/cascade-stereo/tree/2ae7da65515c82025383a0fbee8d6fe063dc7101) · [README](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/README.md)
+Cascade Cost Volume for High-Resolution Multi-View Stereo and Stereo Matching. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.pdf) · [Author repository](https://github.com/alibaba/cascade-stereo/tree/2ae7da65515c82025383a0fbee8d6fe063dc7101) · [README](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/README.md)
 
 Source entry points reviewed include [CasMVSNet/models/cas_mvsnet.py](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/CasMVSNet/models/cas_mvsnet.py), [CasMVSNet/models/module.py](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/CasMVSNet/models/module.py), [CasMVSNet/datasets/dtu_yao.py](https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/CasMVSNet/datasets/dtu_yao.py).
 
 **Weight release.** Author CasMVSNet README links a 48/32/8 checkpoint.
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch; original FPN weights use the separate compatible graph.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -154,13 +161,13 @@ Source entry points reviewed include [CasMVSNet/models/cas_mvsnet.py](https://gi
 
 ## UCS-Net
 
-Deep Stereo Using Adaptive Thin Volume Representation with Uncertainty Awareness. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Cheng_Deep_Stereo_Using_Adaptive_Thin_Volume_Representation_With_Uncertainty_Awareness_CVPR_2020_paper.pdf) · [Pinned author repository](https://github.com/touristCheng/UCSNet/tree/a1361810f47b420941a1e7b32e24f37c305f0953) · [README](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/README.md)
+Deep Stereo Using Adaptive Thin Volume Representation with Uncertainty Awareness. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Cheng_Deep_Stereo_Using_Adaptive_Thin_Volume_Representation_With_Uncertainty_Awareness_CVPR_2020_paper.pdf) · [Author repository](https://github.com/touristCheng/UCSNet/tree/a1361810f47b420941a1e7b32e24f37c305f0953) · [README](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/README.md)
 
 Source entry points reviewed include [networks/ucsnet.py](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/networks/ucsnet.py), [networks/submodules.py](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/networks/submodules.py).
 
 **Weight release.** Pinned author tree contains checkpoints/model.ckpt.
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch; pinned author grid convention is retained.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -185,11 +192,13 @@ Source entry points reviewed include [networks/ucsnet.py](https://github.com/tou
 
 ## CVP-MVSNet
 
-Cost Volume Pyramid Based Depth Inference for Multi-View Stereo. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Yang_Cost_Volume_Pyramid_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2020_paper.pdf) · [Pinned author repository](https://github.com/JiayuYANG/CVP-MVSNet/tree/102766b2689b6ca83ec198dd8d5c5e9cf75e5903) · [README](https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/README.md)
+Cost Volume Pyramid Based Depth Inference for Multi-View Stereo. [Publication](https://openaccess.thecvf.com/content_CVPR_2020/papers/Yang_Cost_Volume_Pyramid_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2020_paper.pdf) · [Author repository](https://github.com/JiayuYANG/CVP-MVSNet/tree/102766b2689b6ca83ec198dd8d5c5e9cf75e5903) · [README](https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/README.md)
 
 Source entry points reviewed include [CVP_MVSNet/models/net.py](https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/CVP_MVSNet/models/net.py), [CVP_MVSNet/models/modules.py](https://github.com/JiayuYANG/CVP-MVSNet/blob/102766b2689b6ca83ec198dd8d5c5e9cf75e5903/CVP_MVSNet/models/modules.py).
 
 **Weight release.** Pinned author tree contains CVP_MVSNet/checkpoints/pretrained/model_000027.ckpt.
+
+**Runtime.** Original PyTorch/CUDA environment; source license unresolved.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -214,13 +223,13 @@ Source entry points reviewed include [CVP_MVSNet/models/net.py](https://github.c
 
 ## PatchmatchNet
 
-PatchmatchNet: Learned Multi-View Patchmatch Stereo. [Publication](https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf) · [Pinned author repository](https://github.com/FangjinhuaWang/PatchmatchNet/tree/8dc6cb40bdb7053e856598b378425c76a9dcf5e0) · [README](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/README.md)
+PatchmatchNet: Learned Multi-View Patchmatch Stereo. [Publication](https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf) · [Author repository](https://github.com/FangjinhuaWang/PatchmatchNet/tree/8dc6cb40bdb7053e856598b378425c76a9dcf5e0) · [README](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/README.md)
 
 Source entry points reviewed include [models/net.py](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/net.py), [models/patchmatch.py](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/patchmatch.py), [models/module.py](https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/module.py).
 
 **Weight release.** Official trained state dict and TorchScript documented. Author pins a historical paper-reproduction revision..
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch; preserve randomized proposal seed.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -245,11 +254,15 @@ Source entry points reviewed include [models/net.py](https://github.com/Fangjinh
 
 ## TransMVSNet
 
-TransMVSNet: Global Context-aware Multi-view Stereo Network with Transformers. [Publication](https://arxiv.org/abs/2111.14600) · [Pinned author repository](https://github.com/megvii-research/TransMVSNet/tree/16100feb97309a846f73af4be9ea4e2e833baf5d) · [README](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/README.md)
+TransMVSNet: Global Context-aware Multi-view Stereo Network with Transformers. [Publication](https://arxiv.org/abs/2111.14600) · [Author repository](https://github.com/megvii-research/TransMVSNet/tree/16100feb97309a846f73af4be9ea4e2e833baf5d) · [README](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/README.md)
 
 Source entry points reviewed include [models/TransMVSNet.py](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/TransMVSNet.py), [models/FMT.py](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/FMT.py), [models/module.py](https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/module.py).
 
 **Weight release.** DTU and BlendedMVS-trained releases linked in README.
+
+**Runtime.** Python 3.6–3.8, PyTorch 1.6–1.9, pytorch-fast-transformers.
+
+**Next integration gate.** Pin fast-transformers and verify the FMT and adaptive receptive-field graph on a known input.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -274,13 +287,13 @@ Source entry points reviewed include [models/TransMVSNet.py](https://github.com/
 
 ## GeoMVSNet
 
-GeoMVSNet: Learning Multi-View Stereo With Geometry Perception. [Publication](https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf) · [Pinned author repository](https://github.com/doubleZ0108/GeoMVSNet/tree/8ee8fd2cb06989f589e201cc9d15ad3189e4c563) · [README](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/README.md)
+GeoMVSNet: Learning Multi-View Stereo With Geometry Perception. [Publication](https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf) · [Author repository](https://github.com/doubleZ0108/GeoMVSNet/tree/8ee8fd2cb06989f589e201cc9d15ad3189e4c563) · [README](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/README.md)
 
 Source entry points reviewed include [models/geomvsnet.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geomvsnet.py), [models/geometry.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geometry.py), [models/loss.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/loss.py).
 
 **Weight release.** Author DTU weights and BlendedMVS fine-tuned variants are linked.
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch; CUDA/cuDNN arithmetic settings are recorded.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -305,11 +318,15 @@ Source entry points reviewed include [models/geomvsnet.py](https://github.com/do
 
 ## MVSFormer
 
-MVSFormer: Multi-View Stereo by Learning Robust Image Features and Temperature-based Depth. [Publication](https://arxiv.org/abs/2208.02541) · [Pinned author repository](https://github.com/ewrfcas/MVSFormer/tree/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a) · [README](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/README.md)
+MVSFormer: Multi-View Stereo by Learning Robust Image Features and Temperature-based Depth. [Publication](https://arxiv.org/abs/2208.02541) · [Author repository](https://github.com/ewrfcas/MVSFormer/tree/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a) · [README](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/README.md)
 
 Source entry points reviewed include [models/mvsformer_model.py](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/models/mvsformer_model.py), [models/losses.py](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/models/losses.py), [models/warping.py](https://github.com/ewrfcas/MVSFormer/blob/4d7d46a4393d8dc6acabe4c87d2c80ef1184a05a/models/warping.py).
 
 **Weight release.** Author releases model checkpoints and lists separately needed DINO/Twins backbones.
+
+**Runtime.** Author PyTorch/CUDA presets and separate DINO/Twins assets.
+
+**Next integration gate.** Pin one model variant and compare stage tensors under its own preprocessing.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -334,13 +351,13 @@ Source entry points reviewed include [models/mvsformer_model.py](https://github.
 
 ## MVSFormer++
 
-MVSFormer++: Revealing the Devil in Transformer’s Details for Multi-View Stereo. [Publication](https://openreview.net/forum?id=wXWfvSpYHh) · [Pinned author repository](https://github.com/maybeLx/MVSFormerPlusPlus/tree/bdd980cfbae9a863b5489e2ed973612b192d11a5) · [README](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/README.md)
+MVSFormer++: Revealing the Devil in Transformer’s Details for Multi-View Stereo. [Publication](https://openreview.net/forum?id=wXWfvSpYHh) · [Author repository](https://github.com/maybeLx/MVSFormerPlusPlus/tree/bdd980cfbae9a863b5489e2ed973612b192d11a5) · [README](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/README.md)
 
 Source entry points reviewed include [models/networks/DINOv2_mvsformer_model.py](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/networks/DINOv2_mvsformer_model.py), [models/cost_volume.py](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/cost_volume.py), [models/FMT.py](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/FMT.py), [models/losses.py](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/losses.py), [models/position_encoding.py](https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/position_encoding.py).
 
 **Weight release.** Pinned README provides model variants, checkpoint links and GPU-specific environments.
 
-**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+**Runtime.** PyTorch; author dependencies, DINO and attention backend.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -365,7 +382,7 @@ Source entry points reviewed include [models/networks/DINOv2_mvsformer_model.py]
 
 ## GoMVS
 
-GoMVS: Geometrically Consistent Cost Aggregation for Multi-View Stereo. [Publication](https://arxiv.org/abs/2404.07992) · [Pinned author repository](https://github.com/Wuuu3511/GoMVS/tree/3ff3c51603480247e39889496c6a2caaaa00fe95) · [README](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md)
+GoMVS: Geometrically Consistent Cost Aggregation for Multi-View Stereo. [Publication](https://arxiv.org/abs/2404.07992) · [Author repository](https://github.com/Wuuu3511/GoMVS/tree/3ff3c51603480247e39889496c6a2caaaa00fe95) · [README](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md)
 
 Source entry points reviewed include [models/GoMVSNet.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/GoMVSNet.py), [models/gca_module.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/gca_module.py), [models/compute_normal.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/compute_normal.py).
 
@@ -373,7 +390,9 @@ Source entry points reviewed include [models/GoMVSNet.py](https://github.com/Wuu
 
 [Weight source](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** Author baseline Python 3.8, PyTorch 1.12, CUDA 11.6.
+
+**Next integration gate.** Check the affine candidate axis, normal state and author GCA stage inputs.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -398,7 +417,7 @@ Source entry points reviewed include [models/GoMVSNet.py](https://github.com/Wuu
 
 ## CasDiffMVS
 
-Lightweight and Accurate Multi-View Stereo With Confidence-Aware Diffusion Model. [Publication](https://ieeexplore.ieee.org/abstract/document/11120351) · [Pinned author repository](https://github.com/cvg/diffmvs/tree/cd10d5c282a9cabd45a2f64598cd2b990b408d35) · [README](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md)
+Lightweight and Accurate Multi-View Stereo With Confidence-Aware Diffusion Model. [Publication](https://ieeexplore.ieee.org/abstract/document/11120351) · [Author repository](https://github.com/cvg/diffmvs/tree/cd10d5c282a9cabd45a2f64598cd2b990b408d35) · [README](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md)
 
 Source entry points reviewed include [models/diffusion.py](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/models/diffusion.py), [models/update.py](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/models/update.py), [models/loss.py](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/models/loss.py), [train.py](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/train.py), [test.py](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/test.py).
 
@@ -406,7 +425,9 @@ Source entry points reviewed include [models/diffusion.py](https://github.com/cv
 
 [Weight source](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** Author diffusion runtime; optional VGGT has a separate environment.
+
+**Next integration gate.** Pin a checkpoint variant and preserve denoising steps and seed.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -431,7 +452,7 @@ Source entry points reviewed include [models/diffusion.py](https://github.com/cv
 
 ## MVSAnywhere
 
-MVSAnywhere: Zero-Shot Multi-View Stereo. [Publication](https://arxiv.org/abs/2503.22430) · [Pinned author repository](https://github.com/nianticlabs/mvsanywhere/tree/5bd49bba0992aa56060e1aa3bb40b2150b04726f) · [README](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md)
+MVSAnywhere: Zero-Shot Multi-View Stereo. [Publication](https://arxiv.org/abs/2503.22430) · [Author repository](https://github.com/nianticlabs/mvsanywhere/tree/5bd49bba0992aa56060e1aa3bb40b2150b04726f) · [README](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md)
 
 Source entry points reviewed include [src/mvsanywhere/modules/cost_volume.py](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/src/mvsanywhere/modules/cost_volume.py), [src/mvsanywhere/modules/vit_modules.py](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/src/mvsanywhere/modules/vit_modules.py), [src/mvsanywhere/losses.py](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/src/mvsanywhere/losses.py), [scripts/evaluation.py](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/scripts/evaluation.py).
 
@@ -439,7 +460,9 @@ Source entry points reviewed include [src/mvsanywhere/modules/cost_volume.py](ht
 
 [Weight source](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** Author PyTorch/CUDA demo runtime.
+
+**Next integration gate.** Review the custom non-commercial license before any integration; pin one depth-export recipe.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -464,7 +487,7 @@ Source entry points reviewed include [src/mvsanywhere/modules/cost_volume.py](ht
 
 ## BridgeMVS
 
-BridgeMVS: Bridging Multi-View Stereo and Monodepth via Bidirectional Dynamic Fusion. [Publication](https://arxiv.org/abs/2611.30787) · [Pinned author repository](https://github.com/JianfeiJ/BridgeMVS/tree/623a9840489c8ea997b90839423537d9754f0beb) · [README](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md)
+BridgeMVS: Bridging Multi-View Stereo and Monodepth via Bidirectional Dynamic Fusion. [Publication](https://arxiv.org/abs/2611.30787) · [Author repository](https://github.com/JianfeiJ/BridgeMVS/tree/623a9840489c8ea997b90839423537d9754f0beb) · [README](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md)
 
 Source entry points reviewed include [models/bridgemvs.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bridgemvs.py), [models/bdf.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bdf.py), [models/loss.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/loss.py).
 
@@ -472,7 +495,9 @@ Source entry points reviewed include [models/bridgemvs.py](https://github.com/Ji
 
 [Weight source](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** Author requirements and separate Depth Anything V2 backbone.
+
+**Next integration gate.** Track BDF stage coupling and separately licensed dependencies.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -497,11 +522,15 @@ Source entry points reviewed include [models/bridgemvs.py](https://github.com/Ji
 
 ## S2S-MVS
 
-Revisiting Multi-View Stereo: A Sequence-to-Sequence Formulation. [Publication](https://arxiv.org/abs/2609.24850) · [Pinned author repository](https://github.com/AoxiangFan/S2S_MVS_release/tree/18ce6b90515774f5328ebccd5395a3e9fb8482b0) · [README](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/README.md)
+Revisiting Multi-View Stereo: A Sequence-to-Sequence Formulation. [Publication](https://arxiv.org/abs/2609.24850) · [Author repository](https://github.com/AoxiangFan/S2S_MVS_release/tree/18ce6b90515774f5328ebccd5395a3e9fb8482b0) · [README](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/README.md)
 
 Source entry points reviewed include [src/s2s_mvs/s2s_mvs_model.py](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/src/s2s_mvs/s2s_mvs_model.py), [src/s2s_mvs/networks.py](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/src/s2s_mvs/networks.py), [configs/models/s2s_mvs_lcv.yaml](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/configs/models/s2s_mvs_lcv.yaml), [configs/models/s2s_mvs_gcv.yaml](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/configs/models/s2s_mvs_gcv.yaml).
 
 **Weight release.** Official GCV and LCV full model checkpoints, including DINOv3, are linked.
+
+**Runtime.** Author PyTorch 2.10/cu128 recipe and checkpoint with DINOv3.
+
+**Next integration gate.** Track GCV/LCV entry points and verify bundled weight terms.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -526,7 +555,7 @@ Source entry points reviewed include [src/s2s_mvs/s2s_mvs_model.py](https://gith
 
 ## RobustMVD
 
-A Benchmark and a Baseline for Robust Multi-view Depth Estimation. [Publication](https://arxiv.org/abs/2209.06681) · [Pinned author repository](https://github.com/lmb-freiburg/robustmvd/tree/1261e2e18c33c1699480381a852a40cafa3c9a24) · [README](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/README.md)
+A Benchmark and a Baseline for Robust Multi-view Depth Estimation. [Publication](https://arxiv.org/abs/2209.06681) · [Author repository](https://github.com/lmb-freiburg/robustmvd/tree/1261e2e18c33c1699480381a852a40cafa3c9a24) · [README](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/README.md)
 
 Source entry points reviewed include [rmvd/models/robust_mvd.py](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/rmvd/models/robust_mvd.py), [rmvd/models/registry.py](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/rmvd/models/registry.py), [rmvd/eval/multi_view_depth_evaluation.py](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/rmvd/eval/multi_view_depth_evaluation.py).
 
@@ -555,7 +584,7 @@ Source entry points reviewed include [rmvd/models/robust_mvd.py](https://github.
 
 ## MonoMVSNet
 
-MonoMVSNet: Monocular Priors Guided Multi-View Stereo Network. [Publication](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) · [Pinned author repository](https://github.com/JianfeiJ/MonoMVSNet/tree/04858189f0f69b9299750a7c5d2fd168c64086e7) · [README](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md)
+MonoMVSNet: Monocular Priors Guided Multi-View Stereo Network. [Publication](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) · [Author repository](https://github.com/JianfeiJ/MonoMVSNet/tree/04858189f0f69b9299750a7c5d2fd168c64086e7) · [README](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md)
 
 Source entry points reviewed include [models/monomvsnet.py](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/monomvsnet.py), [models/FMT_with_CVPE.py](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/FMT_with_CVPE.py), [models/module.py](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/module.py).
 
@@ -563,7 +592,9 @@ Source entry points reviewed include [models/monomvsnet.py](https://github.com/J
 
 [Weight source](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** Author PyTorch runtime; Depth Anything V2 and TEED assets.
+
+**Next integration gate.** Trace raw and normalized images, CVPE/MDDS axes and priors.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -588,7 +619,7 @@ Source entry points reviewed include [models/monomvsnet.py](https://github.com/J
 
 ## MVSMamba
 
-MVSMamba: Multi-View Stereo with State Space Model. [Publication](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html) · [Pinned author repository](https://github.com/JianfeiJ/MVSMamba/tree/8c981994e878a1dd2e27f09fada354c71e30e277) · [README](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md)
+MVSMamba: Multi-View Stereo with State Space Model. [Publication](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html) · [Author repository](https://github.com/JianfeiJ/MVSMamba/tree/8c981994e878a1dd2e27f09fada354c71e30e277) · [README](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md)
 
 Source entry points reviewed include [models/MVSMamba.py](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/models/MVSMamba.py), [models/module.py](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/models/module.py), [models/mamba_module.py](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/models/mamba_module.py).
 
@@ -596,7 +627,9 @@ Source entry points reviewed include [models/MVSMamba.py](https://github.com/Jia
 
 [Weight source](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md) · Rechecked 2026-12-28.
 
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+**Runtime.** PyTorch 1.13.1/cu117 author recipe and Mamba dependencies.
+
+**Next integration gate.** Validate compiled scan ops and reference-centric token ordering.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -621,15 +654,13 @@ Source entry points reviewed include [models/MVSMamba.py](https://github.com/Jia
 
 ## RRT-MVS
 
-RRT-MVS: Recurrent Regularization Transformer for Multi-View Stereo. [Publication](https://ojs.aaai.org/index.php/AAAI/article/view/32418) · [Pinned author repository](https://github.com/JianfeiJ/RRT-MVS/tree/179b797ca17681a80b4d1e1cf7e9135f30156b17) · [README](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/README.md)
+RRT-MVS: Recurrent Regularization Transformer for Multi-View Stereo. [Publication](https://ojs.aaai.org/index.php/AAAI/article/view/32418) · [Author repository](https://github.com/JianfeiJ/RRT-MVS/tree/179b797ca17681a80b4d1e1cf7e9135f30156b17) · [README](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/README.md)
 
 Source entry points reviewed include [models/MVS4Net.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/MVS4Net.py), [models/RRT.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/RRT.py), [models/module.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/module.py).
 
 **Weight release.** Author README links DTU and Tanks and Temples pretrained models.
 
 [Weight source](https://drive.google.com/drive/folders/1D6qCEG-Iqy55zbcuXN7RviiCYEp0QAmQ?usp=sharing) · Rechecked 2026-12-28.
-
-**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -651,3 +682,52 @@ Source entry points reviewed include [models/MVS4Net.py](https://github.com/Jian
 | Integration | Integration | Pin the author network first, then extract the regularizer under matched tensor conventions |
 |  | Reusable primitives | Projection, view packing, point export and controlled evaluation |
 |  | Semantics to preserve | Preserve depth slice order, spatial position adaptation and recurrent state |
+
+## COLMAP
+
+Pixelwise View Selection for Unstructured Multi-View Stereo. [Publication](https://colmap.github.io/) · [Author repository](https://github.com/colmap/colmap/tree/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8) · [README](https://github.com/colmap/colmap)
+
+
+**Weight release.** Classical method; no checkpoint.
+
+**Runtime.** External COLMAP binary and authorized dense backend.
+
+**Next integration gate.** Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.
+
+## AA-RMVSNet
+
+AA-RMVSNet: Adaptive Aggregation Recurrent Multi-view Stereo Network. [Publication](https://openaccess.thecvf.com/content/ICCV2021/html/Wei_AA-RMVSNet_Adaptive_Aggregation_Recurrent_Multi-View_Stereo_Network_ICCV_2021_paper.html) · [Author repository](https://github.com/QT-Zhu/AA-RMVSNet/tree/753206e22fc281a1bddeb3d34b5ed472dd960f2a) · [README](https://github.com/QT-Zhu/AA-RMVSNet)
+
+
+**Weight release.** Check author release and pin available artifacts.
+
+**Runtime.** Author TensorFlow/CUDA environment needs clean validation.
+
+## GBi-Net
+
+Generalized Binary Search Network for Highly-Efficient Multi-View Stereo. [Publication](https://openaccess.thecvf.com/content/CVPR2022/html/Mi_Generalized_Binary_Search_Network_for_Highly-Efficient_Multi-View_Stereo_CVPR_2022_paper.html) · [Author repository](https://github.com/MiZhenxing/GBi-Net)
+
+
+**Weight release.** Check author release and pin available artifacts.
+
+**Runtime.** Author PyTorch/CUDA; exact closure pending.
+
+## NP-CVP-MVSNet
+
+Non-Parametric Depth Distribution Modelling Based Depth Inference for Multi-View Stereo. [Publication](https://openaccess.thecvf.com/content/CVPR2022/html/Yang_Non-Parametric_Depth_Distribution_Modelling_Based_Depth_Inference_for_Multi-View_Stereo_CVPR_2022_paper.html) · [Author repository](https://github.com/NVlabs/NP-CVP-MVSNet/tree/dcc92fdab4a827a06d6a2d64949a5747aa8bef3c) · [README](https://github.com/NVlabs/NP-CVP-MVSNet)
+
+
+**Weight release.** Check author release and pin available artifacts.
+
+**Runtime.** Author PyTorch/CUDA, sparse cost aggregation dependencies.
+
+## LG-MVSNet
+
+LG-MVSNet: Local Geometry-Guided Distribution Transport for Multi-View Stereo. [Publication](https://arxiv.org/abs/2612.16250)
+
+
+**Weight release.** No author weight entry verified.
+
+**Runtime.** Pending author source.
+
+**Next integration gate.** Recheck author source and release assets before planning an adapter.

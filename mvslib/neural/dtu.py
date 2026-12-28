@@ -155,6 +155,8 @@ def _summarize(points,reference,distances,previous,thresholds,radius_mm,patch_mm
         accuracy_trimmed_population=len(mean_a),completeness_trimmed_population=len(mean_c),
         accuracy_mm=a,completeness_mm=c,overall_mm=(a+c)/2 if a is not None and c is not None else None,
         accuracy_p95_mm=float(np.percentile(acc,95)),completeness_p95_mm=float(np.percentile(comp,95)),
+        severe_distance_mm=max_mm,severe_predicted=int((acc>=max_mm).sum()),
+        severe_predicted_fraction=float((acc>=max_mm).mean()),
         radius_mm=radius_mm,patch_mm=patch_mm,strict_mean_cutoff_mm=max_mm,seed=seed,
         thresholds=rows,seconds=perf_counter()-start,
     )

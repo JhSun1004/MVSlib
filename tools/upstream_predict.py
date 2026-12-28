@@ -1,4 +1,4 @@
-"""Run pinned PatchmatchNet, GeoMVSNet or UCS-Net modules on calibrated scenes."""
+"""Run pinned author models on calibrated scenes."""
 
 import argparse
 import importlib
@@ -19,6 +19,7 @@ PINS = {
     "patchmatchnet":"8dc6cb40bdb7053e856598b378425c76a9dcf5e0",
     "geomvsnet":"8ee8fd2cb06989f589e201cc9d15ad3189e4c563",
     "ucsnet":"a1361810f47b420941a1e7b32e24f37c305f0953",
+    "gomvs":"3ff3c51603480247e39889496c6a2caaaa00fe95",
 }
 
 
@@ -42,11 +43,13 @@ def _model(name):
         graph=importlib.import_module("networks.ucsnet")
         importlib.import_module("networks.submodules").F=_Torch12Functional()
         return graph.UCSNet()
+    if name == "gomvs":
+        return importlib.import_module("models.GoMVSNet").GoMVS(mode="test")
     cls = importlib.import_module("models.geomvsnet").GeoMVSNet
     return cls(4,[8,8,4,4],[.5,.5,.5,1],8,8,[8,8,4,4])
 
 
-def _forward(name,model,batch):
+def _forward(name,model,batch,normal=None):
     rgb = list(batch.rgb.unbind(1))
     T = batch.world_to_camera.clone()
     T[:,:,:3,3] *= 1000.
@@ -55,11 +58,12 @@ def _forward(name,model,batch):
         depth,conf,stages = model(rgb,batch.K.clone(),T,minimum,maximum)
         return depth[:,0],conf,{str(i):[list(d.shape) for d in values] for i,values in stages.items()}
 
-    grid=32 if name=="ucsnet" else 64
+    three_stage = name in {"ucsnet","gomvs"}
+    grid = 32 if three_stage else 64
     if any(size % grid for size in batch.rgb.shape[-2:]):
         raise ValueError(f"Use RGB dimensions divisible by {grid} for {name}")
     projections,intrinsics = {},{}
-    for i,stride in enumerate((4,2,1) if name=="ucsnet" else (8,4,2,1),1):
+    for i,stride in enumerate((4,2,1) if three_stage else (8,4,2,1),1):
         key = f"stage{i}"
         K = scale_intrinsics(batch.K,1/stride,1/stride)
         embedded = torch.zeros_like(T)
@@ -71,6 +75,11 @@ def _forward(name,model,batch):
         outputs=model(batch.rgb,projections,axes)
         final=outputs["stage3"]
         return final["depth"],final["confidence"],{k:list(v["depth"].shape) for k,v in outputs.items()}
+    if name == "gomvs":
+        outputs = model(batch.rgb,projections,axes,normal_mono=normal)
+        return outputs["depth"],outputs["photometric_confidence"],{
+            f"stage{i}":list(outputs[f"stage{i}"]["depth"].shape) for i in range(1,4)
+        }
     outputs = model(rgb,projections,intrinsics,axes)
     return outputs["depth"],outputs["photometric_confidence"],{
         f"stage{i}":list(outputs[f"stage{i}"]["depth"].shape) for i in range(1,5)
@@ -94,9 +103,12 @@ def main():
     parser.add_argument("--interval-scale",type=float,default=1.,
                         help="Explicit scale of the camera depth interval; use the same value for common-bound comparisons")
     parser.add_argument("--only-refs",nargs="+",type=int)
+    parser.add_argument("--normals",type=Path,help="GoMVS reference normals, zero-padded physical ID.npy, RGB aligned CHW in [0,1]")
     parser.add_argument("--deterministic",action="store_true")
     parser.add_argument("--cudnn-tf32",choices=("runtime-default","off","on"),default="runtime-default")
     args = parser.parse_args()
+    if (args.model == "gomvs") != (args.normals is not None):
+        parser.error("GoMVS requires --normals. This input is specific to GoMVS.")
     if args.sha256 and args.checkpoint is None:
         parser.error("--sha256 requires --checkpoint")
     torch.set_num_threads(args.threads)
@@ -128,6 +140,11 @@ def main():
     selected=set(scene.refs) if args.only_refs is None else set(args.only_refs)
     if selected-set(scene.refs):
         raise ValueError("Unknown reference IDs")
+    normal_hashes = {}
+    if args.normals is not None:
+        for ref in sorted(selected):
+            normal_path = args.normals/f"{ref:08d}.npy"
+            normal_hashes[str(ref)] = digest(normal_path)
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"inputs.json",scene.inputs)
     save_json(args.out/"config.json",dict(model=args.model,data=data,seed=args.seed))
@@ -137,10 +154,17 @@ def main():
             if ref not in selected:
                 continue
             batch = scene[i].to(args.device)
+            normal = None
+            if args.normals is not None:
+                array = np.load(args.normals/f"{ref:08d}.npy",allow_pickle=False)
+                if (array.shape != (3,*batch.rgb.shape[-2:]) or
+                        not np.isfinite(array).all() or (array<0).any() or (array>1).any()):
+                    raise ValueError(f"GoMVS needs RGB-grid finite CHW normals in [0,1] for {ref}")
+                normal = torch.as_tensor(array,dtype=torch.float32,device=args.device)[None]*2-1
             if args.device == "cuda":
                 torch.cuda.synchronize()
             start = perf_counter()
-            depth,confidence,shapes = _forward(args.model,model,batch)
+            depth,confidence,shapes = _forward(args.model,model,batch,normal)
             if args.device == "cuda":
                 torch.cuda.synchronize()
             elapsed = perf_counter()-start
@@ -161,6 +185,8 @@ def main():
         warp_align_corners=True if args.model=="ucsnet" else None,
         mode="checkpoint_inference" if weight_sha else "untrained_forward",
     )
+    if args.normals is not None:
+        report["encoded_normal_sha256"] = normal_hashes
     save_json(args.out/"run.json",report)
 
 

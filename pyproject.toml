@@ -24,4 +24,4 @@ mvslib-dtu = "mvslib.neural.dtu_cli:main"
 [tool.setuptools]
 packages = ["mvslib", "mvslib.neural"]
 [tool.setuptools.package-data]
-mvslib = ["catalog.csv"]
+mvslib = ["catalog.csv", "algorithms.json"]

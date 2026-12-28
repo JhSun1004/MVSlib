@@ -267,7 +267,7 @@ def prepare_frozen(model, scene, overrides, *, max_warp_cells):
     return count,grids
 
 
-def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None, max_warp_cells=None):
+def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None, max_warp_cells=None, profile_flops=False):
     out = Path(out)
     device = _device(device)
     scene = CalibratedScene(root,**config.get("data",{}))
@@ -296,6 +296,7 @@ def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None,
         torch.cuda.reset_peak_memory_stats(device)
     seconds = 0.
     refs = []
+    wall_start = perf_counter()
     with torch.inference_mode():
         for i, ref in enumerate(scene.refs):
             batch = scene[i].to(device)
@@ -319,13 +320,23 @@ def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None,
             ))
     report = dict(
         software_version=__version__, model=name, views=refs, inference_s=seconds,
-        checkpoint_sha256=digest(checkpoint), **_stats(model,device),
+        checkpoint_sha256=digest(checkpoint), scene_wall_s=perf_counter()-wall_start, **_stats(model,device),
     )
     if frozen:
         if any(not torch.equal(value.detach().cpu(),state["model"][key]) for key,value in model.state_dict().items()):
             raise ValueError("Frozen intervention mutated checkpoint tensors")
         report.update(frozen=True,frozen_overrides=frozen_overrides,nominal_warp_cells=budget,
                       max_warp_cells=max_warp_cells)
+    if profile_flops:
+        from torch.utils.flop_counter import FlopCounterMode
+
+        # Profiling runs separately to preserve the measured forward time and peak.
+        with torch.inference_mode(), FlopCounterMode(display=False) as counts:
+            model(scene[0].to(device))
+        report["flops_profile"] = dict(
+            counted_flops=int(counts.get_total_flops()), reference=refs[0]["ref"],
+            rgb_shape=refs[0]["rgb_shape"], method="torch_flop_counter_supported_ops_only",
+        )
     save_json(out/"run.json",report)
     return report
 

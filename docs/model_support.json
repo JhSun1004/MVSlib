@@ -20,7 +20,9 @@
         "pinned_entry",
         "checkpoint_shard_preflight",
         "original_dtu_step150000_restore",
-        "one_train_ref_cpu_tf2_v1_compat_forward"
+        "one_train_ref_cpu_tf2_v1_compat_forward",
+        "tf_compat_49_train_references",
+        "common_fusion_native_grid"
       ]
     },
     {
@@ -58,6 +60,18 @@
       ]
     },
     {
+      "model": "ucsnet",
+      "path": "author",
+      "level": 3,
+      "evidence": [
+        "pinned_author_source",
+        "strict_weights",
+        "legacy_align_corners_true",
+        "real_cuda_49_view_train",
+        "common_fusion"
+      ]
+    },
+    {
       "model": "patchmatchnet",
       "path": "author",
       "level": 3,
@@ -66,7 +80,8 @@
         "synthetic_cpu_forward",
         "real_cuda_49_view_train",
         "common_fusion",
-        "real_train_author_filter_two_votes"
+        "real_train_author_filter_two_votes",
+        "ten_source_author_filter_five_votes"
       ]
     },
     {
@@ -79,7 +94,9 @@
         "real_cuda_49_view_train",
         "common_fusion",
         "single_reference_numerical_sensitivity",
-        "same_ref_deterministic_zero_repeat"
+        "same_ref_deterministic_zero_repeat",
+        "full_scene_tf32_ablation",
+        "author_pcd_alternative"
       ]
     },
     {
@@ -94,19 +111,26 @@
         "common_fusion",
         "native_flash_attention_bf16",
         "paired_attention_traces",
-        "tf32_and_amp_controls"
+        "tf32_and_amp_controls",
+        "full_scene_math_sdpa_paired_common_fusion"
       ]
     },
     {
-      "model": "ucsnet",
+      "model": "gomvs",
       "path": "author",
       "level": 3,
       "evidence": [
-        "pinned_author_source",
-        "strict_weights",
-        "legacy_align_corners_true",
-        "real_cuda_49_view_train",
-        "common_fusion"
+        "pinned_author_graph",
+        "untrained_cpu_synthetic_forward",
+        "explicit_rgb_grid_normal_inputs"
+      ]
+    },
+    {
+      "model": "colmap",
+      "path": "author_dense",
+      "level": 1,
+      "evidence": [
+        "workspace_plan_fixture"
       ]
     }
   ],

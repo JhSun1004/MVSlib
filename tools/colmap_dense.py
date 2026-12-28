@@ -32,9 +32,21 @@ def main():
     workspace = out/"workspace"
     patch = [args.colmap,"patch_match_stereo","--workspace_path",str(workspace),
              "--workspace_format","COLMAP","--PatchMatchStereo.geom_consistency","true"]
+    fixed = scene/"fixed_calibration.json"
+    if fixed.is_file():
+        calibration = json.loads(fixed.read_text())
+        near, far = calibration["depth_bounds"]
+        import math
+        if not (math.isfinite(near) and math.isfinite(far) and 0 < near < far):
+            parser.error("Fixed-calibration workspace requires finite positive depth bounds")
+        inputs[fixed.name] = digest(fixed)
+        assets.append(fixed)
+        patch.extend(["--PatchMatchStereo.depth_min",str(near),"--PatchMatchStereo.depth_max",str(far)])
     fuse = [args.colmap,"stereo_fusion","--workspace_path",str(workspace),"--workspace_format","COLMAP",
             "--input_type","geometric","--output_path",str(out/"cloud.ply")]
     report = dict(protocol="colmap_author_geometric",inputs=inputs,commands=[patch,fuse],mode="plan")
+    if fixed.is_file():
+        report["fixed_calibration"] = calibration
     if args.execute:
         version = subprocess.check_output([args.colmap,"-h"],text=True,stderr=subprocess.STDOUT)
         out.mkdir(parents=True,exist_ok=False)

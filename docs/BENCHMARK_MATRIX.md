@@ -25,32 +25,11 @@ The first 20 targets are a roadmap to executable integrations. The training goal
 | MVSMamba | State-space-enhanced cascaded MVS | Source analysis | PyTorch 1.13.1/cu117 author recipe and Mamba dependencies | — |
 | BridgeMVS | Coupled multi-stage metric MVS and monodepth | Source analysis | Author requirements and separate Depth Anything V2 backbone | — |
 
-The following ledgers use distinct protocols. An empty cell represents a missing result. Track C currently contains a single TRAIN scene engineering comparison. The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md).
+The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md).
 
 ## A · Paper-reported scores
 
-| Method | Dataset and protocol | Accuracy | Completeness | Overall | F-score | Evidence |
-|---|---|---:|---:|---:|---:|---|
-| COLMAP |  |  |  |  |  |  |
-| MVSNet |  |  |  |  |  |  |
-| R-MVSNet |  |  |  |  |  |  |
-| CasMVSNet |  |  |  |  |  |  |
-| UCS-Net |  |  |  |  |  |  |
-| CVP-MVSNet |  |  |  |  |  |  |
-| PatchmatchNet |  |  |  |  |  |  |
-| AA-RMVSNet |  |  |  |  |  |  |
-| TransMVSNet |  |  |  |  |  |  |
-| GBi-Net |  |  |  |  |  |  |
-| NP-CVP-MVSNet |  |  |  |  |  |  |
-| GeoMVSNet |  |  |  |  |  |  |
-| MVSFormer |  |  |  |  |  |  |
-| MVSFormer++ |  |  |  |  |  |  |
-| GoMVS | DTU · author-reported | 0.347 | 0.227 | 0.287 |  | [source](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md#section_dtu) |
-| CasDiffMVS |  |  |  |  |  |  |
-| MVSAnywhere |  |  |  |  |  |  |
-| MonoMVSNet |  |  |  |  |  |  |
-| MVSMamba |  |  |  |  |  |  |
-| BridgeMVS |  |  |  |  |  |  |
+70 author-reported rows across 20 methods. [Paper table ledger](PAPER_BENCHMARKS.md) · [CSV](paper_benchmarks.csv) · [JSON](paper_benchmarks.json)
 
 ## B · Verified author-configuration reproduction scores
 

@@ -1,4 +1,7 @@
-# v0.2 release candidate notes
+# Historical v0.2 release candidate notes
+
+The released licensing scope and external sources are recorded in the [provenance audit](THIRD_PARTY.md). The remainder of this page records the candidate review.
+
 
 v0.2 adds an optional trainable PyTorch stack alongside the v0.1 CPU reference CLI. The native entry points support calibrated scenes, variable source slots, logged training and recovery, prediction export, fusion, and fixed-query scoring. The author FPN compatibility path preserves the published CasMVSNet graph and checkpoint. The MVSFormer++ runner calls the pinned external author graph, holds checkpoint loading to strict tensor compatibility and exports a typed four-stage trace. The DTU scoring command requires laser assets, an observation grid, and a ground plane.
 

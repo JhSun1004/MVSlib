@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite MVSlib and the corresponding original methods when using this software."
+title: MVSlib
+type: software
+authors:
+  - name: MVSlib contributors
+version: 0.2.0
+license: Apache-2.0
+repository-code: "https://github.com/JhSun1004/MVSlib"

@@ -1,4 +1,7 @@
-# License options for MVSlib
+# Historical license options for MVSlib
+
+The released licensing scope and external sources are recorded in the [provenance audit](THIRD_PARTY.md). The remainder of this page records the candidate review.
+
 
 ## Apache-2.0
 

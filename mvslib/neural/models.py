@@ -1,5 +1,6 @@
 """Independent MVSNet and cascade implementations with configurable components."""
 
+from collections.abc import Mapping
 import math
 
 import torch
@@ -54,7 +55,13 @@ class PlaneSweepNet(nn.Module):
                 cin = groups
             self.regularize.append(resolve("regularizer",regularizer)(cin,regularizer_width,regularizer_levels))
 
-    def forward(self, batch):
+    def forward(self, batch, *, candidate_overrides=None):
+        """Optionally replace camera-Z hypotheses by feature stride for this run."""
+        if candidate_overrides is None:
+            candidate_overrides = {}
+        if (not isinstance(candidate_overrides,Mapping)
+                or any(type(k) is not int or k not in self.strides for k in candidate_overrides)):
+            raise ValueError("Candidate overrides must map existing integer feature strides to tensors")
         batch.validate()
         rgb = batch.rgb
         b, v, _, height, width = rgb.shape
@@ -73,12 +80,23 @@ class PlaneSweepNet(nn.Module):
             active = levels[stride]
             _, c, h, w = active.shape
             feat = active.new_zeros((b*v,c,h,w)).index_copy(0,active_ids,active).reshape(b,v,c,h,w)
-            z = self.sample(batch.bounds,count,(h,w),previous,(interval,ratio),stride)
+            if stride in candidate_overrides:
+                z = candidate_overrides[stride]
+                raw = z[0] if isinstance(z,tuple) and len(z)==2 else z
+                if (not isinstance(raw,torch.Tensor) or raw.ndim not in (2,4)
+                        or raw.shape[1] < 2 or raw.device != rgb.device or not raw.is_floating_point()):
+                    raise ValueError("Candidate override needs at least two floating-point slots on the batch device")
+                count = raw.shape[1]
+            else:
+                z = self.sample(batch.bounds,count,(h,w),previous,(interval,ratio),stride)
             # Plugin axes can supply a separate validity tensor for padded/invalid slots.
             if isinstance(z,tuple):
                 z, proposal_valid = z
             else:
                 proposal_valid = torch.ones_like(z,dtype=torch.bool)
+            if (not isinstance(proposal_valid,torch.Tensor) or proposal_valid.shape != z.shape
+                    or proposal_valid.dtype != torch.bool or proposal_valid.device != z.device):
+                raise ValueError("Candidate validity must be a Boolean mask on the candidate grid")
             if z.shape == (b,count):
                 z = z[:,:,None,None].expand(-1,-1,h,w)
                 proposal_valid = proposal_valid[:,:,None,None].expand_as(z)

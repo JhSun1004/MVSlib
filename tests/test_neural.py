@@ -72,6 +72,20 @@ class Geometry(unittest.TestCase):
         output = torch.einsum("bhlm,bmhu->blhu",expected,v)
         torch.testing.assert_close(flash_layout_sdpa(q,k,v,softmax_scale=scale),output,atol=1e-12,rtol=1e-12)
 
+    def test_author_attention_scope_restores_attributes_when_forward_raises(self):
+        from types import SimpleNamespace
+        from mvslib.neural.author_former import _attention_scope
+        upstream=SimpleNamespace(available=False)
+        with self.assertRaises(RuntimeError):
+            with _attention_scope(upstream,{"available":True,"callback":len}):
+                self.assertTrue(upstream.available)
+                with _attention_scope(upstream,{"callback":sum}):
+                    self.assertIs(upstream.callback,sum)
+                self.assertIs(upstream.callback,len)
+                raise RuntimeError("fixture")
+        self.assertFalse(upstream.available)
+        self.assertFalse(hasattr(upstream,"callback"))
+
     def test_variance_interior_matches_published_population_formula(self):
         # Shared interior where all author plane-sweep projections are valid.
         x = torch.arange(1,25,dtype=torch.float32).reshape(1,3,2,2,1,2)

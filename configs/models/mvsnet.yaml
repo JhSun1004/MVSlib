@@ -1,0 +1,11 @@
+model: mvsnet
+feature: mvs_cnn
+hypothesis: uniform
+aggregation: variance
+regularizer: costregnet
+regression: soft_argmin
+training:
+  kind: l1
+data:
+  unit: mm
+  sources: 4

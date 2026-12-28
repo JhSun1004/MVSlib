@@ -1,0 +1,15 @@
+extends: ../models/mvsnet.yaml
+seed: 123
+model_options:
+  width: 4
+  regularizer_width: 4
+  regularizer_levels: 2
+  depths: [12]
+training:
+  steps: 120
+  lr: 0.003
+data:
+  sources: 2
+fusion:
+  votes: 1
+  z_threshold: 12

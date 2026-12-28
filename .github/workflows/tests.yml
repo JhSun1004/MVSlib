@@ -17,3 +17,14 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python tools/catalog.py && git diff --exit-code docs/PAPERS.md
       - run: mvslib demo runs/example && mvslib run runs/example runs/base --reference runs/example/reference.npy
+  neural:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0'
+      - run: python -m pip install '.[torch]'
+      - run: python -m unittest discover -s tests -v
+      - run: python tools/method_matrix.py && git diff --exit-code docs/METHOD_MATRIX.md

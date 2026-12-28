@@ -119,7 +119,7 @@ class System(unittest.TestCase):
             a=plan(m,self.root,self.data if m=='gmce' else self.root,self.root/'dest',
                    self.root/'a path.pth',scene_list=ids,upstream=self.root,branch=self.root/'branch.pt')
             self.assertIn(flag,a['argv'])
-            self.assertIn(str(self.root/'a path.pth'),a['argv'])
+            self.assertIn(str((self.root/'a path.pth').resolve()),a['argv'])
         self.assertFalse((self.root/'dest').exists())
 
     def test_catalog(self):

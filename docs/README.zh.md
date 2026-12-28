@@ -23,3 +23,31 @@ python -m mvslib compare runs/example runs/ablation configs/base.json configs/pe
 自定义输入采用 MVSNet 的 images、cams 和 pair.txt 结构，使用已去畸变的 RGB、世界到相机外参、像素内参和毫米制相机深度。更换场景时需要调整 near、far、sources 和 votes。输出的 Overall 是双向最近邻距离均值，不包含官方 DTU 掩膜和降采样。
 
 内置 fit 仅用深度标签拟合一个温度参数。CasMVSNet、MVSFormer++ 和可选 GMCE 的调用器需另备本地模型环境，默认只打印执行计划。公开库不含第三方源码、权重和研究数据。当前收录、接口适配和完整复现分开记录。
+
+## PyTorch v0.2 开发预览
+
+当前阶段使用本地 CPU 合成场景验证。MVSNet 已实现共享特征、可微平面扫描、方差代价体、三维正则、概率读出、监督训练和融合。CasMVSNet 已实现三级 FPN、围绕上一阶段深度的局部候选、逐级三维正则和监督。两者已执行反向传播、优化器更新、checkpoint 加载、深度导出及融合。MVSFormer++ 有旧版命令与导出格式适配，UCS-Net、PatchmatchNet 已收录作者实现。作者整网复现、真实 DTU 数据验收、CUDA 和正式评价均待执行。
+
+```bash
+python -m pip install -e '.[torch]'
+python -m mvslib demo runs/torch-fixture
+python tools/train.py --threads 2 --config configs/experiments/mvsnet_fixture.yaml \
+  --scene runs/torch-fixture --out runs/mvsnet-train
+python tools/reconstruct.py --threads 2 --config configs/experiments/mvsnet_fixture.yaml \
+  --scene runs/torch-fixture --checkpoint runs/mvsnet-train/model.ckpt --out runs/mvsnet-recon
+python tools/evaluate.py --cloud runs/mvsnet-recon/fusion/cloud.ply \
+  --reference runs/torch-fixture/reference.npy
+```
+
+切换为 `configs/experiments/casmvsnet_fixture.yaml` 并使用新的运行目录可执行三级级联。训练支持配置继承、种子、checkpoint 续训、逐步日志和输入哈希。推理、融合、训练和评价都有单独入口。使用 `tools/benchmark.py --help` 查看共同数据及共同融合下的双模型比较。推理与融合输出深度 NPZ 和点云 PLY。
+
+### 数据与接口
+
+- 参考相机占第 0 槽，来源相机按 pair 文件顺序排列。物理相机 ID 可不连续。批内可用布尔掩码表示不同视图数量。每批图像使用同一空间尺寸。
+- 神经网络内部使用米、正相机 Z 和 world-to-camera 变换。整数坐标是像素中心。特征金字塔按步长缩放内参。Warping 的 `align_corners=False` 与半像素归一化配套。投影无效的位置没有源视图支持。
+- 候选轴支持全图与逐像素候选，始终按相机 Z 升序，包含均匀、逆深度、固定间隔级联和不确定性采样。模型可输出候选有效性、逐源证据、原始 logits、概率体、连续深度和置信度。投影和概率运算在混合精度训练中使用 FP32。
+- 在可信的 Python 插件中注册组件，再通过配置选择。完整模型也可以独立注册并返回预测。源视图顺序、网络状态、相机语义、损失和输出定义属于方法复现协议。
+- `data.dataset: dtu` 读取按扫描组织的预处理 DTU 推理目录。`dtu_train` 读取含 `Cameras`、`Rectified` 和 `Depths_raw` 的预处理训练根目录，需显式列出 TRAIN 扫描和可选光照。自定义 RGB 场景可提供对齐的 NPY/PFM 深度与可选布尔掩码。
+- 参考 RGB 网格上的深度和置信度可独立导出，公共融合在毫米单位下执行双向几何验证。诊断支持深度 MAE 和覆盖率、点云 accuracy/completeness/overall、precision/recall/F，以及相同参考查询的增益和损失。正式 DTU 评价和 RobustMVD 评价使用各自冻结的输入与官方评分流程。
+
+[架构图和完整张量协议](PYTORCH.md) · [逐方法模块矩阵](METHOD_MATRIX.md) · [仓库审计与许可证选项](REPOSITORY_AUDIT.md) · [真实 GPU 验收合同](GPU_ACCEPTANCE.md)

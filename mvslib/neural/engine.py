@@ -1,0 +1,224 @@
+"""Single-device training, prediction and common reconstruction."""
+
+import json
+import math
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from .. import __version__
+from ..benchmark import digest, save_json, write_ply
+from ..core import Config as CPUConfig
+from ..registry import resolve as resolve_cpu
+from .config import model_spec
+from .datasets import CalibratedScene, DTUTrainingScan, fusion_views_mm
+from .losses import depth_supervision
+from .models import build_model
+
+
+def _device(device):
+    device = torch.device(device)
+    if device.type not in {"cpu","cuda"}:
+        raise ValueError("Use CPU or CUDA")
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA is unavailable")
+    return device
+
+
+def _stats(model, device):
+    return dict(
+        device=str(device),
+        torch_version=str(torch.__version__),
+        parameters=sum(p.numel() for p in model.parameters()),
+        peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+    )
+
+
+def _save_checkpoint(path, state):
+    pending = path.with_suffix(".tmp")
+    torch.save(state,pending)
+    pending.replace(path)
+
+
+def train(config, roots, out, *, device="cpu", resume=None):
+    out = Path(out)
+    device = _device(device)
+    seed = config.get("seed",0)
+    torch.manual_seed(seed)
+    roots = tuple(Path(root) for root in roots)
+    if not roots or len({root.resolve() for root in roots}) != len(roots):
+        raise ValueError("Supply distinct labeled training scenes or a DTU training root")
+    data = dict(config.get("data",{}))
+    if data.get("dataset") == "dtu_train":
+        data.pop("dataset")
+        scans = data.pop("scans",None)
+        if len(roots) != 1 or not isinstance(scans,list) or not scans or len(scans) != len(set(scans)):
+            raise ValueError("DTU training requires one root and an explicit list of distinct scans")
+        scenes = [DTUTrainingScan(roots[0],scan,**data) for scan in scans]
+    else:
+        scenes = [CalibratedScene(root,supervised=True,**data) for root in roots]
+    manifest = [s.inputs for s in scenes]
+    examples = [(scene,i) for scene in scenes for i in range(len(scene))]
+    name, options = model_spec(config)
+    model = build_model(name,**options).to(device)
+    training = dict(config.get("training",{}))
+    steps = training.pop("steps",100)
+    lr = training.pop("lr",.001)
+    amp = training.pop("amp",False)
+    save_every = training.pop("save_every",100)
+    if (type(steps) is not int or steps < 1 or type(save_every) is not int or save_every < 1
+            or not math.isfinite(lr) or lr <= 0 or type(amp) is not bool):
+        raise ValueError("Invalid training budget, learning rate or AMP config")
+    if amp and device.type != "cuda":
+        raise ValueError("This engine enables mixed-precision training on CUDA")
+    optimizer = torch.optim.Adam(model.parameters(),lr=lr)
+    scaler = torch.amp.GradScaler("cuda",enabled=amp)
+    train_spec = (name,options,seed,lr,amp,training,config.get("data",{}))
+    start = 0
+    history = []
+    if resume is not None:
+        saved = torch.load(resume,map_location="cpu",weights_only=True)
+        if saved["spec"] != train_spec or saved["inputs"] != manifest:
+            raise ValueError("Resume requires identical model, training settings and input bytes")
+        start, history = saved["step"],saved["history"]
+        if start >= steps:
+            raise ValueError("Set training.steps above the checkpoint step")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        scaler.load_state_dict(saved["scaler"])
+        torch.set_rng_state(saved["rng"])
+        if device.type == "cuda":
+            if saved["cuda_rng"] is None:
+                raise ValueError("CUDA resume requires a CUDA checkpoint")
+            torch.cuda.set_rng_state(saved["cuda_rng"],device)
+        elif saved["cuda_rng"] is not None:
+            raise ValueError("Exact continuation of a CUDA checkpoint requires CUDA")
+    out.mkdir(parents=True,exist_ok=False)
+    save_json(out/"config.json",config)
+    save_json(out/"inputs.json",manifest)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    started = perf_counter()
+    model.train()
+    order = None
+    for step in range(start,steps):
+        epoch, position = divmod(step,len(examples))
+        if position == 0 or order is None:
+            order = torch.randperm(len(examples),generator=torch.Generator().manual_seed(seed+epoch)).tolist()
+        scene, index = examples[order[position]]
+        batch = scene[index].to(device)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast(device_type=device.type,enabled=amp,dtype=torch.float16):
+            prediction = model(batch)
+        loss, abs_error, count = depth_supervision(batch,prediction,**training)
+        if not count.item():
+            raise ValueError(f"No supervised reference pixels for view {scene.refs[index]}")
+        if not torch.isfinite(loss).item():
+            raise FloatingPointError("Training loss became non-finite")
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        history.append(dict(
+            step=step+1, scene=scene.scan if isinstance(scene,DTUTrainingScan) else scene.root.name,
+            ref=scene.refs[index], loss_m=loss.item(),
+            depth_mae_mm=1000*abs_error.item()/count.item(), valid_pixels=count.item(),
+        ))
+        if (step+1) % save_every == 0 or step+1 == steps:
+            _save_checkpoint(out/"model.ckpt",dict(
+                format=1, spec=train_spec, inputs=manifest, step=step+1,
+                model=model.state_dict(), optimizer=optimizer.state_dict(),
+                scaler=scaler.state_dict(), history=history, rng=torch.get_rng_state(),
+                cuda_rng=torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+            ))
+            save_json(out/"training.json",history)
+    report = dict(
+        software_version=__version__, model=name, steps=steps, initial_step=start,
+        elapsed_s=perf_counter()-started, checkpoint_sha256=digest(out/"model.ckpt"),
+        **_stats(model,device),
+    )
+    save_json(out/"run.json",report)
+    return report
+
+
+def _synchronize(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+
+
+def infer(config, root, out, checkpoint, *, device="cpu"):
+    out = Path(out)
+    device = _device(device)
+    scene = CalibratedScene(root,**config.get("data",{}))
+    name, options = model_spec(config)
+    model = build_model(name,**options).to(device)
+    state = torch.load(checkpoint,map_location="cpu",weights_only=True)
+    if tuple(state["spec"][:2]) != (name,options):
+        raise ValueError("Checkpoint architecture differs from the inference config")
+    model.load_state_dict(state["model"])
+    model.eval()
+    out.mkdir(parents=True,exist_ok=False)
+    save_json(out/"config.json",config)
+    save_json(out/"inputs.json",scene.inputs)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    seconds = 0.
+    refs = []
+    with torch.inference_mode():
+        for i, ref in enumerate(scene.refs):
+            batch = scene[i].to(device)
+            _synchronize(device)
+            started = perf_counter()
+            result = model(batch)
+            _synchronize(device)
+            elapsed = perf_counter()-started
+            seconds += elapsed
+            depth = result.depth[0].cpu().numpy()*1000
+            confidence = result.confidence[0].cpu().numpy()
+            if not np.isfinite(depth).all() or not np.isfinite(confidence).all():
+                raise FloatingPointError(f"Non-finite predictions in view {ref}")
+            np.savez_compressed(out/f"{ref:08d}.npz",z_mm=depth,confidence=confidence)
+            refs.append(dict(ref=ref,sources=scene.pairs[ref],seconds=elapsed,valid_pixels=int((depth>0).sum())))
+    report = dict(
+        software_version=__version__, model=name, views=refs, inference_s=seconds,
+        checkpoint_sha256=digest(checkpoint), **_stats(model,device),
+    )
+    save_json(out/"run.json",report)
+    return report
+
+
+def fuse(config, root, predictions, out):
+    out, predictions = Path(out), Path(predictions)
+    scene = CalibratedScene(root,**config.get("data",{}))
+    observed = json.loads((predictions/"inputs.json").read_text())
+    previous_data = json.loads((predictions/"config.json").read_text()).get("data",{})
+    if observed != scene.inputs or previous_data != config.get("data",{}):
+        raise ValueError("Prediction provenance does not match the requested scene and preprocessing")
+    depths = {}
+    for ref, view in scene.views.items():
+        with np.load(predictions/f"{ref:08d}.npz",allow_pickle=False) as maps:
+            depth, confidence = maps["z_mm"],maps["confidence"]
+        if (depth.shape != view.rgb.shape[:2] or confidence.shape != depth.shape
+                or not np.isfinite(depth).all() or not np.isfinite(confidence).all()):
+            raise ValueError(f"Invalid prediction shape or values for {ref}")
+        depths[ref] = depth,confidence
+    parameters = dict(config.get("fusion",{}))
+    fusion = parameters.pop("method","consistent")
+    parameters.setdefault("votes",1)
+    parameters.setdefault("sources",max(map(len,scene.pairs.values())))
+    cfg = CPUConfig(fusion=fusion,**parameters)
+    views = fusion_views_mm(scene)
+    start = perf_counter()
+    xyz, rgb = resolve_cpu("fusion",fusion)(views,scene.pairs,depths,cfg)
+    seconds = perf_counter()-start
+    out.mkdir(parents=True,exist_ok=False)
+    write_ply(out/"cloud.ply",xyz,rgb)
+    save_json(out/"config.json",config)
+    save_json(out/"inputs.json",scene.inputs)
+    report = dict(
+        mode=fusion, protocol="mvs_common_fusion_mm", points=len(xyz), fusion_s=seconds,
+        cloud_sha256=digest(out/"cloud.ply"),
+    )
+    save_json(out/"run.json",report)
+    return report

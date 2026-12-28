@@ -1,0 +1,6 @@
+data:
+  dataset: dtu
+  unit: mm
+  sources: 4
+  depth_count: 192
+  interval_scale: 1.06

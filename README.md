@@ -2,7 +2,7 @@
 
 **Change one part of a calibrated multi-view stereo pipeline and measure which parts of a surface it recovers or loses.**
 
-[中文快速上手](docs/README.zh.md) · [53 papers and resources](docs/PAPERS.md) · [External models](docs/ADAPTERS.md) · [Module API](docs/MODULES.md)
+[中文快速上手](docs/README.zh.md) · [56 papers and resources](docs/PAPERS.md) · [External models](docs/ADAPTERS.md) · [Module API](docs/MODULES.md)
 
 MVSlib pairs a research index with an executable CPU reference pipeline. Plane sweeping, multi-view verification and paired 3D diagnostics run offline after installation. You can reuse camera and prediction files exported by external systems. No dataset or model download is needed for the example.
 
@@ -12,6 +12,30 @@ MVSlib pairs a research index with an executable CPU reference pipeline. Plane s
 | Reference implementation | 17 interchangeable components in eight stages, plus a supervised temperature calibrator |
 | External programs | Argument builders for CasMVSNet and MVSFormer++, plus an optional local GMCE bridge |
 | Evaluation | Colored PLY, per-view depth and confidence, source hashes, elapsed times and fixed-query coverage deltas |
+
+## PyTorch development preview
+
+| Method | Implemented | Trained | Reproduced / official evaluation |
+|---|---|---|---|
+| MVSNet | Native single-stage pipeline with masked variance and 3D regularization | Five-view synthetic CPU fixture | Pending |
+| CasMVSNet | Native three-stage cascade plus legacy command adapter | Five-view synthetic CPU fixture | Pending |
+| UCS-Net, PatchmatchNet | Indexed with pinned author sources | Pending | Pending |
+| MVSFormer++ | Upstream command and export-format fixtures | Pending | Pending |
+
+See the [PyTorch API and architecture](docs/PYTORCH.md), [method matrix](docs/METHOD_MATRIX.md), [repository audit](docs/REPOSITORY_AUDIT.md), [CPU validation](docs/CPU_VALIDATION.md), and [GPU acceptance contract](docs/GPU_ACCEPTANCE.md).
+
+```bash
+python -m pip install -e '.[torch]'
+python -m mvslib demo runs/torch-fixture
+python tools/train.py --threads 2 --config configs/experiments/mvsnet_fixture.yaml \
+  --scene runs/torch-fixture --out runs/mvsnet-train
+python tools/reconstruct.py --threads 2 --config configs/experiments/mvsnet_fixture.yaml \
+  --scene runs/torch-fixture --checkpoint runs/mvsnet-train/model.ckpt --out runs/mvsnet-recon
+python tools/evaluate.py --cloud runs/mvsnet-recon/fusion/cloud.ply \
+  --reference runs/torch-fixture/reference.npy
+```
+
+Use [the cascade config](configs/experiments/casmvsnet_fixture.yaml) and separate output directories to run the same fixture with CasMVSNet. Run `python tools/benchmark.py --help` for a paired comparison with explicit configs and checkpoints. The same-scene CPU runs verify training, artifact generation and common fusion.
 
 ## Run a five-camera experiment
 
@@ -60,9 +84,9 @@ python -m mvslib run runs/example runs/calibrated --config runs/fitted/config.js
 python -m unittest discover -s tests -v
 ~~~
 
-Fit learns one positive softmax temperature from per-camera `labels/00000000.npy` depth labels. It optimizes nearest-slot negative log likelihood. It changes confidence and expectation-based readouts, leaving the raw argmax unchanged. The two demo seeds change texture and share geometry. For research, use disjoint real training and evaluation scenes. Deep training remains upstream.
+Fit learns one positive softmax temperature from per-camera `labels/00000000.npy` depth labels. It optimizes nearest-slot negative log likelihood. It changes confidence and expectation-based readouts, leaving the raw argmax unchanged. The two demo seeds change texture and share geometry. For research, use disjoint real training and evaluation scenes. The torch preview has its own train and reconstruction commands.
 
-See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. No external network training or CUDA benchmark is claimed. Only the built-in CPU path and adapter fixtures have been exercised locally.
+See the [module contracts](docs/MODULES.md) for adding components and the [adapter guide](docs/ADAPTERS.md) for GPU environment requirements. The legacy CPU path, synthetic neural training and command adapter fixtures have been exercised locally. Author-model end-to-end and CUDA benchmarks remain pending.
 
 ## Provenance and contribution
 

@@ -70,7 +70,7 @@ PYTHONPATH=. python tools/ablate.py --matrix configs/ablations/module_contract_f
   --out runs/frozen-matrix --deterministic
 ```
 
-All arms restore the base architecture and checkpoint strictly. Supported interventions are function-only hypothesis, volume, readout and confidence overrides on the native plane-sweep graph. The runner validates that the checkpoint state remains unchanged and checks the number of stage slots and ordered source-grid cells before and during inference. The cap is a nominal projection budget, so actual latency and peak memory remain separate measured outputs. Every arm uses the same seed and fusion, and labelled depth scoring is optional via `--depth-labels`. Use a matched-retraining matrix when studying learned feature, aggregation or regularizer changes.
+All arms restore the base architecture and checkpoint strictly. Supported interventions are function-only hypothesis, volume, matching, aggregation, readout and confidence overrides on the native plane-sweep graph. Matching and aggregation must preserve the declared representation and all stage channels. The runner validates that the checkpoint state remains unchanged and checks the number of stage slots and ordered source-grid cells before and during inference. The cap is a nominal projection budget, so actual latency and peak memory remain separate measured outputs. Every arm uses the same seed and fusion, and labelled depth scoring is optional via `--depth-labels`. Use a matched-retraining matrix when studying learned feature, aggregation or regularizer changes.
 
 ## Private package lock
 

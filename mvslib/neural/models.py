@@ -34,6 +34,7 @@ class PlaneSweepNet(nn.Module):
         aggregate_layout, aggregate_channels = component_contract("aggregation",aggregation)
         if match_layout != aggregate_layout:
             raise ValueError(f"{aggregation} requires {aggregate_layout}; {matching} supplies {match_layout}")
+        self.evidence_layout = match_layout
         self.volume = resolve("volume",volume)
         self.evidence_channels = {}
         self.cost_channels = {}

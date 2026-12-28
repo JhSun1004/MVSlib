@@ -13,7 +13,7 @@ import torch
 from mvslib.benchmark import digest, read_cloud, save_json
 from mvslib.neural.config import load_config, model_spec
 from mvslib.neural.datasets import CalibratedScene
-from mvslib.neural.engine import fuse, infer, train
+from mvslib.neural.engine import FROZEN_COMPONENTS, fuse, infer, train
 from mvslib.neural.evaluation import depth_metrics, point_metrics
 from mvslib.neural.models import build_model
 from mvslib.neural.plugins import declare_plugins, load_plugins
@@ -92,8 +92,8 @@ def main():
         raise ValueError("Unknown baseline arm")
     if args.score_scene.resolve() in {path.resolve() for path in (args.train_scene or ())}:
         raise ValueError("Use a separately rendered or acquired scoring scene")
-    if frozen and any(set(changes)-{"hypothesis","volume","regression","confidence"} for changes in matrix["arms"].values()):
-        raise ValueError("Frozen mode accepts only parameter-free hypothesis, volume, regression and confidence arms")
+    if frozen and any(set(changes)-set(FROZEN_COMPONENTS) for changes in matrix["arms"].values()):
+        raise ValueError("Frozen mode accepts only registered parameter-free component interventions")
     counts = _preflight(configs,baseline_name,matrix.get("parameter_tolerance"))
     reference = read_cloud(args.reference)
     labels = CalibratedScene(args.score_scene,supervised=(not frozen or args.depth_labels),**base.get("data",{}))

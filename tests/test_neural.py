@@ -200,6 +200,9 @@ class NeuralPipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Frozen overrides"):
             infer(config,self.scene,self.root/"rejected",checkpoint,
                   frozen_overrides={"regularizer":"costregnet"},max_warp_cells=1_000_000)
+        with self.assertRaisesRegex(ValueError,"changes the declared representation"):
+            infer(config,self.scene,self.root/"different-evidence",checkpoint,
+                  frozen_overrides={"matching":"groupwise_correlation"},max_warp_cells=1_000_000)
 
     def test_candidate_override_changes_slot_count_and_preserves_gradients(self):
         batch = self.data[2]

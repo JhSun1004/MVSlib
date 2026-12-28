@@ -227,13 +227,16 @@ def _synchronize(device):
         torch.cuda.synchronize(device)
 
 
-_FROZEN_COMPONENTS = {"hypothesis":"sample","volume":"volume","regression":"regress","confidence":"confidence"}
+FROZEN_COMPONENTS = {
+    "hypothesis":"sample","volume":"volume","matching":"match","aggregation":"aggregate",
+    "regression":"regress","confidence":"confidence",
+}
 
 
 def prepare_frozen(model, scene, overrides, *, max_warp_cells):
     """Apply only function substitutions, with a shared nominal projection budget."""
-    if not isinstance(model,PlaneSweepNet) or not isinstance(overrides,dict) or set(overrides)-set(_FROZEN_COMPONENTS):
-        raise ValueError("Frozen overrides support native hypothesis, volume, regression and confidence functions")
+    if not isinstance(model,PlaneSweepNet) or not isinstance(overrides,dict) or set(overrides)-set(FROZEN_COMPONENTS):
+        raise ValueError("Frozen overrides support only native functions with compatible layouts")
     if type(max_warp_cells) is not int or max_warp_cells < 1:
         raise ValueError("Frozen experiments require a positive max_warp_cells")
     count=0
@@ -249,7 +252,18 @@ def prepare_frozen(model, scene, overrides, *, max_warp_cells):
         function=resolve(kind,name)
         if not isinstance(function,FunctionType):
             raise ValueError(f"Frozen {kind} override must be a registered function")
-        setattr(model,_FROZEN_COMPONENTS[kind],function)
+        if kind in ("matching","aggregation"):
+            layout,channels=component_contract(kind,name)
+            if layout!=model.evidence_layout:
+                raise ValueError(f"Frozen {kind} override changes the declared representation")
+            for stride in model.strides:
+                features=model.extract.channels[stride]
+                evidence=model.evidence_channels[stride]
+                actual = channels(features,model.groups) if kind=="matching" else channels(evidence,features)
+                expected = evidence if kind=="matching" else model.cost_channels[stride]
+                if actual != expected:
+                    raise ValueError(f"Frozen {kind} override changes its stage channels")
+        setattr(model,FROZEN_COMPONENTS[kind],function)
     return count,grids
 
 
@@ -266,6 +280,11 @@ def infer(config, root, out, checkpoint, *, device="cpu", frozen_overrides=None,
     plugins_match = all(active.get(k)==v for k,v in enrollment.items()) if frozen else enrollment==active
     if tuple(state["spec"][:2]) != (name,options) or not plugins_match:
         raise ValueError("Checkpoint architecture or enrolled plugin differs from the inference config")
+    if frozen and any(
+        key in state["model"] and value.dtype != state["model"][key].dtype
+        for key,value in model.state_dict().items()
+    ):
+        raise ValueError("Frozen inference requires the checkpoint tensor dtypes")
     model.load_state_dict(state["model"],strict=True)
     if frozen:
         budget,grids = prepare_frozen(model,scene,frozen_overrides,max_warp_cells=max_warp_cells)

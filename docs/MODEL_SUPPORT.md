@@ -15,7 +15,7 @@ Levels describe a specific implementation and verified protocol.
 | Model and path | Level | Scope of verification |
 |---|---:|---|
 | Native MVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
-| Original TensorFlow MVSNet | L1 | Checkpoint shard preflight and author command staging; actual original runtime execution pending |
+| Original TensorFlow MVSNet | L3 | Original DTU 3DCNN checkpoint on the pinned graph in TensorFlow v1 compatibility. One TRAIN reference produced depth and confidence. |
 | Native CasMVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
 | CasMVSNet author compatibility | L5 | Released FPN checkpoint, all three stages checked against the pinned author code on synthetic input, real CUDA TRAIN forward |
 | Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU and CUDA DTU TRAIN optimizer updates, resume and five-view fusion |

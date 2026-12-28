@@ -97,3 +97,18 @@ In a single-reference mechanism control, FlashAttention reproduced its determini
 | UCS-Net author graph, common fusion | 6,034,148 | 0.336662 | 0.216159 | 0.276410 | 0.974826 |
 
 PatchmatchNet's author filter improved its global F@1 while losing 16,189 fixed 1 mm laser queries and adding 2,129 relative to common fusion. Different point distribution, precision, and recall matter when interpreting this change. UCS-Net added 3,200 and lost 2,887 fixed 1 mm queries relative to CasMVSNet common fusion. Both results carry the TRAIN engineering label.
+
+## Original TensorFlow MVSNet restoration
+
+The unmodified pinned 3DCNN author source restored the original DTU step-150000 checkpoint and produced a calibrated 128×96 depth and confidence map from one 512×384 TRAIN reference with two sources. The probe used CPU TensorFlow 2.15.1 v1 compatibility, Python 3.11, TensorFlow Slim, and explicit adapters for the original Python 2 integer shape and image I/O conventions. The original Python 2/CUDA environment and a full DTU reconstruction remain separate validation scopes.
+
+```bash
+CUDA_VISIBLE_DEVICES="" python tools/mvsnet_tf.py --compat-tf2 --python "$TF_PYTHON" \
+  --repo "$MVSNET_REPO" --scene "$SCENE" --checkpoint-prefix "$MVSNET_3DCNN_PREFIX" \
+  --step 150000 --views 3 --depths 192 --max-height 384 --max-width 512 \
+  --only-refs 18 --out runs/mvsnet-author-compat
+```
+
+## GeoMVSNet independent camera packing
+
+With deterministic CUDA algorithms enabled, the independent author DataParallel invocation reproduced the adapter exactly when given identical packed tensors. Independent camera packing shifted translation values by at most 0.000061 mm and still exhibited a sparse 72.789 mm maximum with both camera and axis packing changed. The isolated axis change produced no depth difference. Holding the changed axis and replacing only the poses moved some depths by up to 19.144 mm. These controlled results justify preserving the exact camera pack and backend settings in run provenance.

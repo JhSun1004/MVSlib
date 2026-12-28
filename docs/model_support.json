@@ -15,10 +15,12 @@
     {
       "model": "mvsnet",
       "path": "author_tensorflow",
-      "level": 1,
+      "level": 3,
       "evidence": [
         "pinned_entry",
-        "checkpoint_shard_preflight"
+        "checkpoint_shard_preflight",
+        "original_dtu_step150000_restore",
+        "one_train_ref_cpu_tf2_v1_compat_forward"
       ]
     },
     {

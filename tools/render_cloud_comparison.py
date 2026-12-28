@@ -48,14 +48,18 @@ def main():
     scale=UNIT_TO_METRES[args.unit]*1000
     reference=cKDTree(read_cloud(args.reference))
     width,height=args.image_size
-    canvas=Image.new("RGB",(width*len(args.cloud),height+38),(20,26,34))
+    zoom=max(1,(208+width-1)//width)
+    panel_width,panel_height=width*zoom,height*zoom
+    canvas=Image.new("RGB",(panel_width*len(args.cloud),panel_height+42),(20,26,34))
     text=ImageDraw.Draw(canvas)
     for i,(label,path) in enumerate(args.cloud):
         points=read_cloud(path)
         errors=reference.query(points)[0]*scale
-        canvas.paste(render(points,K,T,args.image_size,errors,args.cap_mm),(i*width,38))
-        text.text((i*width+4,3),label,fill="white")
-        text.text((i*width+4,18),f"NN error 0 to {args.cap_mm:g} mm",fill="white")
+        view=render(points,K,T,args.image_size,errors,args.cap_mm)
+        panel_x=i*panel_width
+        canvas.paste(view.resize((panel_width,panel_height),Image.Resampling.NEAREST),(panel_x,42))
+        text.text((panel_x+6,5),label,fill="white")
+        text.text((panel_x+6,22),f"Nearest-surface error 0 to {args.cap_mm:g} mm",fill="white")
     with args.out.open("xb") as f:
         canvas.save(f,format="PNG")
 

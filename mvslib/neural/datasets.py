@@ -16,7 +16,7 @@ class CalibratedScene(Dataset):
         self, root, *, dataset="calibrated", unit="mm", sources=None,
         depth_count=192, interval_scale=1., bounds=None, supervised=False,
     ):
-        if dataset not in {"calibrated", "dtu", "eth3d", "tanks-and-temples", "industrial"} or unit not in UNIT_TO_METRES:
+        if dataset not in {"calibrated", "dtu", "eth3d", "tanks-and-temples", "industrial", "blendedmvs", "scannet", "d405"} or unit not in UNIT_TO_METRES:
             raise ValueError("Expected a calibrated or preprocessed DTU scene with mm, cm or m units")
         if dataset == "dtu" and unit != "mm":
             raise ValueError("Preprocessed DTU camera files must be interpreted in millimetres")

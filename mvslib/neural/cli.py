@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from time import perf_counter
 
 import torch
 
@@ -17,11 +18,12 @@ from .plugins import declare_plugins, load_plugins
 COMMANDS = ("train","infer","reconstruct","fuse","evaluate","benchmark")
 
 
-def reconstruct(config, root, out, checkpoint, device):
+def reconstruct(config, root, out, checkpoint, device, *, profile_flops=False):
+    started = perf_counter()
     out.mkdir(parents=True,exist_ok=False)
-    prediction = infer(config,root,out/"prediction",checkpoint,device=device)
+    prediction = infer(config,root,out/"prediction",checkpoint,device=device,profile_flops=profile_flops)
     fusion = fuse(config,root,out/"prediction",out/"fusion")
-    report = {"prediction": prediction,"fusion": fusion}
+    report = {"prediction": prediction,"fusion": fusion,"scene_wall_s":perf_counter()-started}
     save_json(out/"run.json",report)
     return report
 
@@ -80,7 +82,7 @@ def _benchmark(args):
     baseline = None
     results = {}
     for name, config in experiment.items():
-        run = reconstruct(config,args.scene,args.out/name,checkpoints[name],args.device)
+        run = reconstruct(config,args.scene,args.out/name,checkpoints[name],args.device,profile_flops=args.profile_flops)
         if reference is not None:
             cloud = read_cloud(args.out/name/"fusion/cloud.ply")
             if baseline is None:
@@ -96,7 +98,7 @@ def _benchmark(args):
     return report
 
 
-def main(argv=None):
+def main(argv=None, *, expected_model=None):
     parser = argparse.ArgumentParser(prog="mvslib-torch")
     parser.add_argument("--threads",type=int,default=0,help="Override PyTorch intra-op threads")
     parser.add_argument("--plugin",action="append",default=[],help="Import a trusted installed registration module")
@@ -116,6 +118,8 @@ def main(argv=None):
                 command.add_argument("--config",type=Path,required=True)
             if name != "fuse":
                 command.add_argument("--device",default="cpu")
+            if name in ("infer","reconstruct","benchmark"):
+                command.add_argument("--profile-flops",action="store_true")
             if name in ("infer","reconstruct"):
                 command.add_argument("--checkpoint",type=Path,required=True)
             if name == "fuse":
@@ -124,7 +128,7 @@ def main(argv=None):
                 command.add_argument("--resume",type=Path)
                 command.add_argument("--tensorboard",action="store_true")
             if name == "benchmark":
-                command.add_argument("--dataset",required=True,choices=("calibrated","dtu","eth3d","tanks-and-temples","industrial"))
+                command.add_argument("--dataset",required=True,choices=("calibrated","dtu","eth3d","tanks-and-temples","industrial","blendedmvs","scannet","d405"))
                 command.add_argument("--models",nargs="+",required=True)
                 command.add_argument("--configs",nargs="+",required=True,metavar="NAME=PATH")
                 command.add_argument("--checkpoints",nargs="+",required=True,metavar="NAME=PATH")
@@ -145,6 +149,8 @@ def main(argv=None):
         report = _benchmark(args)
     else:
         config = declare_plugins(load_config(args.config),args.plugin_sources)
+        if expected_model is not None and config.get("model") != expected_model:
+            parser.error("Selected --model differs from the resolved configuration")
         if command == "train":
             from contextlib import ExitStack
 
@@ -165,28 +171,28 @@ def main(argv=None):
                             writer.add_scalar(f"training/{key}",row[key],row["step"])
                 report = train(config,args.scene,args.out,device=args.device,resume=args.resume,event_sink=event_sink)
         elif command == "infer":
-            report = infer(config,args.scene,args.out,args.checkpoint,device=args.device)
+            report = infer(config,args.scene,args.out,args.checkpoint,device=args.device,profile_flops=args.profile_flops)
         elif command == "fuse":
             report = fuse(config,args.scene,args.predictions,args.out)
         else:
-            report = reconstruct(config,args.scene,args.out,args.checkpoint,args.device)
+            report = reconstruct(config,args.scene,args.out,args.checkpoint,args.device,profile_flops=args.profile_flops)
     print(json.dumps(report,indent=2,allow_nan=False))
 
 
-def tool_main(command):
+def tool_main(command, argv=None, *, expected_model=None):
     import sys
 
     globals_parser = argparse.ArgumentParser(add_help=False,allow_abbrev=False)
     globals_parser.add_argument("--threads")
     globals_parser.add_argument("--plugin",action="append",default=[])
     globals_parser.add_argument("--plugin-lock")
-    options, argv = globals_parser.parse_known_args(sys.argv[1:])
+    options, argv = globals_parser.parse_known_args(sys.argv[1:] if argv is None else argv)
     prefix = ["--threads",options.threads] if options.threads is not None else []
     for plugin in options.plugin:
         prefix.extend(("--plugin",plugin))
     if options.plugin_lock is not None:
         prefix.extend(("--plugin-lock",options.plugin_lock))
-    main([*prefix,command,*argv])
+    main([*prefix,command,*argv], expected_model=expected_model)
 
 
 if __name__ == "__main__":

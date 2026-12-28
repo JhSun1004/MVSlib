@@ -1,46 +1,31 @@
 # Model support
 
-Levels describe a specific implementation and verified protocol.
+Support levels attach to an individual path and protocol.
 
 | Level | Evidence |
 |---|---|
-| L0 | Publication indexed with provenance |
-| L1 | Pinned author repository and executable integration or fixture-tested command |
-| L2 | Independent reusable component implemented and verified |
-| L3 | Complete network forward executed |
-| L4 | Optimizer updates and checkpoint recovery executed |
-| L5 | Author checkpoint loaded and numerical agreement checked against the pinned author graph |
-| L6 | Formal Benchmark protocol reproduced and reported |
+| L0 | Publication indexed or author source analysed |
+| L1 | Pinned executable route with contract checks |
+| L2 | Independent reusable component verified |
+| L3 | Complete graph forward executed |
+| L4 | Optimizer update and checkpoint recovery executed |
+| L5 | Author checkpoint and numerical comparison against the pinned author graph |
+| L6 | Formal benchmark reproduced |
 
-| Model and path | Level | Scope of verification |
-|---|---:|---|
-| Native MVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
-| Original TensorFlow MVSNet | L3 | Original DTU 3DCNN checkpoint on the pinned graph in TensorFlow v1 compatibility. One TRAIN reference produced depth and confidence. |
-| Native CasMVSNet | L4 | CPU synthetic and real CUDA TRAIN forward, optimizer, resume and common fusion |
-| CasMVSNet author compatibility | L5 | Released FPN checkpoint, all three stages checked against the pinned author code on synthetic input, real CUDA TRAIN forward |
-| Native UCS-Net variant | L4 | U-Net encoder, detached posterior `±1.5σ` cascade, synthetic CPU and CUDA DTU TRAIN optimizer updates, resume and five-view fusion |
-| UCS-Net author checkpoint integration | L3 | Pinned UCS-Net graph, strict original weights and historical PyTorch warp convention. Complete 49-view CUDA TRAIN prediction and common fusion. |
-| PatchmatchNet author integration | L3 | Strict published checkpoint, synthetic forward and 49-view CUDA TRAIN inference, common fusion and separate original author-filter execution |
-| GeoMVSNet author integration | L3 | Strict author checkpoint, 49-view CUDA TRAIN inference and fusion, single-view numerical sensitivity measured |
-| MVSFormer++ author integration | L3 | Strict author weights, four-stage trace, 49-view CUDA TRAIN inference with both FlashAttention and SDPA and common fusion |
-| Remaining [indexed methods](METHOD_MATRIX.md) | L0 | Survey and provenance |
+| Model | Runtime path | Draft | v0.2.0 | Evidence |
+|---|---|---:|---:|---|
+| MVSNet | [mvsnet](../mvslib/neural/models.py) | L4 | L4 | synthetic cpu, real cuda train, resume, common fusion. [Protocol](../docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| MVSNet | [mvsnet_author](../tools/mvsnet_tf.py) | L3 | L1 | pinned entry, checkpoint shard preflight, original dtu step150000 restore, one train ref cpu tf2 v1 compat forward, tf compat 49 train references, common fusion native grid. [Protocol](../docs/V04_VERIFICATION.md) |
+| CasMVSNet | [casmvsnet](../mvslib/neural/models.py) | L4 | L4 | synthetic cpu, real cuda train, resume, common fusion. [Protocol](../docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| CasMVSNet | [casmvsnet_author](../tools/author_scene.py) | L5 | L5 | author checkpoint, synthetic stage parity, real cuda train inference. [Protocol](../docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| UCS-Net | [ucsnet](../mvslib/neural/models.py) | L4 | — | synthetic cpu, resume, common fusion, real cuda train optimizer resume, real train five reference prediction, train depth diagnostic. [Protocol](../docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| UCS-Net | [ucsnet_author](../tools/upstream_predict.py) | L3 | — | pinned author source, strict weights, legacy align corners true, real cuda 49 view train, common fusion. [Protocol](../docs/TRAIN_AUTHOR_VERIFICATION.md) |
+| PatchmatchNet | [patchmatchnet](../tools/upstream_predict.py) | L3 | — | author checkpoint strict load, synthetic cpu forward, real cuda 49 view train, common fusion, real train author filter two votes, ten source author filter five votes. [Protocol](../docs/V04_VERIFICATION.md) |
+| GeoMVSNet | [geomvsnet](../tools/upstream_predict.py) | L3 | — | synthetic cpu forward untrained, author checkpoint strict load, real cuda 49 view train, common fusion, single reference numerical sensitivity, same ref deterministic zero repeat, full scene tf32 ablation, author pcd alternative. [Protocol](../docs/V04_VERIFICATION.md) |
+| MVSFormer++ | [mvsformerpp](../tools/author_scene.py) | L3 | L3 | pinned author source, strict weights, real cuda 49 view train, four stage trace, common fusion, native flash attention bf16, paired attention traces, tf32 and amp controls, full scene math sdpa paired common fusion. [Protocol](../docs/V04_VERIFICATION.md) |
+| GoMVS | [gomvs](../tools/upstream_predict.py) | L3 | — | pinned author graph, untrained cpu synthetic forward, explicit rgb grid normal inputs. [Protocol](../docs/ALGORITHM_PLATFORM.md) |
+| COLMAP | [colmap](../tools/colmap_dense.py) | L1 | — | workspace plan fixture. [Protocol](../docs/ALGORITHM_PLATFORM.md) |
 
-No entry has reached L6. UCS-Net training uses a five-reference TRAIN subgraph. Author adapters also have complete 49-reference TRAIN scene diagnostics. Read the [controlled verification protocol](TRAIN_AUTHOR_VERIFICATION.md) for input normalization, fusion and precision controls. Official partitions, original full-view preprocessing, author-specific fusion and scoring retain their own gates. Native UCS uses the common masked geometry and positive candidate floor, with its own parameter topology and training weights.
-
-## Runnable v0.3 paths
-
-```bash
-python -m mvslib demo runs/fixture
-python tools/train.py --config configs/experiments/ucsnet_fixture.yaml \
-  --scene runs/fixture --out runs/ucs-train
-python tools/reconstruct.py --config configs/experiments/ucsnet_fixture.yaml \
-  --scene runs/fixture --checkpoint runs/ucs-train/model.ckpt --out runs/ucs-recon
-python tools/upstream_predict.py --model patchmatchnet --repo path/to/pinned/PatchmatchNet \
-  --checkpoint weights/params_000007.ckpt --scene runs/fixture --out runs/patch-author
-python tools/fuse.py --config runs/patch-author/config.json \
-  --scene runs/fixture --predictions runs/patch-author --out runs/patch-fusion
-```
-
-GeoMVSNet uses the same adapter command with `--model geomvsnet`, a pinned checkout, and calibrated RGB dimensions divisible by 64. Select `--checkpoint` for a compatible author checkpoint or `--untrained-smoke` for a forward-only probe. Install dependencies of the pinned author model in its own environment. PatchmatchNet uses its original randomized proposal initialization, with an explicit CLI seed. Both adapters preserve the author forward, serialize camera-Z millimetres, and keep common fusion as a separate invocation.
-
-Pinned sources and checkpoint evidence are recorded in the [method matrix](METHOD_MATRIX.md).
+Use `mvslib list-models --all` for source-analysis and literature records.
+See the [platform quickstart](ALGORITHM_PLATFORM.md) and [method matrix](METHOD_MATRIX.md).
+No path has a recorded formal L6 reproduction.

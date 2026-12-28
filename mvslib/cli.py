@@ -15,8 +15,15 @@ def catalog():
 
 
 def main(argv=None):
+    from .model_cli import COMMANDS, main as model_main
+
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in COMMANDS:
+        return model_main(argv[0], argv[1:])
     p=argparse.ArgumentParser(prog="mvslib")
     sub=p.add_subparsers(dest='task',required=True)
+    for command in sorted(COMMANDS):
+        sub.add_parser(command, help="See the model-platform command help")
     sub.add_parser('modules')
     c=sub.add_parser('papers')
     c.add_argument('query',nargs='?',default='')

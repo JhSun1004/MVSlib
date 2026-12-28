@@ -1,0 +1,5 @@
+extends: mvsnet_fixture.yaml
+model: tutorial_inverse_mvs
+hypothesis: inverse
+training:
+  steps: 4

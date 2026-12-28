@@ -8,7 +8,27 @@ The released baseline is v0.2.0. Build review wheels from the draft heads and id
 | PR #5 | Stable main | Native per-stride candidate overrides and paired depth/confidence diagnostics |
 | PR #6 | PR #3 as GitHub base; incorporates the PR #5 changes with the existing conflict resolutions | Native modular composition, manifest benchmark, fixed-weight ablation, plugin locking and broader TRAIN arithmetic controls |
 
-A dry merge of #3 with #5 conflicts in `docs/COMPONENT_TUTORIAL.md` and `tests/test_neural.py`; the actual v0.4 ancestry retains both sides. For a separately scoped v0.3 approval, review #3 against main first. After maintainer approval and integration of #3, retarget #6 to the resulting main, since #6 already carries the resolved #5 changes. If maintainers choose to land #5 independently, resolve and test those changes explicitly before retargeting. Preserve ancestry or verify equivalence after rewriting history.
+## Maintainer release sequence
+
+1. Review PR #3 against stable main `22e04d6` and approve its
+   validated candidate `e369530` independently. Preserve ancestry when
+   integrating it. Issue a v0.3 release only after separate approval and
+   verification of the final tag and artifact identity.
+2. Confirm `e369530` is an ancestor of the resulting main and retarget
+   PR #6 to it. Review the resulting PR diff and CI. If PR #3 was
+   squash-merged or rebased, compare its landed tree and rebase the
+   reviewed v0.4 delta onto that result, then recheck the resulting tree.
+3. Track PR #5 as superseded after confirming `a36cf9b` and its
+   diagnostics and coverage tests are represented in #6. The integration
+   merge is `de61dd4`. A direct #3/#5 merge conflicts in
+   `docs/COMPONENT_TUTORIAL.md` and `tests/test_neural.py`. If #5 is
+   approved separately, resolve both conflicts and reconcile the #6 diff
+   with the landed result before updating its base.
+4. Review the final v0.4 tree, approve its release separately, and
+   fingerprint the artifacts for the approved release commit.
+
+Current evidence and candidate revisions are in the
+[reproducibility matrix](REPRODUCIBLE_CANDIDATES.md).
 
 ## Review gates
 

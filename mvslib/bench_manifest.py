@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 
 from .benchmark import digest, read_cloud, save_json
@@ -12,7 +13,7 @@ from .neural.plugins import load_plugins
 from .neural.registry import register, resolve
 from .scene import UNIT_TO_METRES
 
-_DATASETS = {"dtu", "tanks-and-temples", "eth3d", "calibrated"}
+_DATASETS = {"dtu", "tanks-and-temples", "eth3d", "calibrated", "blendedmvs", "industrial", "d405", "scannet"}
 _MAX_ROLES = {"synthetic", "train", "validation", "evaluation"}
 
 
@@ -33,6 +34,7 @@ def _aligned(base, cfg, baseline, unit):
     thresholds=cfg.get("thresholds_mm",(.5,1,2,4))
     return {"reference":sha}, lambda cloud:point_metrics(
         cloud,reference,baseline=baseline,unit=unit,thresholds_mm=thresholds,
+        severe_mm=cfg.get("severe_mm",20.),
     )
 
 
@@ -46,11 +48,11 @@ def _dtu(base, cfg, baseline, unit):
     return reference.sha256,comp.score
 
 
-def run_manifest(manifest, *, plugins=None):
+def run_manifest(manifest, *, plugins=None, expected_arms=None):
     path=Path(manifest)
     cfg=json.loads(path.read_text())
     dataset,role,track=cfg["dataset"],cfg["role"],cfg["track"]
-    if dataset not in _DATASETS or role not in _MAX_ROLES or track not in {"common","author","official-receipt"}:
+    if dataset not in _DATASETS or role not in _MAX_ROLES or track not in {"common","author","official-receipt","limited"}:
         raise ValueError("Declare a supported dataset, role and track")
     if track=="official-receipt" and (role!="evaluation" or dataset=="calibrated"):
         raise ValueError("Official receipts are only accepted for designated public benchmark evaluation")
@@ -64,6 +66,10 @@ def run_manifest(manifest, *, plugins=None):
     if (not isinstance(arms,dict) or not arms or any(not k.isidentifier() for k in arms)
             or (track!="official-receipt" and baseline not in arms)):
         raise ValueError("Declare named arms and a fixed baseline for paired results")
+    if expected_arms is not None and (len(expected_arms) != len(arms) or set(expected_arms) != set(arms)):
+        raise ValueError("--models must match the manifest arm IDs")
+    if track=="limited" and not cfg.get("view_budget_description"):
+        raise ValueError("Limited-view and industrial comparisons require a declared view budget")
     assets={}
     protocols={}
     for name,row in arms.items():
@@ -75,7 +81,7 @@ def run_manifest(manifest, *, plugins=None):
         protocols[name]=protocol
         assets[name]=_asset(path.parent,row["cloud"])
     inputs_sha=None
-    if track=="common":
+    if track in {"common","limited"}:
         if len(set(protocols.values()))!=1:
             raise ValueError("Common-track arms must use the same fusion protocol")
         _,inputs_sha=_asset(path.parent,cfg["camera_inputs"])
@@ -85,6 +91,8 @@ def run_manifest(manifest, *, plugins=None):
     report=dict(dataset=dataset,scene=cfg["scene"],frame=frame,unit=unit,role=role,track=track,
                 manifest_sha256=digest(path),camera_inputs_sha256=inputs_sha,
                 plugin_sources=plugins or {},baseline=baseline,runs={})
+    if track=="limited":
+        report["view_budget_description"] = cfg["view_budget_description"]
     if track=="official-receipt":
         for name,row in arms.items():
             receipt,sha=_asset(path.parent,row["receipt"])
@@ -106,30 +114,91 @@ def run_manifest(manifest, *, plugins=None):
             points=base_cloud
         else:
             points=read_cloud(cloud)
-        report["runs"][name]=dict(cloud_sha256=sha,fusion_protocol=protocols[name],
-                                  metrics=score(points))
+        record = dict(cloud_sha256=sha,fusion_protocol=protocols[name],metrics=score(points))
+        if "resources" in arms[name]:
+            receipt, receipt_sha = _asset(path.parent, arms[name]["resources"])
+            record["resources"] = _resources(json.loads(receipt.read_text()), sha)
+            record["resource_receipt_sha256"] = receipt_sha
+        if "depth_metrics" in arms[name]:
+            receipt, receipt_sha = _asset(path.parent, arms[name]["depth_metrics"])
+            depth = json.loads(receipt.read_text())
+            if depth.get("cloud_sha256") != sha or not depth.get("depth_reference_sha256"):
+                raise ValueError("Depth diagnostics require a bound cloud and depth-reference identity")
+            mae, coverage = depth.get("depth_mae_mm"), depth.get("label_coverage")
+            if ((mae is not None and (type(mae) not in (int,float) or not math.isfinite(mae) or mae < 0))
+                    or type(coverage) not in (int,float) or not 0 <= coverage <= 1):
+                raise ValueError("Invalid depth MAE or aligned label coverage")
+            record["depth_metrics"] = dict(depth_mae_mm=mae,label_coverage=coverage,
+                                          depth_reference_sha256=depth["depth_reference_sha256"])
+            record["depth_receipt_sha256"] = receipt_sha
+        report["runs"][name] = record
     return report
 
 
-def main(argv=None):
+_RESOURCE_KEYS = ("parameters","counted_flops","peak_cuda_allocated_bytes","inference_s","fusion_s","scene_wall_s")
+
+
+def _resources(receipt, cloud_sha):
+    if receipt.get("cloud_sha256") != cloud_sha:
+        raise ValueError("Resource report does not identify the scored cloud")
+    result = {key:receipt.get(key) for key in _RESOURCE_KEYS}
+    if any(value is not None and (type(value) not in (int,float) or not math.isfinite(value) or value < 0)
+           for value in result.values()):
+        raise ValueError("Resource measurements must be finite nonnegative numbers")
+    if result["counted_flops"] is not None:
+        profile = receipt.get("flops_profile")
+        if not isinstance(profile,dict) or not profile.get("method") or profile.get("reference") is None:
+            raise ValueError("FLOPs require a named counting method and input reference")
+        result["flops_profile"] = profile
+    return result
+
+
+def _score_rows(report):
+    for name, run in report["runs"].items():
+        if "metrics" not in run:
+            continue
+        metrics = run["metrics"]
+        values = {key:metrics[key] for key in ("accuracy_mm","completeness_mm","overall_mm")}
+        values.update({key:metrics.get(key) for key in ("severe_distance_mm","severe_predicted","severe_predicted_fraction")})
+        resources = {key:run.get("resources",{}).get(key) for key in _RESOURCE_KEYS}
+        depth = {key:run.get("depth_metrics",{}).get(key) for key in ("depth_mae_mm","label_coverage")}
+        for row in metrics["thresholds"]:
+            yield dict(arm=name,**values,**depth,**resources,**row)
+
+
+def _write_tables(out, report):
+    rows = list(_score_rows(report))
+    if not rows:
+        return
+    with (out/"benchmark.csv").open("x",newline="") as stream:
+        writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    keys = ("arm","threshold_mm","accuracy_mm","completeness_mm","overall_mm","precision","recall","f")
+    header = ("Method","Threshold mm","Acc. mm","Comp. mm","Overall mm","Precision","Recall","F-score")
+    numbers = [[f"{row[key]:.6g}" if isinstance(row[key],float) else ("" if row[key] is None else str(row[key])) for key in keys] for row in rows]
+    md = ["| "+" | ".join(header)+" |", "| "+" | ".join(["---"]*len(header))+" |"]
+    md.extend("| "+" | ".join(row)+" |" for row in numbers)
+    caption = f"Track `{report['track']}`, dataset `{report['dataset']}`, role `{report['role']}`"
+    (out/"benchmark.md").write_text(caption+"\n\n"+"\n".join(md)+"\n")
+    latex_rows = [header,*numbers]
+    tex = ["% "+caption, r"\begin{tabular}{lrrrrrrr}"]
+    tex.extend(" & ".join(cell.replace("_",r"\_") for cell in row)+r" \\" for row in latex_rows)
+    (out/"benchmark.tex").write_text("\n".join([*tex,r"\end{tabular}"])+"\n")
+
+
+def main(argv=None, *, expected_arms=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest",type=Path)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--plugin",action="append",default=[])
     parser.add_argument("--plugin-lock",type=Path)
     args=parser.parse_args(argv)
-    report=run_manifest(args.manifest,plugins=load_plugins(args.plugin,lock=args.plugin_lock))
+    report=run_manifest(args.manifest,plugins=load_plugins(args.plugin,lock=args.plugin_lock),
+                        expected_arms=expected_arms)
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"benchmark.json",report)
-    rows=[dict(arm=name,accuracy_mm=run["metrics"]["accuracy_mm"],
-               completeness_mm=run["metrics"]["completeness_mm"],**row)
-          for name,run in report["runs"].items() if "metrics" in run
-          for row in run["metrics"]["thresholds"]]
-    if rows:
-        with (args.out/"benchmark.csv").open("x",newline="") as stream:
-            writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
+    _write_tables(args.out, report)
 
 
 if __name__=="__main__":

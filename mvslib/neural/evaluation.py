@@ -6,9 +6,11 @@ from scipy.spatial import cKDTree
 from ..scene import UNIT_TO_METRES
 
 
-def point_metrics(points, reference, *, thresholds_mm=(.5,1,2,4), unit="mm", baseline=None):
+def point_metrics(points, reference, *, thresholds_mm=(.5,1,2,4), unit="mm", baseline=None, severe_mm=20.):
     if unit not in UNIT_TO_METRES:
         raise ValueError("Expected cloud units mm, cm or m")
+    if not np.isfinite(severe_mm) or severe_mm <= 0:
+        raise ValueError("Expected a positive severe-distance threshold in millimetres")
     scale = UNIT_TO_METRES[unit]*1000
     thresholds = tuple(float(t) for t in thresholds_mm)
     if not thresholds or len(set(thresholds)) != len(thresholds) or any(
@@ -45,6 +47,8 @@ def point_metrics(points, reference, *, thresholds_mm=(.5,1,2,4), unit="mm", bas
         protocol="engineering_raw_aligned",unit="mm",accuracy_mm=accuracy.mean().item(),
         completeness_mm=complete.mean().item(),overall_mm=(accuracy.mean()+complete.mean()).item()/2,
         prediction_points=len(pred),reference_queries=len(gt),thresholds=rows,
+        severe_distance_mm=severe_mm,severe_predicted=int((accuracy>=severe_mm).sum()),
+        severe_predicted_fraction=float((accuracy>=severe_mm).mean()),
     )
 
 

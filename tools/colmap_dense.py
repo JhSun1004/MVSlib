@@ -1,0 +1,61 @@
+"""Use a caller-supplied undistorted COLMAP workspace for dense MVS."""
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from time import perf_counter
+
+from mvslib.benchmark import digest, read_cloud, save_json
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scene", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--colmap", default="colmap")
+    parser.add_argument("--execute", action="store_true", help="Run the external dense backend using authorized resources")
+    args = parser.parse_args()
+    scene, out = args.scene.resolve(), args.out.resolve()
+    if out.exists() or out.is_relative_to(scene):
+        parser.error("Use a fresh output outside the input workspace")
+    sparse = ("cameras", "images", "points3D")
+    suffix = next((ext for ext in ("bin","txt")
+                   if all((scene/"sparse"/f"{name}.{ext}").is_file() for name in sparse)), None)
+    images = sorted(p for p in (scene/"images").rglob("*") if p.is_file())
+    configs = [scene/"stereo"/name for name in ("patch-match.cfg","fusion.cfg")]
+    if not suffix or not images or not all(p.is_file() for p in configs):
+        parser.error("Need undistorted images, calibrated sparse model and the two dense configuration files")
+    assets = [*images,*configs,*(scene/"sparse"/f"{name}.{suffix}" for name in sparse)]
+    inputs = {p.relative_to(scene).as_posix():digest(p) for p in assets}
+    workspace = out/"workspace"
+    patch = [args.colmap,"patch_match_stereo","--workspace_path",str(workspace),
+             "--workspace_format","COLMAP","--PatchMatchStereo.geom_consistency","true"]
+    fuse = [args.colmap,"stereo_fusion","--workspace_path",str(workspace),"--workspace_format","COLMAP",
+            "--input_type","geometric","--output_path",str(out/"cloud.ply")]
+    report = dict(protocol="colmap_author_geometric",inputs=inputs,commands=[patch,fuse],mode="plan")
+    if args.execute:
+        version = subprocess.check_output([args.colmap,"-h"],text=True,stderr=subprocess.STDOUT)
+        out.mkdir(parents=True,exist_ok=False)
+        for entry in assets:
+            target = workspace/entry.relative_to(scene)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(entry,target)
+            if digest(target) != inputs[entry.relative_to(scene).as_posix()]:
+                raise ValueError("COLMAP workspace input changed during staging")
+        start = perf_counter()
+        with (out/"colmap.log").open("x") as log:
+            subprocess.run(patch,stdout=log,stderr=subprocess.STDOUT,check=True)
+            middle = perf_counter()
+            subprocess.run(fuse,stdout=log,stderr=subprocess.STDOUT,check=True)
+        cloud = out/"cloud.ply"
+        report.update(mode="external_reconstruction",version=version.splitlines()[:5],
+                      patch_match_s=middle-start,fusion_s=perf_counter()-middle,
+                      points=len(read_cloud(cloud)),cloud_sha256=digest(cloud))
+        save_json(out/"run.json",report)
+    print(json.dumps(report,indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -81,3 +81,7 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 ## v0.4 研究框架开发
 
 [模块与基准接口](RESEARCH_FRAMEWORK.md)说明了可替换代价体、外部插件、参数量匹配、固定参考评价和数据单位。 [复现实验范围](V04_VERIFICATION.md)分开记录作者融合、共同融合与仍待验收的作者协议。私有组件通过本地显式插件加载。
+
+## 开发版算法平台
+
+[统一运行示例](ALGORITHM_PLATFORM.md) · [模型支持矩阵](MODEL_SUPPORT.md) · [四类 Benchmark 成绩表](BENCHMARK_MATRIX.md) · [数据集协议](DATASET_MATRIX.md)。正式版使用 v0.2.0 发布文档。

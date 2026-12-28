@@ -1,0 +1,5 @@
+base: ../experiments/mvsnet_fixture.yaml
+parameter_tolerance: 0
+factors:
+  axis: {hypothesis: inverse}
+  readout: {regression: local_peak}

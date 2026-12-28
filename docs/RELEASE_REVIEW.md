@@ -23,3 +23,23 @@ A dry merge of #3 with #5 conflicts in `docs/COMPONENT_TUTORIAL.md` and `tests/t
 Use explicit `--attention-backend` with MVSFormer++ and choose `--sdpa-kernel auto|flash|math` only for the substituted attention calls. Other uses of PyTorch attention inside the author graph retain their dispatch settings. Each loaded graph applies and restores its own author-global bindings during forward. The loaders reject accidentally cached modules from a different author checkout.
 
 GeoMVSNet author prediction accepts `--cudnn-tf32 off|on|runtime-default` independently of `--deterministic`. The result records the actual cuDNN and CUDA matmul flags. A deterministic local repeat and cross-backend parity are separate checks.
+
+## TRAIN arithmetic impact
+
+DTU TRAIN scan2 engineering diagnostics use the same calibrated 49 references
+and a common geometric fusion and seeded laser evaluation. FlashAttention and
+forced math SDPA in MVSFormer++ have a maximum paired depth difference of
+109.993 mm, with P95/P99/P99.9 of 1.287/4.227/12.983 mm. The paired fused
+Overall is 0.310198 and 0.310324 mm, respectively. At 0.5 mm there are 8,567
+newly covered and 8,561 lost fixed laser queries.
+
+With GeoMVSNet, cuDNN TF32 on and off have a maximum paired depth difference
+of 484.807 mm, with P95/P99/P99.9 of 1.255/9.939/55.837 mm. The paired fused
+Overall is 0.712492 and 0.711535 mm, respectively. At 0.5 mm there are 13,587
+newly covered and 13,121 lost fixed laser queries. The extreme GeoMVSNet
+pixel switches between distant, nearly tied first-stage posterior modes.
+
+Backend identity is part of experiment provenance. These pairs establish
+small aggregate metric changes on this scene alongside changes in local
+geometry. Statistical and downstream task equivalence require declared
+tolerances and multiple independent scenes.

@@ -38,6 +38,34 @@ def _settings(base, arms):
         yield name,{**base,**changes,"model_options":options}
 
 
+def _factorial_arms(factors):
+    """Generate a full 2×2 with base settings as level zero for each factor."""
+    if (not isinstance(factors,dict) or len(factors) != 2
+            or any(not name.isidentifier() or name == "baseline" for name in factors)):
+        raise ValueError("Expected two distinct named factors, neither named baseline")
+    (left,a),(right,b) = factors.items()
+    combined = f"{left}__{right}"
+    if (not isinstance(a,dict) or not isinstance(b,dict) or not a or not b
+            or set(a) & set(b) or (set(a) | set(b)) - _COMPONENTS):
+        raise ValueError("Factors must contain disjoint registered component overrides")
+    return {"baseline": {},left: a,right: b,combined: {**a,**b}}
+
+
+def _factorial_effects(records, names):
+    baseline, left, right, both = (records[name] for name in names)
+    def contrast(values):
+        zero, a, b, ab = values
+        return {"factor_a_at_b0":a-zero,"factor_b_at_a0":b-zero,"interaction":ab-a-b+zero}
+
+    cells = (baseline,left,right,both)
+    effects = {metric:contrast([cell["point_metrics"][metric] for cell in cells])
+               for metric in ("accuracy_mm","completeness_mm","overall_mm")}
+    depth = [None if cell["depth"] is None else cell["depth"]["depth_mae_mm"] for cell in cells]
+    if all(value is not None for value in depth):
+        effects["depth_mae_mm"] = contrast(depth)
+    return effects
+
+
 def _preflight(configs, baseline, tolerance):
     if tolerance is not None and (
         type(tolerance) not in (int,float) or not np.isfinite(tolerance) or not 0<=tolerance<=1
@@ -86,13 +114,17 @@ def main():
     matrix = yaml.safe_load(args.matrix.read_text())
     base = declare_plugins(load_config(args.matrix.parent/matrix["base"]),load_plugins(args.plugin,lock=args.plugin_lock))
     base.setdefault("seed",0)
-    configs = dict(_settings(base,matrix["arms"]))
-    baseline_name = matrix["baseline"]
+    factorial = "factors" in matrix
+    if factorial and ("arms" in matrix or "baseline" in matrix):
+        raise ValueError("A factorial manifest derives its own arms and baseline")
+    arms = _factorial_arms(matrix["factors"]) if factorial else matrix["arms"]
+    configs = dict(_settings(base,arms))
+    baseline_name = "baseline" if factorial else matrix["baseline"]
     if baseline_name not in configs:
         raise ValueError("Unknown baseline arm")
     if args.score_scene.resolve() in {path.resolve() for path in (args.train_scene or ())}:
         raise ValueError("Use a separately rendered or acquired scoring scene")
-    if frozen and any(set(changes)-set(FROZEN_COMPONENTS) for changes in matrix["arms"].values()):
+    if frozen and any(set(changes)-set(FROZEN_COMPONENTS) for changes in arms.values()):
         raise ValueError("Frozen mode accepts only registered parameter-free component interventions")
     counts = _preflight(configs,baseline_name,matrix.get("parameter_tolerance"))
     reference = read_cloud(args.reference)
@@ -114,7 +146,7 @@ def main():
             training=None
             shared=base
             prediction=infer(shared,args.score_scene,path/"prediction",weights,device=args.device,
-                             frozen_overrides=matrix["arms"][name],max_warp_cells=args.max_warp_cells)
+                             frozen_overrides=arms[name],max_warp_cells=args.max_warp_cells)
             if prediction["checkpoint_sha256"] != args.sha256 or prediction["parameters"] != counts[name]:
                 raise ValueError(f"Checkpoint or architecture changed for {name}")
             inputs=[json.loads((path/"prediction/inputs.json").read_text()),prediction["nominal_warp_cells"]]
@@ -149,13 +181,16 @@ def main():
                 overall_mm=report["overall_mm"],overall_delta_mm=report["overall_mm"]-base_score["overall_mm"],
                 f_delta=row["f"]-base_row["f"],**row,
             ))
-    save_json(args.out/"ablation.json",dict(
+    report = dict(
         protocol="common_fusion_engineering",baseline=baseline_name,
         design="fixed_checkpoint_intervention" if frozen else "matched_retraining",
         checkpoint_sha256=args.sha256,deterministic=torch.are_deterministic_algorithms_enabled(),
         reference_sha256=digest(args.reference),seed=base["seed"],
         parameter_tolerance=matrix.get("parameter_tolerance"),parameters=counts, input_manifests=fixed_inputs,arms=records,
-    ))
+    )
+    if factorial:
+        report["factorial"] = dict(order=list(arms), effects=_factorial_effects(records, arms))
+    save_json(args.out/"ablation.json",report)
     with (args.out/"paired.csv").open("x",newline="") as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
         writer.writeheader()

@@ -63,3 +63,52 @@ prediction = model(batch, candidate_overrides={4: axis_m})
 This is a fixed-input intervention on the native plane sweep. External author adapters and author checkpoint layouts keep their declared candidate schedules. Use the same model, input manifests, and evaluation protocol to measure the effect of an override. Validate slot ordering and feature grid shape first.
 
 Use `python tools/prediction_delta.py baseline_maps changed_maps report.json` to compare same-manifest predictions before fusion. The report provides depth and confidence quantiles, threshold exceedances, confidence gate gains and losses and pixel locations of per-view maxima. Inspect paired 3D coverage with the [DTU protocol](FULL_SCENE_REPRODUCTION.md#dtu-point-cloud-evaluation) after independent fusion.
+
+## Independent sparse matching and candidate ranks
+
+`mvslib.neural.research.SparseMatches` accepts RoMa or another external
+matcher's per-source correspondences. Convert matcher coordinates to xy pixel
+centres on the grids represented by the supplied intrinsics before constructing
+the object. Preserve physical source IDs and use a separate Boolean mask for
+missing correspondences. The helper validates slot order and returns
+`[B,S,N,D]` reprojection residuals in source pixels, confidence and geometric
+validity. Set the input mask for off-image matcher observations. The function
+applies the calibrated relative rigid transform with metre translations and
+reference camera-Z candidates. Keep the optical evidence separate from native
+photometric cost or posterior probabilities until an explicit aggregation
+policy combines them.
+
+```python
+from mvslib.neural.research import SparseMatches, rank_candidates, sparse_match_evidence
+
+matches = SparseMatches(view_ids[:, 1:], ref_xy, src_xy, matcher_confidence, match_valid)
+evidence = sparse_match_evidence(matches, depth_m, candidate_valid, K, world_to_camera, view_ids)
+ranked = rank_candidates(-evidence.residual_px.movedim(-1, 1), depth_m.movedim(-1, 1),
+                         evidence.valid.movedim(-1, 1))
+```
+
+Ranking retains original slot order on ties and marks missing ranks with `-1`.
+For differentiable optimization use the residuals or the gathered scores.
+The discrete ordering is piecewise constant. Fusion plugins receive full
+prediction maps through the existing fusion interface. Compare plugin-produced
+clouds through a fixed evaluation reference and retain the common fusion arm.
+
+## Controlled 2×2
+
+Use the [axis and readout fixture](../configs/ablations/axis_readout_fixture.yaml)
+with `tools/ablate.py`. The manifest can also reference your own base configuration.
+
+```yaml
+base: base.yaml
+parameter_tolerance: 0
+factors:
+  axis: {hypothesis: inverse}
+  readout: {regression: local_peak}
+```
+
+The base levels come from `base.yaml`. The runner constructs four arms,
+validates parameter counts and input manifests, and reports the conditional
+effects and interaction `y11 - y10 - y01 + y00` for depth and point metrics.
+Leave fusion parameters and the reference fixed. With `--checkpoint` and
+`--sha256`, report the result as a frozen intervention. Use a separately
+versioned training experiment for adaptation or retraining.

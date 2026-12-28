@@ -73,3 +73,7 @@ For your own data, supply rectified RGB, a world-to-camera transform, pixel-grid
 Read the [contribution guide](CONTRIBUTING.md), [roadmap](docs/ROADMAP.md), and [third-party provenance audit](docs/THIRD_PARTY.md). Cite [MVSlib](CITATION.cff) and the original papers for each model used.
 
 MVSlib project code covered by the maintainers' authorization uses [Apache-2.0](LICENSE). External sources, model checkpoints, and datasets retain their applicable terms.
+
+## v0.3 model verification
+
+The draft adds the [v0.3 support matrix](docs/MODEL_SUPPORT.md) and [controlled DTU TRAIN verification](docs/TRAIN_AUTHOR_VERIFICATION.md). The v0.2 table above documents the released baseline.

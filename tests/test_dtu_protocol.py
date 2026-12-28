@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from mvslib.neural.dtu import DTUReference,score_dtu_points
+from mvslib.neural.dtu import DTUComparison,DTUReference,score_dtu_points
 
 
 class DTUProtocol(unittest.TestCase):
@@ -36,3 +36,19 @@ class DTUProtocol(unittest.TestCase):
         self.assertEqual(r["completeness_trimmed_population"],1)
         self.assertEqual(r["overall_mm"],0)
         self.assertEqual(r["thresholds"][0]["recall"],.5)
+
+
+    def test_cached_baseline_matches_individual_scoring(self):
+        laser=np.array([[0,0,1],[1,0,1],[2,0,1]],dtype=float)
+        reference=DTUReference(
+            laser,np.ones((3,3,3),dtype=bool),np.array([[0,0,0],[2.5,2.5,2.5]],dtype=float),
+            np.array([1.]),np.array([0,0,1,0]),{},
+        )
+        baseline=laser[:2]
+        comparison=DTUComparison(baseline,reference)
+        for cloud in (baseline,laser[1:]):
+            cached=comparison.score(cloud).copy()
+            direct=score_dtu_points(cloud,reference,baseline=baseline)
+            cached.pop("seconds")
+            direct.pop("seconds")
+            self.assertEqual(cached,direct)

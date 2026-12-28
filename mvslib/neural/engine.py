@@ -14,8 +14,9 @@ from ..core import Config as CPUConfig
 from ..registry import resolve as resolve_cpu
 from .config import model_spec
 from .datasets import CalibratedScene, DTUTrainingScan, fusion_views_mm
-from .losses import depth_supervision
+from . import losses  # Register built-in training objectives.
 from .models import build_model
+from .registry import resolve
 
 
 def _device(device):
@@ -40,6 +41,44 @@ def _save_checkpoint(path, state):
     pending = path.with_suffix(".tmp")
     torch.save(state,pending)
     pending.replace(path)
+
+
+def _optimizer_groups(model, frozen, groups):
+    """Assign parameter path prefixes to explicit Adam learning-rate groups."""
+    if not isinstance(frozen,list) or not isinstance(groups,list):
+        raise ValueError("freeze and parameter_groups must be lists")
+    named = dict(model.named_parameters())
+
+    def select(prefix):
+        if not isinstance(prefix,str) or not prefix:
+            raise ValueError("Expected a nonempty parameter prefix")
+        matches = {name for name in named if name == prefix or name.startswith(prefix+".")}
+        if not matches:
+            raise ValueError(f"No parameters match {prefix!r}")
+        return matches
+
+    disabled = set().union(*(select(prefix) for prefix in frozen))
+    for name in disabled:
+        named[name].requires_grad_(False)
+    available = {n for n,p in named.items() if p.requires_grad}
+    selected = set()
+    result = []
+    for group in groups:
+        if not isinstance(group,dict) or set(group) != {"prefix","lr"}:
+            raise ValueError("Each parameter group requires prefix and lr")
+        lr = group["lr"]
+        names = select(group["prefix"])
+        if (type(lr) not in (int,float) or not math.isfinite(lr) or lr <= 0
+                or not names <= available or names & selected):
+            raise ValueError("Parameter groups require positive rates and disjoint trainable parameters")
+        selected.update(names)
+        result.append(dict(params=[p for n,p in named.items() if n in names],lr=lr))
+    defaults = available-selected
+    if defaults:
+        result.append(dict(params=[p for n,p in named.items() if n in defaults]))
+    if not result:
+        raise ValueError("Optimizer has no trainable parameters")
+    return result
 
 
 def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
@@ -77,9 +116,11 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
         raise ValueError("Invalid training budget, learning rate or AMP config")
     if amp and device.type != "cuda":
         raise ValueError("This engine enables mixed-precision training on CUDA")
-    optimizer = torch.optim.Adam(model.parameters(),lr=lr)
+    train_spec = (name,options,seed,lr,amp,dict(training),config.get("data",{}))
+    objective = resolve("loss",training.pop("loss","masked_depth"))
+    groups = _optimizer_groups(model,training.pop("freeze",[]),training.pop("parameter_groups",[]))
+    optimizer = torch.optim.Adam(groups,lr=lr)
     scaler = torch.amp.GradScaler("cuda",enabled=amp)
-    train_spec = (name,options,seed,lr,amp,training,config.get("data",{}))
     start = 0
     history = []
     if resume is not None:
@@ -120,7 +161,7 @@ def train(config, roots, out, *, device="cpu", resume=None, event_sink=None):
             step_start = perf_counter()
         with torch.autocast(device_type=device.type,enabled=amp,dtype=torch.float16):
             prediction = model(batch)
-        loss, abs_error, count = depth_supervision(batch,prediction,**training)
+        loss, abs_error, count = objective(batch,prediction,**training)
         if not count.item():
             raise ValueError(f"No supervised reference pixels for view {scene.refs[index]}")
         if not torch.isfinite(loss).item():

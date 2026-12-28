@@ -72,6 +72,20 @@ class Geometry(unittest.TestCase):
         output = torch.einsum("bhlm,bmhu->blhu",expected,v)
         torch.testing.assert_close(flash_layout_sdpa(q,k,v,softmax_scale=scale),output,atol=1e-12,rtol=1e-12)
 
+    def test_author_attention_scope_restores_attributes_when_forward_raises(self):
+        from types import SimpleNamespace
+        from mvslib.neural.author_former import _attention_scope
+        upstream=SimpleNamespace(available=False)
+        with self.assertRaises(RuntimeError):
+            with _attention_scope(upstream,{"available":True,"callback":len}):
+                self.assertTrue(upstream.available)
+                with _attention_scope(upstream,{"callback":sum}):
+                    self.assertIs(upstream.callback,sum)
+                self.assertIs(upstream.callback,len)
+                raise RuntimeError("fixture")
+        self.assertFalse(upstream.available)
+        self.assertFalse(hasattr(upstream,"callback"))
+
     def test_variance_interior_matches_published_population_formula(self):
         # Shared interior where all author plane-sweep projections are valid.
         x = torch.arange(1,25,dtype=torch.float32).reshape(1,3,2,2,1,2)
@@ -129,6 +143,9 @@ class NeuralPipeline(unittest.TestCase):
                 self.assertEqual(len(result.stages),len(depths))
                 for stage in result.stages:
                     self.assertEqual(stage.evidence.shape[1],2)
+                    self.assertEqual(stage.features.shape[1],3)
+                    self.assertEqual(stage.pre_regularization.shape[2:],stage.logits.shape[1:])
+                    self.assertTrue((stage.evidence.masked_select(~stage.view_support[:,:,None])==0).all())
                     self.assertTrue(torch.isfinite(stage.logits).all())
                     torch.testing.assert_close(stage.probability.sum(1),stage.candidate_valid.any(1).float())
                 loss,_,count = depth_supervision(batch,result)
@@ -136,6 +153,17 @@ class NeuralPipeline(unittest.TestCase):
                 loss.backward()
                 self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
                 self.assertGreater(sum(p.grad.abs().sum().item() for p in model.extract.parameters()),0)
+    def test_ucsnet_uncertainty_and_unet_backward(self):
+        batch = self.data[2]
+        model = build_model("ucsnet",depths=[8,6,4],**self.options)
+        result = model(batch)
+        self.assertEqual([stage.stride for stage in result.stages],[4,2,1])
+        self.assertEqual([stage.candidates.requires_grad for stage in result.stages],[False]*3)
+        loss,_,count = depth_supervision(batch,result)
+        self.assertGreater(count.item(),0)
+        loss.backward()
+        self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters()))
+
     def test_uncertainty_axis_is_spatial_and_ordered(self):
         axis = torch.tensor([.5,.75,1.])[None,:,None,None].expand(1,3,1,2)
         probability = torch.tensor([[.9,0],[.1,.1],[0,.9]])[None,:,None]
@@ -238,6 +266,34 @@ class NeuralPipeline(unittest.TestCase):
         self.assertEqual(score["thresholds"][0]["new"],1)
         self.assertEqual(score["thresholds"][0]["lost"],1)
         self.assertEqual(score["thresholds"][0]["net"],0)
+
+    def test_plugin_loss_and_parameter_group_survive_resume(self):
+        @register("loss","test_scaled_depth")
+        def scaled_depth(batch,prediction,scale):
+            loss,error,count = depth_supervision(batch,prediction)
+            return scale*loss,error,count
+
+        config = dict(
+            model="mvsnet",seed=123,model_options=dict(depths=[8],**self.options),
+            data=dict(sources=2),training=dict(
+                steps=2,loss="test_scaled_depth",scale=2,freeze=["extract"],
+                parameter_groups=[dict(prefix="regularize",lr=.002)],
+            ),
+        )
+        torch.manual_seed(123)
+        initial = build_model("mvsnet",**config["model_options"]).state_dict()
+        train(config,[self.scene],self.root/"grouped")
+        checkpoint = self.root/"grouped/model.ckpt"
+        config["training"]["steps"] = 3
+        report = train(config,[self.scene],self.root/"grouped-resume",resume=checkpoint)
+        final = torch.load(self.root/"grouped-resume/model.ckpt",weights_only=True)
+        self.assertEqual(report["initial_step"],2)
+        self.assertEqual(final["optimizer"]["param_groups"][0]["lr"],.002)
+        for name in dict(build_model("mvsnet",**config["model_options"]).named_parameters()):
+            if name.startswith("extract."):
+                torch.testing.assert_close(final["model"][name],initial[name],rtol=0,atol=0)
+        self.assertTrue(any(not torch.equal(initial[n],w) for n,w in final["model"].items()
+                            if n.startswith("regularize.")))
 
     def test_small_sample_overfit_resume_export_and_fusion(self):
         config = dict(

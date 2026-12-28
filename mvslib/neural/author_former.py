@@ -1,17 +1,23 @@
 """Pinned MVSFormer++ inference and stage interfaces, using user-supplied upstream code."""
 
 import copy
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
+from functools import partial, wraps
 from importlib import import_module
 from pathlib import Path, PosixPath
 import subprocess
 import sys
+from threading import RLock
 
 import torch
 from torch import Tensor
 from torch.nn import functional as F
 
 from .geometry import scale_intrinsics
+
+_ATTENTION_LOCK = RLock()
+_MISSING = object()
 
 FORMER_REVISION = "bdd980cfbae9a863b5489e2ed973612b192d11a5"
 
@@ -34,12 +40,16 @@ def check_author_repo(repo,revision,tracked):
     return repo
 
 
-def flash_layout_sdpa(q,k,v,*,dropout_p=0.,softmax_scale=None,causal=False):
+def flash_layout_sdpa(q,k,v,*,dropout_p=0.,softmax_scale=None,causal=False,kernel="auto"):
     """Apply the author's BLHD attention contract using PyTorch SDPA."""
-    values = F.scaled_dot_product_attention(
-        q.transpose(1,2),k.transpose(1,2),v.transpose(1,2),
-        dropout_p=dropout_p,scale=softmax_scale,is_causal=causal,
-    )
+    kernels = {"math":torch.nn.attention.SDPBackend.MATH,
+               "flash":torch.nn.attention.SDPBackend.FLASH_ATTENTION}
+    context = nullcontext() if kernel == "auto" else torch.nn.attention.sdpa_kernel(kernels[kernel])
+    with context:
+        values = F.scaled_dot_product_attention(
+            q.transpose(1,2),k.transpose(1,2),v.transpose(1,2),
+            dropout_p=dropout_p,scale=softmax_scale,is_causal=causal,
+        )
     return values.transpose(1,2).contiguous()
 
 
@@ -47,7 +57,27 @@ def _flash_packed_sdpa(qkv,**options):
     return flash_layout_sdpa(*qkv.unbind(2),**options)
 
 
-def load_former(repo,checkpoint,*,attention_backend="torch-sdpa"):
+@contextmanager
+def _attention_scope(module, bindings):
+    with _ATTENTION_LOCK:
+        previous = {key:getattr(module,key,_MISSING) for key in bindings}
+        try:
+            for key,value in bindings.items():
+                setattr(module,key,value)
+            yield
+        finally:
+            for key,value in previous.items():
+                if value is _MISSING:
+                    delattr(module,key)
+                else:
+                    setattr(module,key,value)
+
+
+def load_former(repo,checkpoint,*,attention_backend="torch-sdpa",sdpa_kernel="auto",observe=None):
+    if sdpa_kernel not in {"auto","math","flash"} or (
+        attention_backend != "torch-sdpa" and sdpa_kernel != "auto"
+    ):
+        raise ValueError("An explicit SDPA kernel requires the torch-sdpa adapter")
     repo = check_author_repo(repo,FORMER_REVISION,("models","config","base"))
     with torch.serialization.safe_globals([
         (CheckpointConfig,"base.parse_config.ConfigParser"),PosixPath,
@@ -62,19 +92,39 @@ def load_former(repo,checkpoint,*,attention_backend="torch-sdpa"):
     # The full checkpoint restores DINOv2. The constructor's optional separate
     # pre-initialization is redundant and can depend on a training machine path.
     options["vit_path"] = ""
-    sys.path.insert(0,str(repo))
-    try:
-        attention = import_module("models.dino.layers.attention")
-        if attention_backend == "torch-sdpa":
-            attention.flash_attn_func = flash_layout_sdpa
-            attention.flash_attn_qkvpacked_func = _flash_packed_sdpa
-            attention.FLASH_AVAILABLE = True
-        elif attention_backend != "flash-attn" or not attention.FLASH_AVAILABLE:
-            raise RuntimeError("The requested upstream flash-attn backend is unavailable")
-        cls = import_module("models.networks.DINOv2_mvsformer_model").DINOv2MVSNet
-        model = cls(options)
-    finally:
-        sys.path.pop(0)
+    with _ATTENTION_LOCK:
+        sys.path.insert(0,str(repo))
+        try:
+            attention = import_module("models.dino.layers.attention")
+            if not Path(attention.__file__).resolve().is_relative_to(repo):
+                raise ValueError("Run author integrations from different checkouts in separate processes")
+            if attention_backend == "torch-sdpa":
+                bindings = {
+                    "flash_attn_func":partial(flash_layout_sdpa,kernel=sdpa_kernel),
+                    "flash_attn_qkvpacked_func":partial(_flash_packed_sdpa,kernel=sdpa_kernel),
+                }
+            elif attention_backend == "flash-attn" and attention.FLASH_AVAILABLE:
+                bindings = {key:getattr(attention,key) for key in (
+                    "flash_attn_func","flash_attn_qkvpacked_func",
+                )}
+            else:
+                raise RuntimeError("The requested upstream flash-attn backend is unavailable")
+            if observe is not None:
+                bindings = {key:observe(value,key) for key,value in bindings.items()}
+            bindings["FLASH_AVAILABLE"] = True
+            with _attention_scope(attention,bindings):
+                cls = import_module("models.networks.DINOv2_mvsformer_model").DINOv2MVSNet
+                model = cls(options)
+        finally:
+            sys.path.pop(0)
+    native_forward = model.forward
+
+    @wraps(native_forward)
+    def scoped_forward(*args,**kwargs):
+        with _attention_scope(attention,bindings):
+            return native_forward(*args,**kwargs)
+
+    model.forward = scoped_forward
     state = {}
     ignored = []
     for key,value in saved["state_dict"].items():
@@ -88,7 +138,7 @@ def load_former(repo,checkpoint,*,attention_backend="torch-sdpa"):
     model.load_state_dict(state,strict=True)
     return model,dict(architecture="DINOv2MVSNet",normalized_key_count=len(state),positional_cache_keys=ignored,
                       stage_depth_counts=list(model.ndepths),inverse_depth=bool(model.inverse_depth),
-                      attention_backend=attention_backend)
+                      attention_backend=attention_backend,sdpa_kernel=sdpa_kernel)
 
 
 def _shared_author_inputs(batch, count, strides, normalized):

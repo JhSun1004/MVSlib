@@ -120,6 +120,7 @@ class PlaneSweepNet(nn.Module):
             diagnostics = torch.where(support[:,:,None],evidence,0) if self.retain_evidence else None
             previous = StagePrediction(
                 stride,K,z,valid,support,logits,probability,depth,confidence,proposal_valid,diagnostics,
+                feat if self.retain_evidence else None,cost if self.retain_evidence else None,
             )
             stages.append(previous)
 
@@ -152,6 +153,17 @@ def casmvsnet(*, depths=(48,32,8), interval_ratios=(4,2,1), feature="fpn",
               regularizer="costregnet", regression="soft_argmin", **options):
     return PlaneSweepNet(
         strides=(4,2,1),depths=depths,interval_ratios=interval_ratios,feature=feature,
+        hypothesis=hypothesis,matching=matching,aggregation=aggregation,
+        regularizer=regularizer,regression=regression,**options,
+    )
+
+
+@register("model", "ucsnet")
+def ucsnet(*, depths=(64,32,8), feature="ucs_unet", hypothesis="ucs_uncertainty",
+           matching="identity", aggregation="variance", regularizer="costregnet",
+           regression="soft_argmin", **options):
+    return PlaneSweepNet(
+        strides=(4,2,1),depths=depths,interval_ratios=(1,1,1),feature=feature,
         hypothesis=hypothesis,matching=matching,aggregation=aggregation,
         regularizer=regularizer,regression=regression,**options,
     )

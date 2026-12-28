@@ -5,7 +5,7 @@ from collections import defaultdict
 _COMPONENTS = defaultdict(dict)
 KINDS = frozenset({
     "model", "feature", "hypothesis", "matching", "aggregation", "regularizer",
-    "regression", "confidence",
+    "regression", "confidence", "loss",
 })
 
 

@@ -31,3 +31,21 @@ For a paired comparison train the FPN variance baseline for the same steps and s
 | Masked native path to an author compatibility path | Choose the dedicated architecture and its corresponding checkpoint. Direct native checkpoint reuse is incompatible. |
 
 A plugin test should exercise forward and backward, preserve shape and units, reject incompatible channels or missing keys, and check all-invalid rays. State which consumers would see different candidate ranges or features.
+
+## Inspect and train a new component
+
+Set `model_options.retain_evidence: true` for the native plane-sweep models. Each `StagePrediction` then exposes source-ordered `features` ([B,V,C,h,w]), `evidence` ([B,V−1,C,D,h,w]), and `pre_regularization` ([B,C,D,h,w]). The cost channels can differ from feature channels. `view_support` masks the source evidence, `proposal_valid` marks the supplied slots and `candidate_valid` records usable slots after reprojection. `logits` contains the regularizer output and `probability` the masked posterior. This opt-in retains graph-connected tensors. Detach them before export and use a small number of references.
+
+Register a training objective with `@register("loss", "my_loss")`. It receives the calibrated batch, prediction and the remaining training options. Return a scalar differentiable loss, summed absolute error in metres and an integer valid-pixel count as tensors. For a minimal objective, wrap `depth_supervision` and rescale only the first return value. Select it with `training.loss`. Install the trusted plugin with the same launcher pattern shown above.
+
+```yaml
+training:
+  loss: masked_depth
+  freeze: [extract]
+  parameter_groups:
+    - prefix: regularize.0
+      lr: 0.0002
+  lr: 0.001
+```
+
+Names are parameter paths or module path prefixes. Freezing disables parameter gradients and optimizer updates. Stateful buffers such as BatchNorm running statistics still follow the model training mode. Explicit learning-rate groups must be disjoint. Remaining trainable parameters use the main learning rate. Resume preserves the objective configuration, group order, learning rates and frozen prefixes.

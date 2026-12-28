@@ -96,10 +96,42 @@ def score_dtu_points(
             or min(radius_mm,patch_mm)<0 or max_mm<=0 or not (workers==-1 or workers>=1)):
         raise ValueError("Invalid DTU sampling, threshold or worker parameters")
     start=perf_counter()
-    acc,comp,n_down,n_in=_distances(points,reference,radius_mm,patch_mm,seed,workers)
+    distances=_distances(points,reference,radius_mm,patch_mm,seed,workers)
     previous=None
     if baseline is not None:
-        previous=_distances(baseline,reference,radius_mm,patch_mm,seed,workers)[1]
+        previous=distances[1] if baseline is points else _distances(
+            baseline,reference,radius_mm,patch_mm,seed,workers,
+        )[1]
+    return _summarize(points,reference,distances,previous,thresholds,radius_mm,patch_mm,max_mm,seed,start)
+
+
+class DTUComparison:
+    """Score successive clouds with one fixed cached baseline query result."""
+
+    def __init__(self, baseline, reference, *, workers=1):
+        reference.validate()
+        if workers != -1 and workers < 1:
+            raise ValueError("Expected positive workers or -1")
+        self.reference=reference
+        self.baseline=baseline
+        self.workers=workers
+        started=perf_counter()
+        self.distances=_distances(baseline,reference,.2,60.,2020,workers)
+        self.baseline_score=self._report(baseline,self.distances,started)
+
+    def _report(self, points, distances, started):
+        return _summarize(points,self.reference,distances,self.distances[1],(.5,1,2,4),.2,60.,20.,2020,started)
+
+    def score(self, points):
+        if points is self.baseline:
+            return self.baseline_score
+        started=perf_counter()
+        distances=_distances(points,self.reference,.2,60.,2020,self.workers)
+        return self._report(points,distances,started)
+
+
+def _summarize(points,reference,distances,previous,thresholds,radius_mm,patch_mm,max_mm,seed,start):
+    acc,comp,n_down,n_in=distances
     mean_a=acc[acc<max_mm]
     mean_c=comp[comp<max_mm]
     a=float(mean_a.mean()) if len(mean_a) else None

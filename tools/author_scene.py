@@ -1,8 +1,11 @@
 """Run a full calibrated scene using author weights and record native stage tensors."""
 
 import argparse
+from contextlib import ExitStack, contextmanager
+from functools import wraps
 import hashlib
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -61,6 +64,32 @@ def _difference(native,other):
     return dict(maximum=float(error.max()),mean=float(error.mean()))
 
 
+@contextmanager
+def _capture_former_stages(model, records):
+    """Capture the tensors passed to the pinned StageNet and its cost regularizer."""
+    with ExitStack() as cleanup:
+        for stage, fusion in enumerate(model.fusions, 1):
+            original = fusion.forward
+
+            def capture(forward, index):
+                @wraps(forward)
+                def wrapped(features, *args, **kwargs):
+                    records[f"stage{index}_features"] = features
+                    return forward(features, *args, **kwargs)
+                return wrapped
+
+            def capture_cost(index):
+                def record(_layer, inputs):
+                    records[f"stage{index}_cost"] = inputs[0]
+                return record
+
+            fusion.forward = capture(original, stage)
+            cleanup.callback(setattr, fusion, "forward", original)
+            handle = fusion.cost_reg.register_forward_pre_hook(capture_cost(stage))
+            cleanup.callback(handle.remove)
+        yield
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model",choices=("casmvsnet","mvsformerpp"),required=True)
@@ -72,20 +101,36 @@ def main():
     p.add_argument("--sources",type=int,default=4)
     p.add_argument("--device",default="cuda",choices=("cpu","cuda"))
     p.add_argument("--trace-refs",nargs="*",type=int,default=[])
+    p.add_argument("--only-refs",nargs="+",type=int)
+    p.add_argument("--trace-arrays",action="store_true",help="Save author stage feature, cost and output arrays for trace refs")
+    p.add_argument("--former-tf32",choices=("off","on","runtime-default"),default="runtime-default")
     p.add_argument("--oracle",action="store_true")
     p.add_argument("--bf16",action="store_true")
+    p.add_argument("--deterministic",action="store_true",help="Require deterministic PyTorch algorithms")
     p.add_argument("--attention-backend",choices=("torch-sdpa","flash-attn"),default="torch-sdpa")
+    p.add_argument("--sdpa-kernel",choices=("auto","flash","math"),default="auto")
     p.add_argument("--cas-kernels",choices=("fp32","aten","runtime-default"),default="fp32",
                    help="CasMVSNet CUDA FP32 math, ATen convolution control, or unmodified runtime defaults")
     args=p.parse_args()
     if (args.oracle and args.model!="casmvsnet") or (args.bf16 and (args.model!="mvsformerpp" or args.device!="cuda")):
         p.error("CasMVSNet oracle is FP32; --bf16 applies to CUDA MVSFormer++")
+    if args.sdpa_kernel != "auto" and (args.model != "mvsformerpp" or args.attention_backend != "torch-sdpa"):
+        p.error("--sdpa-kernel requires MVSFormer++ with the torch-sdpa adapter")
+    if args.trace_arrays and (args.model!="mvsformerpp" or not args.trace_refs):
+        p.error("--trace-arrays requires MVSFormer++ and explicit --trace-refs")
+    if args.deterministic:
+        if args.device=="cuda" and os.environ.get("CUBLAS_WORKSPACE_CONFIG") not in (":4096:8",":16:8"):
+            p.error("--deterministic on CUDA requires CUBLAS_WORKSPACE_CONFIG=:4096:8 or :16:8")
+        torch.use_deterministic_algorithms(True)
     torch.set_num_threads(2)
     device=torch.device(args.device)
     if args.model=="casmvsnet" and device.type=="cuda" and args.cas_kernels!="runtime-default":
         torch.backends.cuda.matmul.allow_tf32=False
         torch.backends.cudnn.allow_tf32=False
         torch.backends.cudnn.enabled=args.cas_kernels!="aten"
+    if args.model=="mvsformerpp" and device.type=="cuda" and args.former_tf32!="runtime-default":
+        torch.backends.cuda.matmul.allow_tf32=args.former_tf32=="on"
+        torch.backends.cudnn.allow_tf32=args.former_tf32=="on"
     sha=digest(args.checkpoint)
     if sha!=args.sha256.lower():
         raise ValueError("Checkpoint SHA-256 differs from the nominated artifact")
@@ -93,6 +138,9 @@ def main():
     scene=CalibratedScene(args.scene,**cfg["data"])
     if min(map(len,scene.pairs.values()))<args.sources or set(args.trace_refs)-set(scene.refs):
         raise ValueError("Scene is missing sources or requested trace references")
+    allowed_refs = set(scene.refs) if args.only_refs is None else set(args.only_refs)
+    if allowed_refs-set(scene.refs) or set(args.trace_refs)-allowed_refs:
+        raise ValueError("Selected references must exist and include all trace references")
     oracle=None
     if args.model=="casmvsnet":
         payload=load_legacy_cascade(args.checkpoint.read_bytes()) if sha==LEGACY_SHA256 else torch.load(
@@ -106,7 +154,7 @@ def main():
         info=dict(architecture="CasMVSNet FPN",stage_depth_counts=[48,32,8],warp_align_corners=True)
         revision=CAS_REVISION
     else:
-        model,info=load_former(args.repo,args.checkpoint,attention_backend=args.attention_backend)
+        model,info=load_former(args.repo,args.checkpoint,attention_backend=args.attention_backend,sdpa_kernel=args.sdpa_kernel)
         model=model.to(device).eval()
         revision=FORMER_REVISION
     args.out.mkdir(parents=True,exist_ok=False)
@@ -119,10 +167,16 @@ def main():
         save_json(oracle_dir/"inputs.json",scene.inputs)
     report=dict(
         protocol="author_checkpoint_calibrated_scene",model=args.model,revision=revision,
-        checkpoint_sha256=sha,torch_version=str(torch.__version__),device=str(device),bf16=args.bf16,
+        checkpoint_sha256=sha,
+        selected_views=len(allowed_refs), full_scene=len(allowed_refs)==len(scene.refs),
+        sdpa_enabled=dict(flash=torch.backends.cuda.flash_sdp_enabled(),
+                          math=torch.backends.cuda.math_sdp_enabled(),
+                          mem_efficient=torch.backends.cuda.mem_efficient_sdp_enabled()),
+        torch_version=str(torch.__version__),device=str(device),bf16=args.bf16,
         parameters=sum(x.numel() for x in model.parameters()),model_spec=info,views=[],
         precision=dict(
             cudnn_enabled=torch.backends.cudnn.enabled,
+            deterministic=torch.are_deterministic_algorithms_enabled(),
             cudnn_allow_tf32=torch.backends.cudnn.allow_tf32,
             cuda_matmul_allow_tf32=torch.backends.cuda.matmul.allow_tf32,
             cas_kernels=args.cas_kernels if args.model=="casmvsnet" else None,
@@ -133,14 +187,22 @@ def main():
     sync=lambda:torch.cuda.synchronize(device) if device.type=="cuda" else None
     with torch.inference_mode():
         for i,ref in enumerate(scene.refs):
+            if ref not in allowed_refs:
+                continue
             batch=scene[i].to(device)
+            arrays = {}
+            keep_arrays = args.trace_arrays and ref in args.trace_refs
             sync()
             start=perf_counter()
             if args.model=="casmvsnet":
                 pred=model(batch)
                 depth,conf=pred.depth*1000,pred.confidence
             else:
-                depth,conf,stages=former_forward(model,batch,amp=args.bf16)
+                if keep_arrays:
+                    with _capture_former_stages(model,arrays):
+                        depth,conf,stages=former_forward(model,batch,amp=args.bf16)
+                else:
+                    depth,conf,stages=former_forward(model,batch,amp=args.bf16)
             sync()
             seconds=perf_counter()-start
             if depth.shape!=conf.shape or depth.shape[-2:]!=scene.views[ref].rgb.shape[:2]:
@@ -178,12 +240,18 @@ def main():
                     rows=[_stage_summary(j,s.stride,s.candidates_mm,s.logits,s.probability,
                            s.depth_mm,s.confidence,projections[f"stage{j}"])
                           for j,s in enumerate(stages,1)]
+                if keep_arrays:
+                    for j,stage in enumerate(stages,1):
+                        for field in ("candidates_mm","logits","probability","depth_mm","confidence"):
+                            arrays[f"stage{j}_{field}"] = getattr(stage,field)
+                    np.savez(args.out/f"stage-arrays-{ref:08d}.npz",
+                             **{k:v.detach().float().cpu().numpy() for k,v in arrays.items()})
                 save_json(args.out/f"trace-{ref:08d}.json",dict(ref=ref,stages=rows,rgb=_tensor_summary(rgb)))
             np.savez_compressed(args.out/f"{ref:08d}.npz",
                                 z_mm=depth[0].cpu().numpy(),confidence=conf[0].cpu().numpy())
             report["views"].append(row)
             # Keep partial progress readable without presenting the run as completed.
-            save_json(args.out/"progress.json",dict(completed=len(report["views"]),total=len(scene.refs)))
+            save_json(args.out/"progress.json",dict(completed=len(report["views"]),total=len(allowed_refs)))
     report["inference_s"]=sum(v["seconds"] for v in report["views"])
     report["oracle_inference_s"]=sum(v.get("oracle_seconds",0) for v in report["views"]) if oracle else None
     report["peak_cuda_allocated_bytes"]=torch.cuda.max_memory_allocated(device) if device.type=="cuda" else None

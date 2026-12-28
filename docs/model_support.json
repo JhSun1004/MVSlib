@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "support": [
+    {
+      "model": "mvsnet",
+      "path": "native",
+      "level": 4,
+      "evidence": [
+        "synthetic_cpu",
+        "real_cuda_train",
+        "resume",
+        "common_fusion"
+      ]
+    },
+    {
+      "model": "mvsnet",
+      "path": "author_tensorflow",
+      "level": 3,
+      "evidence": [
+        "pinned_entry",
+        "checkpoint_shard_preflight",
+        "original_dtu_step150000_restore",
+        "one_train_ref_cpu_tf2_v1_compat_forward"
+      ]
+    },
+    {
+      "model": "casmvsnet",
+      "path": "native",
+      "level": 4,
+      "evidence": [
+        "synthetic_cpu",
+        "real_cuda_train",
+        "resume",
+        "common_fusion"
+      ]
+    },
+    {
+      "model": "casmvsnet",
+      "path": "author_fpn",
+      "level": 5,
+      "evidence": [
+        "author_checkpoint",
+        "synthetic_stage_parity",
+        "real_cuda_train_inference"
+      ]
+    },
+    {
+      "model": "ucsnet",
+      "path": "native",
+      "level": 4,
+      "evidence": [
+        "synthetic_cpu",
+        "resume",
+        "common_fusion",
+        "real_cuda_train_optimizer_resume",
+        "real_train_five_reference_prediction",
+        "train_depth_diagnostic"
+      ]
+    },
+    {
+      "model": "patchmatchnet",
+      "path": "author",
+      "level": 3,
+      "evidence": [
+        "author_checkpoint_strict_load",
+        "synthetic_cpu_forward",
+        "real_cuda_49_view_train",
+        "common_fusion",
+        "real_train_author_filter_two_votes"
+      ]
+    },
+    {
+      "model": "geomvsnet",
+      "path": "author",
+      "level": 3,
+      "evidence": [
+        "synthetic_cpu_forward_untrained",
+        "author_checkpoint_strict_load",
+        "real_cuda_49_view_train",
+        "common_fusion",
+        "single_reference_numerical_sensitivity",
+        "same_ref_deterministic_zero_repeat"
+      ]
+    },
+    {
+      "model": "mvsformerpp",
+      "path": "author_checkpoint",
+      "level": 3,
+      "evidence": [
+        "pinned_author_source",
+        "strict_weights",
+        "real_cuda_49_view_train",
+        "four_stage_trace",
+        "common_fusion",
+        "native_flash_attention_bf16",
+        "paired_attention_traces",
+        "tf32_and_amp_controls"
+      ]
+    },
+    {
+      "model": "ucsnet",
+      "path": "author",
+      "level": 3,
+      "evidence": [
+        "pinned_author_source",
+        "strict_weights",
+        "legacy_align_corners_true",
+        "real_cuda_49_view_train",
+        "common_fusion"
+      ]
+    }
+  ],
+  "official_reproductions": []
+}

@@ -4,6 +4,10 @@ import torch
 from torch.nn import functional as F
 
 
+from .registry import register
+
+
+@register("loss", "masked_depth")
 def depth_supervision(batch, prediction, kind="l1", stage_weights=None, beta_m=.01):
     if batch.target is None:
         raise ValueError("Depth supervision requires a camera-Z target")

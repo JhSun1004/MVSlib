@@ -1,0 +1,58 @@
+# Research framework and compatibility
+
+The v0.4 development branch composes calibrated inputs, stage modules, fusion and offline evaluators. Existing author paths retain the author graph, precision choices and score conventions. The model support table records the evidence for each independently.
+
+```mermaid
+flowchart LR
+  A["Calibrated MVSBatch"] --> F["Feature extractor"]
+  A --> H["Depth hypotheses and validity"]
+  F --> V["Cost-volume projection"]
+  H --> V
+  V --> M["Per-source matching"]
+  M --> A2["View aggregator"]
+  A2 --> R["Cost regularizer"]
+  R --> D["Depth and confidence"]
+  D --> H
+  D --> U["Fusion"]
+  U --> E["Manifest-based evaluator"]
+```
+
+| Extension | Registered kind | Main contract |
+|---|---|---|
+| Feature extractor | `feature` | Active RGB views in [0,1], with declared channels per integer stride |
+| Hypothesis generator | `hypothesis` | Camera-Z metres, ascending valid slots, global or per-pixel axis and Boolean proposal validity |
+| Cost-volume builder | `volume` | Calibrated features and metre depth via `VolumeInput`; source-ordered feature grids and Boolean projection support via `WarpedVolume` |
+| Matching and view aggregation | `matching`, `aggregation` | Explicit evidence layout and output-channel declaration; incompatible layouts fail before a forward |
+| Regularizer | `regularizer` | [B,C,D,h,w] and usable [B,D,h,w], returning higher-is-better logits |
+| Depth and confidence | `regression`, `confidence` | Masked posterior and same-grid metre depth axis; dense output on the reference grid |
+| Fusion | `fusion` | World coordinates in millimetres, RGB [0,1], explicit protocol ID |
+| Benchmark evaluator | `evaluator` | Fixed cloud asset hashes, unit and world frame, shared reference queries and named result protocol |
+
+In `MVSBatch`, world-to-camera transforms have translations in metres. Intrinsics refer to the integer-centred pixel grid. Built-in feature-grid intrinsics scale rows by inverse stride. Padded camera slots are excluded with explicit validity. The builder cannot reorder source slots. The engine combines builder support with candidate, reference-pixel and source-view validity. Matching and aggregation declarations specify representation as well as channel count. Arbitrary learned depths use `candidate_overrides` by feature stride and preserve differentiation through the native sweep.
+
+## External plugins and controlled ablations
+
+Install an authorized external package in the experiment interpreter and pass explicit `--plugin package.registration` before the installed CLI subcommand. The import executes trusted code in-process. Config files cannot import modules. The CLI records the registration module digest, also stored in training checkpoints and checked on inference and recovery. Pin the rest of the plugin environment separately. Keep private code, configs, and weights in the external package.
+
+The repository provides a public module example. From the checkout:
+
+```bash
+python -m pip install '.[torch]'
+python -m mvslib demo runs/train --seed 0
+python -m mvslib demo runs/score --seed 9
+PYTHONPATH=. python tools/ablate.py --matrix configs/ablations/module_contract_fixture.yaml \
+  --plugin examples.public_plugin --train-scene runs/train --score-scene runs/score \
+  --reference runs/score/reference.npy --out runs/module-fixture
+```
+
+Single-matching and multi-component arms share training and scoring data, seed, budget, and fixed reference queries. Optional `capacity` can explicitly select feature width, regularizer width or levels, and matching groups. `parameter_tolerance` is the allowed relative deviation from the named baseline; 0 requires exact equality before training. The report includes byte manifests, counts, absolute metrics and paired deltas. A capacity-matched comparison still changes the named capacity settings and should report them.
+
+## Benchmark tracks
+
+Use `mvslib-benchmark MANIFEST --out fresh-directory`. `common` requires equal fusion protocol labels, `author` retains separate author fusion declarations, and `official-receipt` maps pre-existing external evaluation receipts to the exact scored clouds. Official receipt collection records external evidence and the evaluator revision without sending a submission. Receipt labels require an evaluator revision and an explicit public evaluation role. `dtu-seeded` uses DTU reference laser, observation grid and ground plane in millimetres. `aligned` works on user-provided aligned clouds in mm, cm or m; report units are millimetres. Each role keeps its identity.
+
+DTU, Tanks and Temples, ETH3D and calibrated industrial scenes use the same manifest interface. The reconstruction CLI expects a prepared calibrated scene with images, cameras and ordered pairs. Convert native formats separately and record camera convention, alignment, cropping, resolution and source selection. A private industrial scene is passed using local paths and the `calibrated` benchmark dataset identifier. The framework does not retrieve an external dataset or reuse a hidden evaluation split.
+
+- [Tanks and Temples official data and alignment](https://www.tanksandtemples.org/download/)
+- [ETH3D multi-view evaluation documentation](https://www.eth3d.net/documentation)
+- [DTU reference evaluation and the existing author recipe](FULL_SCENE_REPRODUCTION.md#dtu-point-cloud-evaluation)

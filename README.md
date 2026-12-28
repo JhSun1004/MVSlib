@@ -77,3 +77,5 @@ MVSlib project code covered by the maintainers' authorization uses [Apache-2.0](
 ## v0.3 model verification
 
 The draft adds the [v0.3 support matrix](docs/MODEL_SUPPORT.md) and [controlled DTU TRAIN verification](docs/TRAIN_AUTHOR_VERIFICATION.md). The v0.2 table above documents the released baseline.
+
+For v0.4 development see [module contracts, external plugins and benchmark tracks](docs/RESEARCH_FRAMEWORK.md).

@@ -27,8 +27,9 @@ See the per-method evidence before selecting a checkpoint. Artifact-specific red
 | RobustMVD | 3DV 2022 | Indexed | 2026-09-14 | [Apache-2.0](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/LICENSE) |
 | MonoMVSNet | ICCV 2025 | Indexed | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
 | MVSMamba | NeurIPS 2025 | Indexed | 2026-01-16 | [MIT](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE) |
+| RRT-MVS | AAAI 2025 | Indexed | 2025-11-04 | [MIT](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE) |
 
-Native reproduction and official evaluation remain pending for every entry.
+See [model support](MODEL_SUPPORT.md) for experimental scope. Author benchmark claims belong to their original papers.
 The legacy CasMVSNet command adapter remains available alongside its native implementation.
 
 ## PFLlib
@@ -67,6 +68,8 @@ MVSNet: Depth Inference for Unstructured Multi-view Stereo. [Publication](https:
 Source entry points reviewed include [mvsnet/model.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/mvsnet/model.py), [cnn_wrapper/network.py](https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/cnn_wrapper/network.py).
 
 **Weight release.** Author README links DTU, BlendedMVS and ETH3D models. Verify model variant..
+
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -126,6 +129,8 @@ Source entry points reviewed include [CasMVSNet/models/cas_mvsnet.py](https://gi
 
 **Weight release.** Author CasMVSNet README links a 48/32/8 checkpoint.
 
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Three coarse-to-fine reference cost volumes |
@@ -154,6 +159,8 @@ Deep Stereo Using Adaptive Thin Volume Representation with Uncertainty Awareness
 Source entry points reviewed include [networks/ucsnet.py](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/networks/ucsnet.py), [networks/submodules.py](https://github.com/touristCheng/UCSNet/blob/a1361810f47b420941a1e7b32e24f37c305f0953/networks/submodules.py).
 
 **Weight release.** Pinned author tree contains checkpoints/model.ckpt.
+
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -213,6 +220,8 @@ Source entry points reviewed include [models/net.py](https://github.com/Fangjinh
 
 **Weight release.** Official trained state dict and TorchScript documented. Author pins a historical paper-reproduction revision..
 
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Learned iterative PatchMatch plus image-guided refinement |
@@ -270,6 +279,8 @@ GeoMVSNet: Learning Multi-View Stereo With Geometry Perception. [Publication](ht
 Source entry points reviewed include [models/geomvsnet.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geomvsnet.py), [models/geometry.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geometry.py), [models/loss.py](https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/loss.py).
 
 **Weight release.** Author DTU weights and BlendedMVS fine-tuned variants are linked.
+
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -329,6 +340,8 @@ Source entry points reviewed include [models/networks/DINOv2_mvsformer_model.py]
 
 **Weight release.** Pinned README provides model variants, checkpoint links and GPU-specific environments.
 
+**MVSlib evidence.** See model support and experimental scope in MODEL_SUPPORT.md.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Transformer-enhanced multistage reference depth |
@@ -357,6 +370,10 @@ GoMVS: Geometrically Consistent Cost Aggregation for Multi-View Stereo. [Publica
 Source entry points reviewed include [models/GoMVSNet.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/GoMVSNet.py), [models/gca_module.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/gca_module.py), [models/compute_normal.py](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/compute_normal.py).
 
 **Weight release.** Author links DTU and BlendedMVS-pretrained checkpoints.
+
+[Weight source](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -387,6 +404,10 @@ Source entry points reviewed include [models/diffusion.py](https://github.com/cv
 
 **Weight release.** Author links DiffMVS/CasDiffMVS and newer blended checkpoint variants.
 
+[Weight source](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Confidence-aware diffusion refinement starting from a coarse depth |
@@ -416,6 +437,10 @@ Source entry points reviewed include [src/mvsanywhere/modules/cost_volume.py](ht
 
 **Weight release.** Author README provides hero model and variants.
 
+[Weight source](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Reference-centric general-purpose zero-shot network with monocular and multiview pathways |
@@ -444,6 +469,10 @@ BridgeMVS: Bridging Multi-View Stereo and Monodepth via Bidirectional Dynamic Fu
 Source entry points reviewed include [models/bridgemvs.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bridgemvs.py), [models/bdf.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bdf.py), [models/loss.py](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/loss.py).
 
 **Weight release.** Author supplies low/high DTU and Tanks & Temples models plus separate Depth Anything V2 backbone.
+
+[Weight source](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -532,6 +561,10 @@ Source entry points reviewed include [models/monomvsnet.py](https://github.com/J
 
 **Weight release.** Official DTU and blended weights; separately sourced Depth Anything V2 and TEED.
 
+[Weight source](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | Monocular-prior-guided multistage MVS |
@@ -561,6 +594,10 @@ Source entry points reviewed include [models/MVSMamba.py](https://github.com/Jia
 
 **Weight release.** Author announced pretrained weights and code release; see README.
 
+[Weight source](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/README.md) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
 | Network | Architecture | State-space-enhanced cascaded MVS |
@@ -581,3 +618,36 @@ Source entry points reviewed include [models/MVSMamba.py](https://github.com/Jia
 | Integration | Integration | Whole-network adapter first |
 |  | Reusable primitives | Camera I/O and warp |
 |  | Semantics to preserve | Keep reference/source scan order, state-space operators and author texture/geometry preprocessing |
+
+## RRT-MVS
+
+RRT-MVS: Recurrent Regularization Transformer for Multi-View Stereo. [Publication](https://ojs.aaai.org/index.php/AAAI/article/view/32418) · [Pinned author repository](https://github.com/JianfeiJ/RRT-MVS/tree/179b797ca17681a80b4d1e1cf7e9135f30156b17) · [README](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/README.md)
+
+Source entry points reviewed include [models/MVS4Net.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/MVS4Net.py), [models/RRT.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/RRT.py), [models/module.py](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/models/module.py).
+
+**Weight release.** Author README links DTU and Tanks and Temples pretrained models.
+
+[Weight source](https://drive.google.com/drive/folders/1D6qCEG-Iqy55zbcuXN7RviiCYEp0QAmQ?usp=sharing) · Rechecked 2026-12-28.
+
+**MVSlib evidence.** L0 — source and weight links indexed, numerical reproduction pending.
+
+| Area | Module | Author design and MVSlib boundary |
+|---|---|---|
+| Network | Architecture | Cascade with recurrent Transformer regularization |
+|  | Feature | Image pyramid feeds multiscale matching |
+|  | Cross-view interaction | Multi-view correlation and recurrent slice interaction after matching |
+|  | Camera geometry | Pinhole camera projection and position adaptation inside the regularizer |
+|  | Depth candidates | Coarse-to-fine depth planes |
+| Matching | Homography warping | Differentiable homography |
+|  | Cost volume | Plane-sweep feature correlation |
+|  | Aggregation | Author cascade reduces source evidence before regularization |
+|  | Regularization | Separate depth and spatial reasoning with recurrent attention, depth residual attention, and positional adaptation |
+|  | Stage schedule | Later stage search follows earlier depth estimates |
+| Prediction and evaluation | Readout | Stage probability and depth readout |
+|  | Confidence | Inference exports depth confidence for fusion |
+|  | Loss | Supervised multi-stage depth training |
+|  | Fusion | Author scripts use normal fusion for DTU and dynamic fusion recipes for Tanks & Temples |
+|  | Datasets and evaluation | DTU official MATLAB evaluator and Tanks and Temples submission |
+| Integration | Integration | Pin the author network first, then extract the regularizer under matched tensor conventions |
+|  | Reusable primitives | Projection, view packing, point export and controlled evaluation |
+|  | Semantics to preserve | Preserve depth slice order, spatial position adaptation and recurrent state |

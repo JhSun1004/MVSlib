@@ -46,7 +46,7 @@ def render(data):
             f"{method['last_commit_date']} | {license} |"
         )
     lines.extend([
-        "", "Native reproduction and official evaluation remain pending for every entry.",
+        "", "See [model support](MODEL_SUPPORT.md) for experimental scope. Author benchmark claims belong to their original papers.",
         "The legacy CasMVSNet command adapter remains available alongside its native implementation.",
         "",
     ])
@@ -58,6 +58,10 @@ def render(data):
             f"[Pinned author repository]({m['code']}/tree/{m['commit']}) · [README]({m['readme']})",
             "", f"Source entry points reviewed include {display_sources}.",
             "", f"**Weight release.** {m['weight_release']}.", "",
+            *([f"[Weight source]({m['weight_source']}) · Rechecked {m['source_rechecked']}.", ""]
+              if "source_rechecked" in m else []),
+            *([f"**MVSlib evidence.** {m['reproduction_status']}.", ""]
+              if "reproduction_status" in m else []),
             "| Area | Module | Author design and MVSlib boundary |", "|---|---|---|",
         ])
         for group, keys in GROUPS:

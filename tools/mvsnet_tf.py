@@ -57,7 +57,8 @@ def main():
         raise ValueError("Each selected reference requires the specified number of distinct source views")
     selected = {ref:sources[:args.views-1] for ref,sources in pairs.items() if ref in refs}
     output = args.out.resolve()
-    script = [str(args.python.resolve())]
+    # The spelling of a virtualenv interpreter selects its pyvenv.cfg.
+    script = [str(args.python.absolute())]
     if args.compat_tf2:
         script.append(str(Path(__file__).with_name("mvsnet_tf_compat.py").resolve()))
     argv = [

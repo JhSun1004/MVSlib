@@ -100,7 +100,7 @@ PatchmatchNet's author filter improved its global F@1 while losing 16,189 fixed 
 
 ## Original TensorFlow MVSNet restoration
 
-The unmodified pinned 3DCNN author source restored the original DTU step-150000 checkpoint and produced a calibrated 128×96 depth and confidence map from one 512×384 TRAIN reference with two sources. The probe used CPU TensorFlow 2.15.1 v1 compatibility, Python 3.11, TensorFlow Slim, and explicit adapters for the original Python 2 integer shape and image I/O conventions. The original Python 2/CUDA environment and a full DTU reconstruction remain separate validation scopes.
+The unmodified pinned 3DCNN author source restored the original DTU step-150000 checkpoint and produced a calibrated 128×96 depth and confidence map from one 512×384 TRAIN reference with two sources. The probe used CPU TensorFlow 2.15.1 v1 compatibility, Python 3.11, TensorFlow Slim, and explicit adapters for the original Python 2 integer shape and image I/O conventions. The original Python 2/CUDA environment and a full DTU reconstruction remain separate validation scopes. The original confidence export sums clipped floor and ceiling neighbors, which can repeat a bin. This pilot emitted a maximum of 1.987. Keep the raw author score distinct from a calibrated probability.
 
 ```bash
 CUDA_VISIBLE_DEVICES="" python tools/mvsnet_tf.py --compat-tf2 --python "$TF_PYTHON" \

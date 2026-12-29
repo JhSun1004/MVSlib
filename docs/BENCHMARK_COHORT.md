@@ -37,6 +37,25 @@ and thresholds fixed. Pair both clouds with the same model's sealed 512
 cloud and score against the same fixed reference population. Record
 peak allocated GPU memory and separately measured stage durations.
 
+Export the paired effects from the scored receipts with
+`python tools/compare_dtu_resolution.py resolution-manifest.json --out runs/resolution-report`.
+Declare each comparison under `pairs` with `scene`, `model`, and `width` (768
+or 1024). Set `receipt` to an object with `path` (relative to the manifest)
+and `sha256` after the fixed-query score is sealed. Its run IDs are
+`grid512`, `fixed768`, and `angle768` for width 768, or `grid512`,
+`fixed1024`, and `angle1024` for width 1024. Declare pending comparisons
+without a receipt. Before scoring, record the prediction digest used by
+each fusion arm alongside the run configuration.
+
+The fixed-gate change from 512 splits into two within-model contrasts.
+The higher-grid equivalent-gate result minus the 512 result measures the
+grid change under a matched angular rule. The higher-grid fixed result
+minus the higher-grid equivalent result measures the gate change with
+the same prediction. The grid contrast includes feature extraction and
+matching, depth estimation and the change in pixel sampling density.
+Isolating feature matching alone requires an additional diagnostic on
+predictions before fusion, scored on the same independently referenced rays.
+
 Run the cohort tool on a manifest with the following structure:
 
 ```json

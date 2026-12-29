@@ -36,5 +36,5 @@ reprojection gate. The timing columns report inference and fusion intervals
 recorded by the run. They exclude queue time. FLOPs and full end-to-end timing
 are unmeasured for this archive.
 
-[Scene CSV](per_scene.csv) · [JSON](scores.json) · [Macro CSV](macro.csv) ·
+[Eight-method intake matrix](coverage_matrix.csv) · [Scene CSV](per_scene.csv) · [JSON](scores.json) · [Macro CSV](macro.csv) ·
 [LaTeX](macro.tex) · [Fixed queries](fixed_query.csv) · [Resolution CSV](resolution.csv)

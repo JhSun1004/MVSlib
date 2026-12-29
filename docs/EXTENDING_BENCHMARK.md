@@ -87,3 +87,26 @@ data-specific thresholds. The local aligned diagnostics and official
 score receipts have separate entry points. Use public development assets and
 the [official evaluator documentation](https://www.tanksandtemples.org/)
 to provision a new scene.
+
+## First ten-method milestone
+
+The count below treats model variants as one method family. The five common
+methods and TensorFlow MVSNet have archived 49-view real fusion and evaluation.
+BridgeMVS low adds archived author-native real reconstruction evidence. Its
+high variant remains at launch-plan validation.
+
+| Method | Verified execution evidence | Real reconstruction and scoring | Training and resume evidence |
+|---|---|---|---|
+| MVSNet | Native synthetic and original TensorFlow weight restore with 49 real references | Native-grid fusion and independent laser diagnostic | Native training and resume |
+| CasMVSNet | Native and author-weight execution on real scenes | Five-scene common score and author filter diagnostic | Native training and resume |
+| UCS-Net | Native training and author-weight real prediction | Five-scene common score | Native training and resume |
+| PatchmatchNet | Author-weight real prediction | Five-scene common score and author filter diagnostic | Pending |
+| GeoMVSNet | Author-weight real prediction and numerical controls | Five-scene common score and author PCD alternative | Pending |
+| MVSFormer++ | Pinned author weights, real prediction and FlashAttention controls | Five-scene common score | Pending |
+| BridgeMVS | Source pinned, low historical real run, separate high launch plan | Historical low author-native reconstruction | Pending |
+| MonoMVSNet | Source pinned, historical 196 prediction artifacts and launcher contract test | Full target-cohort reconstruction and independent score pending | Pending |
+| GoMVS | Pinned source and untrained synthetic forward | Real weights and deployment normals pending | Pending |
+| COLMAP | Calibrated workspace fixture and dense launch plan | CUDA PatchMatch and real dense fusion pending | Not applicable |
+
+The current scope contains seven method families with real reconstruction
+evidence and five within the common 25-cell cohort.

@@ -1,0 +1,116 @@
+{
+  "scene": "courtyard",
+  "dataset": "ETH3D high-resolution public TRAIN",
+  "role": "public-exposed-dev",
+  "report": {
+    "protocol": "author_checkpoint_calibrated_scene",
+    "model": "casmvsnet",
+    "revision": "2ae7da65515c82025383a0fbee8d6fe063dc7101",
+    "checkpoint_sha256": "ac343e1a6fcec1f6f1cf13a8fd04a9831c0ce09854b73e396dc1d82926eb35dd",
+    "selected_views": 38,
+    "precision": {
+      "cudnn_enabled": false,
+      "deterministic": false,
+      "cudnn_allow_tf32": false,
+      "cuda_matmul_allow_tf32": false,
+      "cas_kernels": "aten"
+    },
+    "inference_s": 5.063077650265768,
+    "peak_cuda_allocated_bytes": 7130057216,
+    "parameters": 934304
+  },
+  "fusion": {
+    "mode": "consistent",
+    "protocol": "mvs_common_fusion_mm",
+    "points": 725088,
+    "fusion_s": 9.486941952025518,
+    "cloud_sha256": "4a61b0c36c66152829e985bd003cbff4f0dd41d9357341b9980886f5fc32bc4c"
+  },
+  "fusion_wall_s": 12.55,
+  "fusion_peak_rss_kib": 929188,
+  "leases": [
+    {
+      "stage": "lease-probe",
+      "seconds": 6.399138680892065,
+      "released": true,
+      "returncode": 0
+    },
+    {
+      "stage": "lease-formal",
+      "seconds": 11.802857803879306,
+      "released": true,
+      "returncode": 1
+    },
+    {
+      "stage": "lease-ref22-r2",
+      "seconds": 7.701193643035367,
+      "released": true,
+      "returncode": 1
+    },
+    {
+      "stage": "lease-aten-probe",
+      "seconds": 7.3055881599429995,
+      "released": true,
+      "returncode": 0
+    },
+    {
+      "stage": "lease-aten-remaining",
+      "seconds": 17.129763955948874,
+      "released": true,
+      "returncode": 0
+    }
+  ],
+  "total_gpu_seconds": 50.33854224369861,
+  "scores": [
+    {
+      "threshold_m": 0.01,
+      "completeness": 0.0265827,
+      "accuracy": 0.878799,
+      "f1": 0.0516045
+    },
+    {
+      "threshold_m": 0.02,
+      "completeness": 0.0610098,
+      "accuracy": 0.955271,
+      "f1": 0.114695
+    },
+    {
+      "threshold_m": 0.05,
+      "completeness": 0.163445,
+      "accuracy": 0.987734,
+      "f1": 0.280477
+    },
+    {
+      "threshold_m": 0.1,
+      "completeness": 0.261015,
+      "accuracy": 0.994844,
+      "f1": 0.413533
+    },
+    {
+      "threshold_m": 0.2,
+      "completeness": 0.354771,
+      "accuracy": 0.996752,
+      "f1": 0.52329
+    },
+    {
+      "threshold_m": 0.5,
+      "completeness": 0.455734,
+      "accuracy": 0.997694,
+      "f1": 0.62567
+    }
+  ],
+  "official_log_sha256": "f9f6db91a09cd087e2e31c1d58e4bd18ea3ad8052a2d5c47fe5d84b567b26928",
+  "verify_manifest_sha256": "7f42715cdd395b5add642ea3482cfefa9fa302643213ef46bc790afb7f354448",
+  "frozen_manifest_sha256": "baae86f7bca357be97c296cf6b036ada9be7f41e22aaad939bbbde38131fce26",
+  "input_wh": [
+    768,
+    512
+  ],
+  "source_views": 4,
+  "depth_unit": "mm",
+  "official_score_unit": "m",
+  "allowed_gpu_seconds": 300,
+  "evaluator_sha256": "ac972e6048856ad17f00f60f659c2ed375122db004e845f9404d3d244321fd4e",
+  "score_cloud_sha256": "416ce63ffdd5792195e7281340c4e7e2f4ae4b7c865789643b282c19f78966a0",
+  "prediction_scope_sha256": "235a2fd79350b77793f2a1562c26f9f9ea934ede06021269929d8dc28d53aa15"
+}

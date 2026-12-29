@@ -125,7 +125,7 @@ centres and converts world-to-camera translation and depth bounds to mm.
 python tools/prepare_eth3d_cas.py prepare "$COURTYARD_CALIBRATED_METRES" runs/courtyard-input
 python tools/author_scene.py --model casmvsnet --repo "$CAS_AUTHOR_REPO" \
   --checkpoint "$CAS_WEIGHTS" --sha256 "$CAS_WEIGHTS_SHA256" --scene runs/courtyard-input \
-  --sources 4 --out runs/courtyard-depth
+  --sources 4 --cas-kernels aten --out runs/courtyard-depth
 python tools/fuse.py --config configs/experiments/eth3d_cas_common.yaml --scene runs/courtyard-input \
   --predictions runs/courtyard-depth --out runs/courtyard-fusion
 python tools/prepare_eth3d_cas.py cloud-m runs/courtyard-fusion/cloud.ply runs/courtyard-metres.ply
@@ -137,6 +137,10 @@ candidates and interval scale 1.06. For the common arm, use two votes,
 common reconstruction and its ETH3D score separate from author-protocol
 results, paper scores and industrial validation. Retain prediction and
 fusion durations, allocated GPU peak and official evaluation wall time.
+
+The [verified courtyard run](results/eth3d-courtyard/README.md) uses the
+same ATen FP32 backend for all 38 references. To preflight a reference,
+add `--only-refs 0` and nominate a separate output directory.
 
 For a new independent site, build the [official ETH3D evaluator](https://github.com/ETH3D/multi-view-evaluation)
 from revision `0daa4f4de036d47d37a6ba054c51fd66642ef896` in an isolated

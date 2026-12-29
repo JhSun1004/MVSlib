@@ -20,6 +20,23 @@ hash-checked `tools/prepare_dtu_common_scene.py` writes the registered
 DTU light-3 RGB files and camera receipt. A real scan2 replay of this
 preparation matched the existing output at all 99 files.
 
+For a resolution ablation, prepare each grid from the original RGB. The
+default width of 512 preserves the archived recipe. Use width 768 or 1024
+to apply the centre-aware relative camera affine from that anchor.
+
+```bash
+python tools/prepare_dtu_common_scene.py --rgb-root "$RAW_RGB" \
+  --cams "$RAW_CAMERAS" --pairs "$PAIRS" --seal "$INTAKE_SEAL" \
+  --width 1024 --out runs/scan17-1024
+```
+
+Use one prediction per model, scene and grid. Fuse it twice, with 1 px and
+with a gate equivalent to the 512 baseline in normalized image coordinates
+(1.5 px at width 768 and 2 px at width 1024). Keep the other fusion inputs
+and thresholds fixed. Pair both clouds with the same model's sealed 512
+cloud and score against the same fixed reference population. Record
+peak allocated GPU memory and separately measured stage durations.
+
 Run the cohort tool on a manifest with the following structure:
 
 ```json

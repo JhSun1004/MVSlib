@@ -27,6 +27,8 @@ require locally authorized assets. See the commands and fusion gates in
 | scan17 GeoMVSNet | 0.783632 | 0.421193 | 0.470263 |
 | scan17 MVSFormer++ | 0.448855 | 0.321724 | 0.344688 |
 | scan28 CasMVSNet | 0.816466 | 0.736019 | 0.809792 |
+| scan28 GeoMVSNet | 0.865489 | 0.572469 | 0.638358 |
+| scan28 MVSFormer++ | 0.724820 | 0.519720 | 0.550722 |
 
 Overall distances in millimetres. Each 768 arm uses the same prediction for
 both fusion gates. Regenerate the raster directly from the original imagery.
@@ -36,5 +38,34 @@ reprojection gate. The timing columns report inference and fusion intervals
 recorded by the run. They exclude queue time. FLOPs and full end-to-end timing
 are unmeasured for this archive.
 
+The table below gives equal-scene mean paired changes relative to each
+method's own 512 baseline. Accuracy, Completeness and Overall are distances in
+millimetres. F@1 changes are in percentage points.
+
+| Method | 768 gate | Δ Accuracy | Δ Completeness | Δ Overall | Δ F@1 |
+|---|---|---:|---:|---:|---:|
+| CasMVSNet | fixed | −0.090960 | −0.057869 | −0.074415 | +1.997 |
+| CasMVSNet | equivalent | +0.046177 | −0.079805 | −0.016814 | +0.067 |
+| GeoMVSNet | fixed | −0.423624 | −0.231835 | −0.327729 | +11.181 |
+| GeoMVSNet | equivalent | −0.296143 | −0.244357 | −0.270250 | +8.261 |
+| MVSFormer++ | fixed | −0.240695 | −0.091538 | −0.166116 | +7.052 |
+| MVSFormer++ | equivalent | −0.181278 | −0.096987 | −0.139133 | +5.549 |
+
+GeoMVSNet has the largest change on both scenes under either gate.
+MVSFormer++ improves both distance components on both scenes even under
+the equivalent gate. CasMVSNet under the equivalent gate improves
+Completeness on both scenes and worsens Accuracy on both. All six paired
+predictions gain more 1 mm reference coverage with the equivalent gate
+than with the fixed gate, while F@1 falls relative to the fixed gate.
+These findings describe the two common-protocol scenes. Author-native
+inputs and fusion have separate results.
+
+The 768 peak allocated CUDA memory was 1.88 GiB for CasMVSNet, 1.17 GiB
+for GeoMVSNet and 1.21 GiB for MVSFormer++. Inference took 4.67–5.58 s
+except GeoMVSNet on scan28 at 31.53 s. The measured fusion interval per arm
+was 13.54–15.44 s. The archived timings describe individual runs and
+cannot establish a controlled latency ratio between grids.
+
 [Eight-method intake matrix](coverage_matrix.csv) · [Scene CSV](per_scene.csv) · [JSON](scores.json) · [Macro CSV](macro.csv) ·
-[LaTeX](macro.tex) · [Fixed queries](fixed_query.csv) · [Resolution CSV](resolution.csv)
+[LaTeX](macro.tex) · [Fixed queries](fixed_query.csv) · [Resolution CSV](resolution.csv) ·
+[Resolution fixed queries at all four thresholds](resolution_fixed_query.csv)

@@ -4,15 +4,30 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import numpy as np
 from PIL import Image
 
 from mvslib.benchmark import digest
 from mvslib.scene import demo_scene
 from tools.author_dtu_native import plan, RECIPES
 from tools.eth3d_eval import score_rows
+from tools.prepare_dtu_common_scene import grid_intrinsics
 
 
 class IntegrationRoutes(unittest.TestCase):
+    def test_dtu_resolution_preserves_anchor_pixel_centres(self):
+        raw = np.array([[1200., 15., 800.], [0., 1180., 600.], [0., 0., 1.]])
+        anchor = grid_intrinsics(raw, 512)
+        expected = raw.copy()
+        expected[:2] *= 512 / 1600
+        np.testing.assert_array_equal(anchor, expected)
+        rays = np.array([[0., .5, -.5], [0., -.2, .3], [1., 1., 1.]])
+        for width in (768, 1024):
+            with self.subTest(width=width):
+                projected = grid_intrinsics(raw, width) @ rays
+                np.testing.assert_allclose(projected[:2], (width / 512) * ((anchor @ rays)[:2] + .5) - .5)
+                np.testing.assert_array_equal(projected[2], rays[2])
+
     def test_bridge_high_requires_explicit_scenes_and_preserves_recipe(self):
         with TemporaryDirectory() as root:
             base = Path(root)

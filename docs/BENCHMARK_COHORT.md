@@ -56,6 +56,19 @@ matching, depth estimation and the change in pixel sampling density.
 Isolating feature matching alone requires an additional diagnostic on
 predictions before fusion, scored on the same independently referenced rays.
 
+Run `python tools/compare_dtu_depth_rays.py ray-manifest.json --out ray-score.json`
+after sealing a visibility-qualified reference sample for each nominated
+physical view. The manifest records `scene`, `model`, `role`, `unit` (`mm`),
+`reference_protocol`, and `views`. Each view records `ref`, `anchor_camera`,
+`reference_rays`, and `grids` keyed by `512`, `768`, and `1024`. Each grid
+contains a `camera` and a pre-fusion `prediction` NPZ with `z_mm`. File
+records contain relative `path` and `sha256`. A reference-ray NPY contains
+unique rows `(u512, v512, camera_Z_mm)` obtained independently of the depth
+predictions. The diagnostic reports per-grid coverage and depth error on
+the common valid subset. Keep the reference generation and visibility
+protocol in the receipt; a sparse laser projection does not provide dense
+ground truth.
+
 Run the cohort tool on a manifest with the following structure:
 
 ```json

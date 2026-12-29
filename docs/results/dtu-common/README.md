@@ -66,6 +66,54 @@ except GeoMVSNet on scan28 at 31.53 s. The measured fusion interval per arm
 was 13.54–15.44 s. The archived timings describe individual runs and
 cannot establish a controlled latency ratio between grids.
 
+## Three-grid comparison
+
+All six 1024×768 predictions, twelve fused clouds and twelve independent
+DTU laser scores are complete. Each scene and method reuses one prediction
+across its fixed 1 px and equivalent 2 px fusion gates. The following
+values are Overall distances in mm. Each higher-grid cell lists the fixed
+gate followed by the equivalent gate.
+
+| Scene | Method | 512 | 768 fixed / equivalent | 1024 fixed / equivalent |
+|---|---|---:|---:|---:|
+| scan17 | CasMVSNet | 0.454286 | 0.385904 / 0.427332 | 0.359606 / 0.423872 |
+| scan17 | GeoMVSNet | 0.783632 | 0.421193 / 0.470263 | 0.351682 / 0.411242 |
+| scan17 | MVSFormer++ | 0.448855 | 0.321724 / 0.344688 | 0.294121 / 0.328964 |
+| scan28 | CasMVSNet | 0.816466 | 0.736019 / 0.809792 | 0.745919 / 0.870391 |
+| scan28 | GeoMVSNet | 0.865489 | 0.572469 / 0.638358 | 0.473323 / 0.566520 |
+| scan28 | MVSFormer++ | 0.724820 | 0.519720 / 0.550722 | 0.470869 / 0.517731 |
+
+Under the equivalent gate, the 768-to-1024 mean Overall change is
++0.028569 mm for CasMVSNet, −0.065430 mm for GeoMVSNet and −0.024357 mm
+for MVSFormer++. The Accuracy and Completeness changes are respectively
+(+0.053847, +0.003291), (−0.086907, −0.043953), and
+(−0.009913, −0.038802) mm. GeoMVSNet still benefits on both scenes;
+MVSFormer++ gains shrink, with Completeness contributing more than Accuracy
+on average. CasMVSNet sees little incremental gain on scan17 and regresses
+on scan28. Two scenes provide evidence of diminishing returns in these
+configurations. A general saturation point remains unestablished.
+
+MVSFormer++ leads Overall across both scenes and all five settings.
+The ordering below it changes. At 1024 on scan28, GeoMVSNet leads F@1
+under the fixed gate (88.252% versus 87.721%) while MVSFormer++ leads
+under the equivalent gate (85.033% versus 83.341%). For CasMVSNet on scan28,
+1024 fixed improves F@1 over 768 fixed even as its 1 mm net laser-query
+coverage versus 512 drops from +5,610 to −26,034. At 1024, the equivalent
+gate changes that net to +23,877 and lowers F@1 from 82.572% to 78.267%.
+The two statistics count different populations: fixed-query coverage uses
+reference laser points, and F@1 also includes cloud-side Precision.
+
+At 1024, clouds contain 19.43–29.44 million points per arm. Inference takes
+6.81–8.63 s, fusion 27.77–48.91 s per arm, and peak allocated CUDA memory
+is 1.70–3.33 GiB. The sampled runs differ in runtime conditions. Use the
+paired scores to compare geometry and each run's measurements to plan
+resources. Matching and depth prediction remain combined in the grid
+contrast; a pre-fusion comparison needs independent depth on the same rays.
+
+[Three-grid metrics, F at all thresholds, coverage and resources](resolution_three_grids.csv) ·
+[768-to-1024 paired effects](resolution_768_to_1024_effects.csv) ·
+[Six 1024 score receipt hashes](resolution_1024_receipts.csv)
+
 [Eight-method intake matrix](coverage_matrix.csv) · [Scene CSV](per_scene.csv) · [JSON](scores.json) · [Macro CSV](macro.csv) ·
 [LaTeX](macro.tex) · [Fixed queries](fixed_query.csv) · [Resolution CSV](resolution.csv) ·
 [Resolution fixed queries at all four thresholds](resolution_fixed_query.csv)

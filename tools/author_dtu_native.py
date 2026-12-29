@@ -2,13 +2,17 @@
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
 from pathlib import Path
 from time import perf_counter
 
+from PIL import Image
+
 from mvslib.benchmark import digest, read_cloud, save_json
+from mvslib.scene import read_camera, read_pairs
 
 
 RECIPES = {
@@ -16,6 +20,44 @@ RECIPES = {
     "bridgemvs_high": ("623a9840489c8ea997b90839423537d9754f0beb", "test_dtu.py", 1600, 1152),
     "monomvsnet": ("04858189f0f69b9299750a7c5d2fd168c64086e7", "test_dtu_dypcd.py", 1152, 832),
 }
+
+
+def validate_inputs(root, scenes, *, raw_size=None):
+    results = {}
+    for name in scenes:
+        folder = root / name
+        pair_file = folder / "pair.txt"
+        pairs = read_pairs(pair_file)
+        refs = {}
+        for ref, sources in pairs.items():
+            if len(sources) < 4:
+                raise ValueError(f"{name}/{ref} needs at least four ordered sources")
+            filename = f"{ref:08d}.jpg"
+            choices = [folder / sub / filename for sub in ("images_post", "images")]
+            image = next((path for path in choices if path.is_file()), None)
+            if image is None:
+                raise FileNotFoundError(f"Missing JPG for {name}/{ref}")
+            with Image.open(image) as pixels:
+                size = list(pixels.size)
+            if raw_size and any(dimension < limit for dimension, limit in zip(size, raw_size)):
+                raise ValueError(f"{name}/{ref} needs original high-resolution imagery")
+            camera = folder / "cams" / f"{ref:08d}_cam.txt"
+            _, _, tail = read_camera(camera)
+            if len(tail) < 2 or not all(math.isfinite(value) and value > 0 for value in map(float,tail[:2])):
+                raise ValueError(f"{name}/{ref} has invalid DTU near or interval")
+            refs[str(ref)] = dict(rgb_sha256=digest(image), camera_sha256=digest(camera),
+                                  rgb_folder=image.parent.name, rgb_size=size, sources=sources[:4])
+        results[name] = dict(pair_sha256=digest(pair_file), views=refs)
+    return results
+
+
+def check_runtime(repo, script):
+    # The pinned author entry point imports its loader and extension modules before parsing --help.
+    result = subprocess.run([sys.executable,"-B",str(repo / script),"--help"], cwd=repo,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+    if result.returncode or "--testpath" not in result.stdout:
+        raise RuntimeError(f"Author runtime import/help probe failed:\n{result.stdout[-4000:]}")
+    return dict(python=sys.version.split()[0], author_help_passed=True)
 
 
 def plan(args):
@@ -60,10 +102,11 @@ def plan(args):
     else:
         prior = args.mono_weights or repo / "pre_trained_weights/depth_anything_v2_vitb.pth"
         priors[prior.name] = digest(prior)
+    source = validate_inputs(scene,scenes,raw_size=(width,height) if args.model=="bridgemvs_high" else None)
     return dict(mode="plan", track="author", protocol=args.model+"_author_dtu",
                 revision=revision, checkpoint_sha256=checkpoint_sha, prior_sha256=priors,
                 scene_list_sha256=digest(args.scene_list), scenes=scenes, image_size=[width,height],
-                command=command)
+                inputs=source, command=command)
 
 
 def main(argv=None):
@@ -73,9 +116,12 @@ def main(argv=None):
         parser.add_argument("--"+field, type=Path, required=True)
     parser.add_argument("--sha256", required=True, help="Expected author checkpoint SHA-256")
     parser.add_argument("--mono-weights", type=Path, help="Optional BridgeMVS mono checkpoint")
+    parser.add_argument("--check-runtime", action="store_true", help="Import pinned author CLI without inference")
     parser.add_argument("--execute", action="store_true", help="Use the current authorized GPU runtime")
     args = parser.parse_args(argv)
     report = plan(args)
+    if args.check_runtime or args.execute:
+        report["runtime"] = check_runtime(args.repo.resolve(),RECIPES[args.model][1])
     if args.execute:
         args.out.mkdir(parents=True)
         (args.out / "scenes.txt").write_text("\n".join(report["scenes"])+"\n")

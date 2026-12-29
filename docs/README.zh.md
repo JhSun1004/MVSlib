@@ -87,3 +87,18 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 [统一运行示例](ALGORITHM_PLATFORM.md) · [模型支持矩阵](MODEL_SUPPORT.md) · [四类 Benchmark 成绩表](BENCHMARK_MATRIX.md) · [数据集协议](DATASET_MATRIX.md)。正式版使用 v0.2.0 发布文档。
 
 [开发候选安装与扩展说明](EXTENDING_BENCHMARK.md) · [DTU 实测总表、配对覆盖和分辨率对照](results/dtu-common/README.md)
+
+## 作者运行时与外部几何
+
+在开发候选上使用 `pip install '.[yaml]'` 安装 YAML Benchmark 支持。
+PyTorch 训练使用 `.[torch]`。作者模型通过 `--runtime-python` 选择独立环境。
+BridgeMVS high 和 MonoMVSNet 使用 `--check-runtime` 核验作者 CLI 与依赖。
+GoMVS 的 `--preflight` 核验权重、物理视图、标定与部署法线。
+COLMAP 的 `--check-runtime` 核验 CUDA build 和 PatchMatch 入口。
+[安装与复现步骤](EXTENDING_BENCHMARK.md)
+
+`mvslib inspect-geometry` 可生成固定相机输入身份，并核查来自 SfM 或
+传感器的世界坐标稀疏点。PLY/NPY 点云评价使用声明的坐标系和单位。
+ETH3D courtyard 按公开曝光 DEV 登记，评分使用中央绑定的官方评价器。
+[固定相机、外部几何与评价接口](EXTERNAL_INPUTS.md) ·
+[已验签 DTU 结果、宏平均和覆盖配对](results/dtu-common/README.md)

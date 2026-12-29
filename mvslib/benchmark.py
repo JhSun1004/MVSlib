@@ -47,6 +47,8 @@ def read_cloud(path, *, colors=False):
             raise ValueError('RGB comparison requires a colored PLY')
         return np.load(p,allow_pickle=False)
     types=dict(char='i1',uchar='u1',short='i2',ushort='u2',int='i4',uint='u4',float='f4',double='f8')
+    types.update(dict(int8='i1',uint8='u1',int16='i2',uint16='u2',
+                      int32='i4',uint32='u4',float32='f4',float64='f8'))
     with p.open('rb') as f:
         if f.readline().strip()!=b'ply':
             raise ValueError('Expected PLY or NPY')
@@ -59,12 +61,12 @@ def read_cloud(path, *, colors=False):
                 vertex=tok[1]=='vertex'
                 if n is None and not vertex:raise ValueError("Vertex must come first")
                 if vertex:n=int(tok[2])
-            if vertex and tok[0]=='property':props.append((tok[2],'<'+types[tok[1]]))
+            if vertex and tok[0]=='property':props.append((tok[2],types[tok[1]]))
             if tok[0]=='end_header': break
         else: raise ValueError('Missing end_header')
         if not n or n<0:raise ValueError('Empty PLY')
-        if fmt=='binary_little_endian':
-            dtype=np.dtype(props)
+        if fmt in {'binary_little_endian','binary_big_endian'}:
+            dtype=np.dtype(props).newbyteorder('<' if fmt=='binary_little_endian' else '>')
             if n*dtype.itemsize>p.stat().st_size-f.tell():raise ValueError('Short PLY')
             v=np.fromfile(f,dtype,count=n)
         elif fmt=='ascii':

@@ -41,6 +41,10 @@ def main(argv=None):
             q.add_argument('--reference',type=Path,required=name=='compare')
         if name=='fuse':
             q.add_argument('--pair-file',type=Path)
+    geometry=sub.add_parser('inspect-geometry',help="Inspect sparse XYZ and fixed-camera provenance")
+    geometry.add_argument('scene',type=Path)
+    geometry.add_argument('--unit',required=True,choices=('m','cm','mm'))
+    geometry.add_argument('--sparse-manifest',type=Path)
     e=sub.add_parser('evaluate')
     e.add_argument('cloud',type=Path)
     e.add_argument('reference',type=Path)
@@ -60,6 +64,10 @@ def main(argv=None):
         result={'scene':str(a.folder),'seed':a.seed}
     elif a.task=='fit':
         result=fit(a.scene,load_config(a.config),a.out)
+    elif a.task=='inspect-geometry':
+        from .geometry_inputs import inspect_sparse_geometry, scene_identity
+        result=(inspect_sparse_geometry(a.scene,a.sparse_manifest,unit=a.unit)
+                if a.sparse_manifest else dict(unit=a.unit,camera_inputs=scene_identity(a.scene)))
     elif a.task=='evaluate':
         result=metrics(read_cloud(a.cloud),read_cloud(a.reference))[0]
     elif a.task=='compare':

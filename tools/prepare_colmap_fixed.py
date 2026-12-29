@@ -7,6 +7,7 @@ import shutil
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from mvslib.geometry_inputs import inspect_sparse_geometry
 from mvslib.benchmark import digest, save_json
 from mvslib.scene import UNIT_TO_METRES, load_scene, read_pairs
 
@@ -18,6 +19,7 @@ def main():
     parser.add_argument("--unit", choices=UNIT_TO_METRES, required=True)
     parser.add_argument("--depth-bounds", type=float, nargs=2, required=True,
                         metavar=("NEAR", "FAR"), help="Positive scene-wide camera-Z bounds in scene units")
+    parser.add_argument("--sparse-manifest", type=Path, help="Bind external sparse XYZ as workspace provenance")
     args = parser.parse_args()
     scene, out = args.scene.resolve(), args.out.resolve()
     near, far = args.depth_bounds
@@ -25,6 +27,7 @@ def main():
         parser.error("Choose a fresh workspace outside the input scene")
     if not np.isfinite([near,far]).all() or not 0 < near < far:
         parser.error("Require finite and increasing positive depth bounds")
+    geometry = inspect_sparse_geometry(scene,args.sparse_manifest,unit=args.unit) if args.sparse_manifest else None
     pairs = read_pairs(scene/"pair.txt")
     views, _ = load_scene(scene)
     names, cameras, poses, source_assets = {}, [], [], {}
@@ -58,10 +61,13 @@ def main():
         for ref,srcs in pairs.items()
     ))
     (out/"stereo/fusion.cfg").write_text("".join(names[ref]+"\n" for ref in pairs))
-    save_json(out/"fixed_calibration.json",dict(unit=args.unit,depth_bounds=list(args.depth_bounds),
+    calibration = dict(unit=args.unit,depth_bounds=list(args.depth_bounds),
               pair_sha256=digest(scene/"pair.txt"),camera_sha256={
                   str(i):digest(scene/"cams"/f"{i:08d}_cam.txt") for i in views},images=source_assets,
-              physical_image_names=names))
+              physical_image_names=names)
+    if geometry is not None:
+        calibration["external_sparse_geometry"] = geometry
+    save_json(out/"fixed_calibration.json",calibration)
 
 
 if __name__ == "__main__":

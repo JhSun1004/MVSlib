@@ -38,7 +38,7 @@ def _external(parser, path, argv, *, reconstruct):
     if not entry.is_file() or not (root/"mvslib"/"__init__.py").is_file():
         parser.error("The nominated MVSlib checkout does not contain this adapter")
     env = {**os.environ, "PYTHONPATH":os.pathsep.join(filter(None, (str(root), os.environ.get("PYTHONPATH"))))}
-    common_fusion = reconstruct and not path.get("standalone")
+    common_fusion = reconstruct and not path.get("standalone") and "--preflight" not in adapter_args
     predicted = args.out/"prediction" if common_fusion else args.out
     identity = ["--model",path["adapter_model"]] if "adapter_model" in path else []
     if common_fusion and any(flag.split("=")[0] == "--only-refs" for flag in adapter_args):

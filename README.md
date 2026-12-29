@@ -104,3 +104,5 @@ MVSlib project code covered by the maintainers' authorization uses [Apache-2.0](
 [Research modules and plugins](docs/RESEARCH_FRAMEWORK.md).
 
 [Integration and dataset quickstart](docs/EXTENDING_BENCHMARK.md) · [Real DTU scalar results](docs/results/dtu-common/README.md)
+
+[Fixed cameras, sparse geometry and point-cloud evaluation](docs/EXTERNAL_INPUTS.md)

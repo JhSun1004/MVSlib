@@ -1,6 +1,7 @@
 """Run pinned author models on calibrated scenes."""
 
 import argparse
+import json
 import importlib
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
+from mvslib.geometry_inputs import deployment_normal_hashes
 from mvslib.benchmark import digest, save_json
 from mvslib.neural.author_former import check_author_repo
 from mvslib.neural.datasets import CalibratedScene
@@ -104,11 +106,20 @@ def main():
                         help="Explicit scale of the camera depth interval; use the same value for common-bound comparisons")
     parser.add_argument("--only-refs",nargs="+",type=int)
     parser.add_argument("--normals",type=Path,help="GoMVS reference normals, zero-padded physical ID.npy, RGB aligned CHW in [0,1]")
+    parser.add_argument("--normal-manifest",type=Path,help="GoMVS deployment-normal provenance JSON")
+    parser.add_argument("--preflight",action="store_true",help="Validate scene and asset identities without loading the model")
+    parser.add_argument("--check-runtime",action="store_true",help="Import the pinned GoMVS graph during preflight")
     parser.add_argument("--deterministic",action="store_true")
     parser.add_argument("--cudnn-tf32",choices=("runtime-default","off","on"),default="runtime-default")
     args = parser.parse_args()
     if (args.model == "gomvs") != (args.normals is not None):
         parser.error("GoMVS requires --normals. This input is specific to GoMVS.")
+    if args.check_runtime and not (args.model == "gomvs" and args.preflight):
+        parser.error("--check-runtime requires GoMVS --preflight")
+    if args.normal_manifest and args.model != "gomvs":
+        parser.error("--normal-manifest is specific to GoMVS")
+    if args.model == "gomvs" and args.checkpoint and not (args.sha256 and args.normal_manifest):
+        parser.error("Real GoMVS checkpoints require --sha256 and --normal-manifest")
     if args.sha256 and args.checkpoint is None:
         parser.error("--sha256 requires --checkpoint")
     torch.set_num_threads(args.threads)
@@ -122,29 +133,44 @@ def main():
             parser.error("--cudnn-tf32 applies only to CUDA inference")
         torch.backends.cudnn.allow_tf32 = args.cudnn_tf32 == "on"
     repo=check_author_repo(args.repo,PINS[args.model],("networks",) if args.model=="ucsnet" else ("models",))
-    sys.path.insert(0,str(repo))
-    model = _model(args.model).to(args.device).eval()
-    weight_sha = None
-    if args.checkpoint is not None:
-        weight_sha = digest(args.checkpoint)
-        if args.sha256 and weight_sha != args.sha256.lower():
-            raise ValueError("Author checkpoint SHA-256 mismatch")
-        payload = torch.load(args.checkpoint,map_location="cpu",weights_only=True)
-        weights = payload.get("model",payload)
-        state = {k.removeprefix("module."):w for k,w in weights.items()}
-        if len(state) != len(weights):
-            raise ValueError("Duplicate author checkpoint keys after prefix normalization")
-        model.load_state_dict(state,strict=True)
+    weight_sha = digest(args.checkpoint) if args.checkpoint else None
+    if args.sha256 and weight_sha != args.sha256.lower():
+        raise ValueError("Author checkpoint SHA-256 mismatch")
     data = dict(unit="mm",sources=args.sources,depth_count=192,interval_scale=args.interval_scale)
     scene = CalibratedScene(args.scene,**data)
     selected=set(scene.refs) if args.only_refs is None else set(args.only_refs)
     if selected-set(scene.refs):
         raise ValueError("Unknown reference IDs")
     normal_hashes = {}
-    if args.normals is not None:
-        for ref in sorted(selected):
-            normal_path = args.normals/f"{ref:08d}.npy"
-            normal_hashes[str(ref)] = digest(normal_path)
+    if args.normal_manifest:
+        normal_hashes = deployment_normal_hashes(args.scene,args.normals,args.normal_manifest,sorted(selected))
+    elif args.normals:
+        normal_hashes = {str(ref):digest(args.normals/f"{ref:08d}.npy") for ref in sorted(selected)}
+    if args.preflight:
+        if args.model == "gomvs":
+            for ref in selected:
+                shape = scene.views[ref].rgb.shape[:2]
+                if (any(x % 32 for x in shape) or len(scene.pairs[ref]) != args.sources or
+                        any(scene.views[src].rgb.shape[:2] != shape for src in scene.pairs[ref])):
+                    raise ValueError(f"GoMVS requires paired RGB grids divisible by 32 and a full source list at {ref}")
+        if args.check_runtime:
+            sys.path.insert(0,str(repo))
+            importlib.import_module("models.GoMVSNet")
+        print(json.dumps(dict(mode="preflight",model=args.model,revision=PINS[args.model],
+                              checkpoint_sha256=weight_sha, references=sorted(selected),
+                              torch_version=torch.__version__, torch_cuda_build=torch.version.cuda,
+                              author_graph_imported=args.check_runtime,
+                              encoded_normal_sha256=normal_hashes,inputs=scene.inputs),indent=2))
+        return
+    sys.path.insert(0,str(repo))
+    model = _model(args.model).to(args.device).eval()
+    if args.checkpoint is not None:
+        payload = torch.load(args.checkpoint,map_location="cpu",weights_only=True)
+        weights = payload.get("model",payload)
+        state = {k.removeprefix("module."):w for k,w in weights.items()}
+        if len(state) != len(weights):
+            raise ValueError("Duplicate author checkpoint keys after prefix normalization")
+        model.load_state_dict(state,strict=True)
     args.out.mkdir(parents=True,exist_ok=False)
     save_json(args.out/"inputs.json",scene.inputs)
     save_json(args.out/"config.json",dict(model=args.model,data=data,seed=args.seed))
@@ -187,6 +213,8 @@ def main():
     )
     if args.normals is not None:
         report["encoded_normal_sha256"] = normal_hashes
+    if args.normal_manifest:
+        report["normal_manifest_sha256"] = digest(args.normal_manifest)
     save_json(args.out/"run.json",report)
 
 

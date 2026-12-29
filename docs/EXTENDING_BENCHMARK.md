@@ -22,13 +22,35 @@ Attach measured `scene_wall_s` and profiled FLOPs when available. The
 [resource contract](ALGORITHM_PLATFORM.md#sealed-scoring) includes profiling
 details. Missing measurements remain blank.
 
+## Replay an existing DTU reconstruction
+
+Use the per-scene [sealed scoring manifest](BENCHMARK_REPLAY.md) to replay
+the existing five arms. It binds the scored point clouds to the ordered
+camera inputs, the fusion identity and the independent reference assets.
+The published scalar tables provide a check on the resulting values. Each
+operator supplies the original point clouds and DTU reference files locally.
+
+```bash
+mvslib benchmark --models casmvsnet ucsnet_author patchmatchnet geomvsnet mvsformerpp \
+  --manifest "$SCENE_SCORING_MANIFEST" --out runs/scene-replay
+python tools/aggregate_dtu_cohort.py "$COHORT_MANIFEST" --out runs/cohort-replay
+```
+
+The first command exports JSON, CSV, Markdown and LaTeX. The second checks
+the selected five-scene cohort and computes its equal-weight macro. Keep
+the 512×384 baseline and each resolution variant in separate receipts.
+Use the same physical cameras and independent reference when comparing them.
+
 ## Author-native routes
 
 Pass an explicit scene list of one available DTU scan per line. Prepare the
 DTU layout expected by the nominated upstream checkout. The command checks
 the tracked author revision, model digest and external prior files. Without
 `--execute` it prints the plan. Use `--execute` in the author environment with
-a reserved GPU. The author evaluator retains its native camera and filtering
+a reserved GPU. Add `--check-runtime` to run a bounded import probe in the
+selected interpreter. The plan verifies the four ordered sources, camera
+files, JPGs and prior digests. The high route also checks the original RGB
+raster. Author reconstruction retains the native camera and filtering
 implementation.
 
 ```bash
@@ -36,7 +58,7 @@ mvslib reconstruct --model bridgemvs_low --adapter-root "$MVSLIB_CHECKOUT" \
   --runtime-python "$AUTHOR_PYTHON" --repo "$BRIDGEMVS_CHECKOUT" \
   --scene "$AUTHOR_DTU_ROOT" --scene-list "$DTU_DEVELOPMENT_SCENES" \
   --checkpoint "$AUTHOR_CHECKPOINT" --sha256 "$AUTHOR_CHECKPOINT_SHA256" \
-  --out runs/bridge-low
+  --out runs/bridge-low --check-runtime
 ```
 
 | Route | Author dimensions W×H | Recorded evidence |
@@ -67,10 +89,11 @@ and method index until their runtime contracts and outputs are verified.
 Use the high-resolution multi-view scene's undistorted COLMAP calibration and
 evaluation `scan_alignment.mlp` in metres. Camera adaptation must preserve
 physical view IDs and transform intrinsics into the resized RGB grid.
-Keep `courtyard` provisional until the exposure owner admits its role.
-Preserve the existing roles of `pipes` and `delivery_area`.
+`courtyard` is exposed public DEV. Preserve the existing research roles of
+`pipes` and `delivery_area`. The central environment has the official scorer
+and PCL 1.12. Bind that environment before a real evaluation.
 
-Build the [official ETH3D evaluator](https://github.com/ETH3D/multi-view-evaluation)
+For a new independent site, build the [official ETH3D evaluator](https://github.com/ETH3D/multi-view-evaluation)
 from revision `0daa4f4de036d47d37a6ba054c51fd66642ef896` in an isolated
 prefix with Boost filesystem/system, Eigen and PCL. Then score a metre-space
 cloud locally with the evaluation laser mesh list. The adapter records the raw
@@ -110,3 +133,5 @@ high variant remains at launch-plan validation.
 
 The current scope contains seven method families with real reconstruction
 evidence and five within the common 25-cell cohort.
+
+[External geometry, fixed cameras and deployment normals](EXTERNAL_INPUTS.md)

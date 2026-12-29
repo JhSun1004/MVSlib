@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,11 +11,25 @@ from time import perf_counter
 from mvslib.benchmark import digest, read_cloud, save_json
 
 
+def verify_cuda_colmap(executable):
+    binary = shutil.which(executable)
+    if binary is None:
+        raise FileNotFoundError("COLMAP executable not found")
+    info = subprocess.check_output([binary,"-h"],text=True,stderr=subprocess.STDOUT,timeout=30)
+    banner = info.splitlines()[:8]
+    if not any(re.search(r"\bwith CUDA\b", line, re.IGNORECASE) for line in banner):
+        raise ValueError("COLMAP banner does not confirm a CUDA-enabled PatchMatch build")
+    subprocess.run([binary,"patch_match_stereo","-h"],stdout=subprocess.DEVNULL,
+                   stderr=subprocess.PIPE,check=True,timeout=30)
+    return dict(binary_sha256=digest(binary), version=banner)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--colmap", default="colmap")
+    parser.add_argument("--check-runtime", action="store_true", help="Validate CUDA build and PatchMatch command")
     parser.add_argument("--execute", action="store_true", help="Run the external dense backend using authorized resources")
     args = parser.parse_args()
     scene, out = args.scene.resolve(), args.out.resolve()
@@ -47,9 +62,10 @@ def main():
     report = dict(protocol="colmap_author_geometric",inputs=inputs,commands=[patch,fuse],mode="plan")
     if fixed.is_file():
         report["fixed_calibration"] = calibration
+    if args.check_runtime or args.execute:
+        report["runtime"] = verify_cuda_colmap(args.colmap)
     if args.execute:
         wall_start = perf_counter()
-        version = subprocess.check_output([args.colmap,"-h"],text=True,stderr=subprocess.STDOUT)
         out.mkdir(parents=True,exist_ok=False)
         for entry in assets:
             target = workspace/entry.relative_to(scene)
@@ -67,7 +83,7 @@ def main():
         points = len(read_cloud(cloud))
         if not points:
             raise ValueError("COLMAP produced an empty reconstruction")
-        report.update(mode="external_reconstruction",version=version.splitlines()[:5],
+        report.update(mode="external_reconstruction",version=report["runtime"]["version"][:5],
                       patch_match_s=middle-start,fusion_s=fusion_s,points=points,
                       cloud_sha256=digest(cloud),scene_wall_s=perf_counter()-wall_start)
         save_json(out/"run.json",report)

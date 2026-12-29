@@ -45,11 +45,10 @@ PFM and intrinsics. Preserve that grid in its
 [conversion and evaluation](V04_VERIFICATION.md).
 
 GoMVS needs one zero-padded physical-reference NPY per view passed via
-`--normals`. Supply RGB-grid [3,H,W] normal maps encoded in [0,1] per the
-author convention, with dimensions divisible by 32. The adapter records
-normal hashes and preserves the original normal-guided graph. Evidence is an
-untrained synthetic CPU forward. Learned normal provenance, author weights
-and author-protocol scoring remain separate gates.
+`--normals`. Real checkpoints also require a digest and a deployment provenance
+manifest. Use the [external input guide](EXTERNAL_INPUTS.md) for the exact
+format and preflight command. Evidence for the public adapter includes an
+untrained synthetic CPU forward.
 
 COLMAP takes an existing undistorted workspace with images, a calibrated
 sparse model and the two dense configuration files. Review the plan first.
@@ -59,6 +58,7 @@ mvslib reconstruct --model colmap --adapter-root "$MVSLIB_CHECKOUT" \
   --scene "$COLMAP_DENSE_WORKSPACE" --out runs/colmap --colmap /path/to/colmap
 ```
 
+Use `--check-runtime` to verify the CUDA build before planning PatchMatch.
 The route hashes these inputs before planning PatchMatch and geometric
 fusion. Add `--execute` only in an authorized environment. Execution stages
 a fresh workspace. A real dense run and scale registration remain open.

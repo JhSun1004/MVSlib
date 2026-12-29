@@ -1,0 +1,6 @@
+extends: ../models/casmvsnet_author.yaml
+fusion:
+  votes: 2
+  z_threshold: 6
+  pixel_threshold: 1
+  min_conf: 0

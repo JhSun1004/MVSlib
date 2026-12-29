@@ -12,9 +12,20 @@ from mvslib.scene import demo_scene
 from tools.author_dtu_native import plan, RECIPES
 from tools.eth3d_eval import score_rows
 from tools.prepare_dtu_common_scene import grid_intrinsics
+from tools.prepare_eth3d_cas import camera_to_mm
 
 
 class IntegrationRoutes(unittest.TestCase):
+    def test_eth3d_cas_preserves_depth_endpoints_and_camera_rays(self):
+        k = np.array([[1000., 0., 960.], [0., 1000., 640.], [0., 0., 1.]])
+        t = np.eye(4)
+        t[:3, 3] = [.1, -.25, .5]
+        mapped_k, mapped_t, near, step = camera_to_mm(k, t, ["0.5", "4.0"], (.4, .4))
+        np.testing.assert_allclose(mapped_k[:2, 2], .4 * (k[:2, 2] + .5) - .5)
+        np.testing.assert_array_equal(mapped_t[:3, 3], [100., -250., 500.])
+        self.assertEqual(near, 500.)
+        self.assertAlmostEqual(near + 191 * 1.06 * step, 4000.)
+
     def test_dtu_resolution_preserves_anchor_pixel_centres(self):
         raw = np.array([[1200., 15., 800.], [0., 1180., 600.], [0., 0., 1.]])
         anchor = grid_intrinsics(raw, 512)

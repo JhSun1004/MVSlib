@@ -110,6 +110,14 @@ paired scores to compare geometry and each run's measurements to plan
 resources. Matching and depth prediction remain combined in the grid
 contrast; a pre-fusion comparison needs independent depth on the same rays.
 
+Fixed-query deltas in these tables use the full above-plane laser population
+and the seeded DTU evaluator. For scan28 that population is 3,085,274.
+The evaluator greedily thins each prediction at 0.2 mm in a permutation
+seeded with 2020, applies the padded evaluation bounding box, and queries
+distances at 0.5, 1, 2 and 4 mm inclusively. Report diagnostic subsets and
+raw-cloud proximity under separate protocol labels. Their counts depend
+on both the selected queries and the evaluated point density.
+
 [Three-grid metrics, F at all thresholds, coverage and resources](resolution_three_grids.csv) ·
 [768-to-1024 paired effects](resolution_768_to_1024_effects.csv) ·
 [Six 1024 score receipt hashes](resolution_1024_receipts.csv)

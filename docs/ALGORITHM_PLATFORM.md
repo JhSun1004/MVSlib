@@ -68,12 +68,13 @@ a fresh workspace. A real dense run and scale registration remain open.
 Use `mvslib benchmark --models arm_a arm_b --manifest manifest.json --out runs/score`
 for native, external or mixed output artifacts. The models select the exact
 set of arms. See [manifest semantics](RESEARCH_FRAMEWORK.md#benchmark-tracks).
+JSON manifests work with the base install. The optional `.[yaml]` extra adds YAML manifests.
 Each scored comparison emits JSON, CSV, Markdown and LaTeX. Official external
 receipts retain their original structured score. Missing measurement fields
 are blank. An optional hashed arm resources descriptor supplies a JSON
 receipt with the cloud SHA-256 and measurement fields parameters,
 counted_flops, peak_cuda_allocated_bytes, inference_s, fusion_s, and
-scene_wall_s. FLOPs require a profile method and reference ID. A separate depth_metrics
+scene_wall_s. Include reference_count to report mean_reference_inference_s. FLOPs require a profile method and reference ID. A separate depth_metrics
 descriptor can attach a hashed receipt with cloud_sha256,
 depth_reference_sha256, depth_mae_mm and label_coverage. Use the calibrated
 depth evaluator for that receipt and hash its exact aligned labels.

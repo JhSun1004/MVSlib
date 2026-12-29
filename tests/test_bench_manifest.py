@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from mvslib.bench_manifest import run_manifest
+from mvslib.bench_manifest import _resources, run_manifest
 from mvslib.benchmark import digest
 
 
@@ -63,3 +63,17 @@ class BenchManifest(unittest.TestCase):
         self.cfg["track"]="official-receipt"
         with self.assertRaisesRegex(ValueError,"designated public"):
             self.score()
+
+
+    def test_optional_yaml_and_resource_counts(self):
+        try:
+            import yaml
+        except ModuleNotFoundError:
+            self.skipTest("PyYAML optional extra")
+        path = self.root / "manifest.yaml"
+        path.write_text(yaml.safe_dump(self.cfg))
+        self.assertEqual(run_manifest(path)["runs"]["first"]["metrics"]["completeness_mm"], .5)
+        resource = {"cloud_sha256": "fixture", "inference_s": 4, "reference_count": 8}
+        self.assertEqual(_resources(resource, "fixture")["mean_reference_inference_s"], .5)
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            _resources({**resource, "reference_count": 0}, "fixture")

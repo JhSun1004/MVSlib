@@ -66,7 +66,7 @@ tolerances and multiple independent scenes.
 
 ## Algorithm and benchmark stack
 
-The review chain is **#3 → #6 → #7 → #8**. PR #5's reviewed depth-axis and
+The review chain is **#3 → #6 → #7 → #8 → #9 → integration candidate**. PR #5's reviewed depth-axis and
 prediction-diagnostics changes are already ancestors of #6 via
 `de61dd4`. Track #5 as absorbed after confirming the committed coverage
 tests and compatibility checks. Its direct merge into #3 conflicts in the
@@ -78,6 +78,8 @@ component tutorial and neural tests.
 | #6 | #3 | Research hooks, resolved #5 changes and component validation |
 | #7 | #6 | Unified algorithm CLI, catalog and reproducible benchmark entry |
 | #8 | #7 | Primary paper ledger, DTU TRAIN replay and fixed-camera COLMAP preparation |
+| #9 | #8 | Sealed multi-scene DTU cohort and diagnostics |
+| Integration candidate | #9 | Scalar archive, author-native launch routes, YAML benchmark and ETH3D scorer adapter |
 
 Retarget each downstream PR after the approved predecessor lands, checking
 the actual contents against the reported base. An ancestry-preserving

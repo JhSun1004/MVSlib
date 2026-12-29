@@ -934,7 +934,45 @@
       "adapter_boundary": "Preserve both branches, BDF state, loss scales, pretrained dependency and native fusion parameters",
       "source_rechecked": "2026-12-28",
       "weight_source": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/README.md",
-      "paths": [],
+      "paths": [
+        {
+          "model": "bridgemvs_low",
+          "path": "author",
+          "level": 1,
+          "evidence": [
+            "pinned_native_launch_plan",
+            "historical_author_scene_reconstructions"
+          ],
+          "id": "bridgemvs_low",
+          "kind": "external",
+          "commands": [
+            "reconstruct"
+          ],
+          "entry": "tools/author_dtu_native.py",
+          "adapter_model": "bridgemvs_low",
+          "standalone": true,
+          "level_v020": null,
+          "verification": "docs/EXTENDING_BENCHMARK.md"
+        },
+        {
+          "model": "bridgemvs_high",
+          "path": "author",
+          "level": 1,
+          "evidence": [
+            "pinned_native_launch_plan"
+          ],
+          "id": "bridgemvs_high",
+          "kind": "external",
+          "commands": [
+            "reconstruct"
+          ],
+          "entry": "tools/author_dtu_native.py",
+          "adapter_model": "bridgemvs_high",
+          "standalone": true,
+          "level_v020": null,
+          "verification": "docs/EXTENDING_BENCHMARK.md"
+        }
+      ],
       "id": "bridgemvs",
       "batch": 3,
       "environment": "Author requirements and separate Depth Anything V2 backbone",
@@ -1065,7 +1103,27 @@
       "adapter_boundary": "Preserve reference-only mono branch, CVPE, edge cues and confidence-dependent joint loss",
       "source_rechecked": "2026-12-28",
       "weight_source": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/README.md",
-      "paths": [],
+      "paths": [
+        {
+          "model": "monomvsnet",
+          "path": "author",
+          "level": 1,
+          "evidence": [
+            "pinned_native_launch_plan",
+            "historical_author_predictions"
+          ],
+          "id": "monomvsnet",
+          "kind": "external",
+          "commands": [
+            "reconstruct"
+          ],
+          "entry": "tools/author_dtu_native.py",
+          "adapter_model": "monomvsnet",
+          "standalone": true,
+          "level_v020": null,
+          "verification": "docs/EXTENDING_BENCHMARK.md"
+        }
+      ],
       "id": "monomvsnet",
       "batch": 2,
       "environment": "Author PyTorch runtime; Depth Anything V2 and TEED assets",

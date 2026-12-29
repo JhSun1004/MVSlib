@@ -48,9 +48,25 @@ def _dtu(base, cfg, baseline, unit):
     return reference.sha256,comp.score
 
 
+def _read_manifest(path):
+    if path.suffix.lower() in {".yaml", ".yml"}:
+        try:
+            import yaml
+        except ModuleNotFoundError as exc:
+            if exc.name != "yaml":
+                raise
+            raise ValueError("Install '.[yaml]' to use YAML benchmark manifests") from exc
+        contents = yaml.safe_load(path.read_text())
+    else:
+        contents = json.loads(path.read_text())
+    if not isinstance(contents, dict):
+        raise ValueError("A benchmark manifest must be a mapping")
+    return contents
+
+
 def run_manifest(manifest, *, plugins=None, expected_arms=None):
     path=Path(manifest)
-    cfg=json.loads(path.read_text())
+    cfg=_read_manifest(path)
     dataset,role,track=cfg["dataset"],cfg["role"],cfg["track"]
     if dataset not in _DATASETS or role not in _MAX_ROLES or track not in {"common","author","official-receipt","limited"}:
         raise ValueError("Declare a supported dataset, role and track")
@@ -135,7 +151,8 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
     return report
 
 
-_RESOURCE_KEYS = ("parameters","counted_flops","peak_cuda_allocated_bytes","inference_s","fusion_s","scene_wall_s")
+_RESOURCE_KEYS = ("parameters","counted_flops","peak_cuda_allocated_bytes","inference_s",
+                  "reference_count","mean_reference_inference_s","fusion_s","scene_wall_s")
 
 
 def _resources(receipt, cloud_sha):
@@ -145,6 +162,15 @@ def _resources(receipt, cloud_sha):
     if any(value is not None and (type(value) not in (int,float) or not math.isfinite(value) or value < 0)
            for value in result.values()):
         raise ValueError("Resource measurements must be finite nonnegative numbers")
+    count = result["reference_count"]
+    if count is not None and (type(count) is not int or count < 1):
+        raise ValueError("Reference count must be a positive integer")
+    if count is not None and result["inference_s"] is not None:
+        mean = result["inference_s"] / count
+        supplied = result["mean_reference_inference_s"]
+        if supplied is not None and not math.isclose(supplied, mean, rel_tol=1e-6):
+            raise ValueError("Mean inference time disagrees with the reference count")
+        result["mean_reference_inference_s"] = mean
     if result["counted_flops"] is not None:
         profile = receipt.get("flops_profile")
         if not isinstance(profile,dict) or not profile.get("method") or profile.get("reference") is None:

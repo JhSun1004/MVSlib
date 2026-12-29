@@ -24,6 +24,9 @@ Support levels attach to an individual path and protocol.
 | GeoMVSNet | [geomvsnet](../tools/upstream_predict.py) | L3 | — | synthetic cpu forward untrained, author checkpoint strict load, real cuda 49 view train, common fusion, single reference numerical sensitivity, same ref deterministic zero repeat, full scene tf32 ablation, author pcd alternative. [Protocol](../docs/V04_VERIFICATION.md) |
 | MVSFormer++ | [mvsformerpp](../tools/author_scene.py) | L3 | L3 | pinned author source, strict weights, real cuda 49 view train, four stage trace, common fusion, native flash attention bf16, paired attention traces, tf32 and amp controls, full scene math sdpa paired common fusion. [Protocol](../docs/V04_VERIFICATION.md) |
 | GoMVS | [gomvs](../tools/upstream_predict.py) | L3 | — | pinned author graph, untrained cpu synthetic forward, explicit rgb grid normal inputs. [Protocol](../docs/ALGORITHM_PLATFORM.md) |
+| BridgeMVS | [bridgemvs_low](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan, historical author scene reconstructions. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
+| BridgeMVS | [bridgemvs_high](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
+| MonoMVSNet | [monomvsnet](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan, historical author predictions. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
 | COLMAP | [colmap](../tools/colmap_dense.py) | L1 | — | workspace plan fixture. [Protocol](../docs/ALGORITHM_PLATFORM.md) |
 
 Use `mvslib list-models --all` for source-analysis and literature records.

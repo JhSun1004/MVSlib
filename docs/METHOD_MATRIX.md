@@ -22,10 +22,10 @@ See the per-method evidence before selecting a checkpoint. Artifact-specific red
 | GoMVS | CVPR 2024 | Verified runtime | 2024-08-28 | [MIT](https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/LICENSE) |
 | CasDiffMVS | IEEE TPAMI 2025 | Source analysis | 2025-12-24 | [Apache-2.0](https://github.com/cvg/diffmvs/blob/cd10d5c282a9cabd45a2f64598cd2b990b408d35/LICENSE) |
 | MVSAnywhere | CVPR 2025 | Source analysis | 2026-06-30 | [Niantic MVSAnywhere custom non-commercial license](https://github.com/nianticlabs/mvsanywhere/blob/5bd49bba0992aa56060e1aa3bb40b2150b04726f/LICENSE) |
-| BridgeMVS | arXiv preprint 2026 | Source analysis | 2026-11-28 | [MIT; bundled dependencies include Apache-2.0](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/LICENSE) |
+| BridgeMVS | arXiv preprint 2026 | Adapter route | 2026-11-28 | [MIT; bundled dependencies include Apache-2.0](https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/LICENSE) |
 | S2S-MVS | NeurIPS (author release) 2026 | Source analysis | 2026-10-30 | [MIT; separately review DINOv3 and released weight terms](https://github.com/AoxiangFan/S2S_MVS_release/blob/18ce6b90515774f5328ebccd5395a3e9fb8482b0/LICENSE) |
 | RobustMVD | 3DV 2022 | Source analysis | 2026-09-14 | [Apache-2.0](https://github.com/lmb-freiburg/robustmvd/blob/1261e2e18c33c1699480381a852a40cafa3c9a24/LICENSE) |
-| MonoMVSNet | ICCV 2025 | Source analysis | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
+| MonoMVSNet | ICCV 2025 | Adapter route | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
 | MVSMamba | NeurIPS 2025 | Source analysis | 2026-01-16 | [MIT](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE) |
 | RRT-MVS | AAAI 2025 | Source analysis | 2025-11-04 | [MIT](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE) |
 | COLMAP | ECCV 2016 | Adapter route | 2026-12-27 | [BSD-style top-level; dependency terms vary](https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE) |

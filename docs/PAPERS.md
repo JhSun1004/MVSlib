@@ -44,7 +44,7 @@ Each question is a starting point for an experiment. The year is an indexing aid
 
 | Year | Paper | Code | Question | Status |
 |---|---|---|---|---|
-| 2026 | [BridgeMVS](https://arxiv.org/abs/2611.30787) | [repo](https://github.com/JianfeiJ/BridgeMVS) | How does monocular evidence change multi-view fusion? | Source analysis |
+| 2026 | [BridgeMVS](https://arxiv.org/abs/2611.30787) | [repo](https://github.com/JianfeiJ/BridgeMVS) | How does monocular evidence change multi-view fusion? | Adapter route |
 | 2024 | [FDN-MVS](https://link.springer.com/article/10.1007/s00371-024-03334-1) | [repo](https://github.com/ZYangChen/FDN-MVS) | How should feature distributions be normalized? | Indexed |
 | 2023 | [MVSFormer](https://arxiv.org/abs/2208.02541) | [repo](https://github.com/ewrfcas/MVSFormer) | What do pretrained image features add to multi-view matching? | Source analysis |
 | 2021 | [MVS2D](https://arxiv.org/abs/2104.13325) | [repo](https://github.com/zhenpeiyang/MVS2D) | How far can image-space processing replace volume operations? | Indexed |
@@ -74,7 +74,7 @@ Each question is a starting point for an experiment. The year is an indexing aid
 | 2023 | [ET-MVSNet](https://openaccess.thecvf.com/content/ICCV2023/papers/Liu_When_Epipolar_Constraint_Meets_Non-Local_Operators_in_Multi-View_Stereo_ICCV_2023_paper.pdf) | [repo](https://github.com/TQTQliu/ET-MVSNet) | How much context should epipolar attention gather? | Indexed |
 | 2022 | [MVSTER](https://arxiv.org/abs/2204.07346) | [repo](https://github.com/JeffWang987/MVSTER) | Can epipolar interactions reduce the cost of cross-view matching? | Indexed |
 | 2022 | [TransMVSNet](https://arxiv.org/abs/2111.14600) | [repo](https://github.com/megvii-research/TransMVSNet) | Can global context improve correspondence quality? | Source analysis |
-| 2025 | [MonoMVSNet](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) | [repo](https://github.com/JianfeiJ/MonoMVSNet) | Which source evidence benefits from reference-only monocular priors? | Source analysis |
+| 2025 | [MonoMVSNet](https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf) | [repo](https://github.com/JianfeiJ/MonoMVSNet) | Which source evidence benefits from reference-only monocular priors? | Adapter route |
 | 2025 | [MVSMamba](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html) | [repo](https://github.com/JianfeiJ/MVSMamba) | How does the reference-centered scan strategy affect matching under view order changes? | Source analysis |
 
 ## Readout

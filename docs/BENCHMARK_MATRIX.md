@@ -21,9 +21,9 @@ The first 20 targets are a roadmap to executable integrations. The training goal
 | GoMVS | Normal-guided cost aggregation in a reference cascade | Verified runtime | Author baseline Python 3.8, PyTorch 1.12, CUDA 11.6 | Synthetic (untrained) |
 | CasDiffMVS | Confidence-aware diffusion refinement starting from a coarse depth | Source analysis | Author diffusion runtime; optional VGGT has a separate environment | — |
 | MVSAnywhere | Reference-centric general-purpose zero-shot network with monocular and multiview pathways | Source analysis | Author PyTorch/CUDA demo runtime | — |
-| MonoMVSNet | Monocular-prior-guided multistage MVS | Source analysis | Author PyTorch runtime; Depth Anything V2 and TEED assets | — |
+| MonoMVSNet | Monocular-prior-guided multistage MVS | Adapter route | Author PyTorch runtime; Depth Anything V2 and TEED assets | — |
 | MVSMamba | State-space-enhanced cascaded MVS | Source analysis | PyTorch 1.13.1/cu117 author recipe and Mamba dependencies | — |
-| BridgeMVS | Coupled multi-stage metric MVS and monodepth | Source analysis | Author requirements and separate Depth Anything V2 backbone | — |
+| BridgeMVS | Coupled multi-stage metric MVS and monodepth | Adapter route | Author requirements and separate Depth Anything V2 backbone | — |
 
 The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md).
 

@@ -1,0 +1,89 @@
+# Benchmark integration candidate
+
+The development candidate extends the published v0.2.0 workflow. Use a fresh
+Python 3.10+ environment and install from the candidate checkout. Use the
+[development quickstart](ALGORITHM_PLATFORM.md) for the first synthetic
+reconstruction. Use `pip install '.[yaml]'` for YAML scoring manifests,
+`pip install '.[torch]'` for native training, and dedicated interpreters for
+external author models.
+
+## DTU common track
+
+The [scalar results](results/dtu-common/README.md) cover five methods in five
+scenes. The author, common, paper-reported and limited-view tracks each retain
+their score semantics. In the seeded DTU implementation, lower Accuracy,
+Completeness and Overall indicate shorter point-to-surface distances. In
+ETH3D, the official Accuracy and Completeness are threshold scores. Higher
+values are better.
+
+Use the same reference, frame, unit and fusion policy for a paired benchmark.
+Supply `reference_count` with `inference_s` to derive mean time per reference.
+Attach measured `scene_wall_s` and profiled FLOPs when available. The
+[resource contract](ALGORITHM_PLATFORM.md#sealed-scoring) includes profiling
+details. Missing measurements remain blank.
+
+## Author-native routes
+
+Pass an explicit scene list of one available DTU scan per line. Prepare the
+DTU layout expected by the nominated upstream checkout. The command checks
+the tracked author revision, model digest and external prior files. Without
+`--execute` it prints the plan. Use `--execute` in the author environment with
+a reserved GPU. The author evaluator retains its native camera and filtering
+implementation.
+
+```bash
+mvslib reconstruct --model bridgemvs_low --adapter-root "$MVSLIB_CHECKOUT" \
+  --runtime-python "$AUTHOR_PYTHON" --repo "$BRIDGEMVS_CHECKOUT" \
+  --scene "$AUTHOR_DTU_ROOT" --scene-list "$DTU_DEVELOPMENT_SCENES" \
+  --checkpoint "$AUTHOR_CHECKPOINT" --sha256 "$AUTHOR_CHECKPOINT_SHA256" \
+  --out runs/bridge-low
+```
+
+| Route | Author dimensions W×H | Recorded evidence |
+|---|---|---|
+| `bridgemvs_low` | 1152×832 | Historical real author-protocol reconstructions. New CLI launch plan. |
+| `bridgemvs_high` | 1600×1152 | Published high checkpoint identity and large-image mode. New CLI launch plan. |
+| `monomvsnet` | 1152×832 | Historical 196 real prediction artifacts. New CLI launch plan. |
+| `gomvs` | dimensions divisible by 32 | Synthetic pinned forward. Real run requires author weights and deployment normals. |
+| `colmap` | fixed or imported calibrated raster | Fixed-camera workspace fixture and dense CLI plan. Real PatchMatch requires a CUDA-enabled COLMAP build. |
+
+BridgeMVS couples relative monocular depth with inverse-depth candidate updates
+and bidirectional cost-volume fusion. MonoMVSNet uses relative-depth and TEED
+edge priors for candidate generation and cross-view positional encoding.
+GoMVS uses camera-aligned predicted normals for geometry-aware cost aggregation.
+Match deployment normal hashes to RGB, K and T. Ground-truth normals belong only
+in explicitly labeled oracle experiments. The
+[method matrix](METHOD_MATRIX.md) records the source links and component roles.
+
+The integration target is ten distinct reconstruction methods with real-scene
+point-cloud evidence. Track author checkpoint loading, full scene prediction,
+reconstruction, common score, training and resume as separate evidence.
+The [support table](MODEL_SUPPORT.md) records the verified route levels.
+TransMVSNet, GBi-Net, CasDiffMVS, MVSAnywhere and S2S-MVS remain in the source
+and method index until their runtime contracts and outputs are verified.
+
+## ETH3D and Tanks and Temples
+
+Use the high-resolution multi-view scene's undistorted COLMAP calibration and
+evaluation `scan_alignment.mlp` in metres. Camera adaptation must preserve
+physical view IDs and transform intrinsics into the resized RGB grid.
+Keep `courtyard` provisional until the exposure owner admits its role.
+Preserve the existing roles of `pipes` and `delivery_area`.
+
+Build the [official ETH3D evaluator](https://github.com/ETH3D/multi-view-evaluation)
+from revision `0daa4f4de036d47d37a6ba054c51fd66642ef896` in an isolated
+prefix with Boost filesystem/system, Eigen and PCL. Then score a metre-space
+cloud locally with the evaluation laser mesh list. The adapter records the raw
+log, executable hash, evaluation hashes and six official threshold scores.
+
+```bash
+python tools/eth3d_eval.py --evaluator "$ETH3D_BINARY" \
+  --evaluator-sha256 "$ETH3D_BINARY_SHA256" --cloud "$RECONSTRUCTION_METRES" \
+  --mlp "$COURTYARD_EVAL_MLP" --out runs/courtyard-score
+```
+
+For Tanks and Temples, use the dataset's alignments, scene splits and
+data-specific thresholds. The local aligned diagnostics and official
+score receipts have separate entry points. Use public development assets and
+the [official evaluator documentation](https://www.tanksandtemples.org/)
+to provision a new scene.

@@ -1,5 +1,5 @@
 name,year,focus,paper,code,status,question
-BridgeMVS,2026,feature,https://arxiv.org/abs/2611.30787,https://github.com/JianfeiJ/BridgeMVS,indexed,How does monocular evidence change multi-view fusion?
+BridgeMVS,2026,feature,https://arxiv.org/abs/2611.30787,https://github.com/JianfeiJ/BridgeMVS,adapter,How does monocular evidence change multi-view fusion?
 LG-MVSNet,2026,aggregation,https://arxiv.org/abs/2612.16250,,indexed,When does transporting probability mass across pixels help?
 S2S-MVS,2026,aggregation,https://arxiv.org/abs/2609.24850,https://github.com/AoxiangFan/S2S_MVS_release,indexed,How can a sequence encode depth hypotheses?
 SPE-MVS,2026,geometry,https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.pdf,,indexed,How do monocular priors affect spatial position encoding?
@@ -53,6 +53,6 @@ Point-MVSNet,2019,refinement,https://openaccess.thecvf.com/content_ICCV_2019/pap
 R-MVSNet,2019,regularization,https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf,https://github.com/YoYo000/MVSNet,indexed,What can recurrence save when traversing depth planes?
 MVSNet,2018,aggregation,https://openaccess.thecvf.com/content_ECCV_2018/papers/Yao_Yao_MVSNet_Depth_Inference_ECCV_2018_paper.pdf,https://github.com/YoYo000/MVSNet,adapter,How does a variance volume combine warped image features?
 CasDiffMVS,2025,regularization,https://ieeexplore.ieee.org/abstract/document/11120351,https://github.com/cvg/diffmvs,indexed,How do uncertainty-guided diffusion updates compare under the same latency budget?
-MonoMVSNet,2025,interaction,https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf,https://github.com/JianfeiJ/MonoMVSNet,indexed,Which source evidence benefits from reference-only monocular priors?
+MonoMVSNet,2025,interaction,https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf,https://github.com/JianfeiJ/MonoMVSNet,adapter,Which source evidence benefits from reference-only monocular priors?
 MVSMamba,2025,interaction,https://proceedings.neurips.cc/paper_files/paper/2025/hash/d55b8d2f6f6e6d130cbda350ff2a123c-Abstract-Conference.html,https://github.com/JianfeiJ/MVSMamba,indexed,How does the reference-centered scan strategy affect matching under view order changes?
 RRT-MVS,2025,regularization,https://ojs.aaai.org/index.php/AAAI/article/view/32418,https://github.com/JianfeiJ/RRT-MVS,indexed,How does depth-slice recurrence change the trade-off between boundary detail and view consistency?

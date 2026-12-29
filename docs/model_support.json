@@ -126,6 +126,32 @@
       ]
     },
     {
+      "model": "bridgemvs_low",
+      "path": "author",
+      "level": 1,
+      "evidence": [
+        "pinned_native_launch_plan",
+        "historical_author_scene_reconstructions"
+      ]
+    },
+    {
+      "model": "bridgemvs_high",
+      "path": "author",
+      "level": 1,
+      "evidence": [
+        "pinned_native_launch_plan"
+      ]
+    },
+    {
+      "model": "monomvsnet",
+      "path": "author",
+      "level": 1,
+      "evidence": [
+        "pinned_native_launch_plan",
+        "historical_author_predictions"
+      ]
+    },
+    {
       "model": "colmap",
       "path": "author_dense",
       "level": 1,

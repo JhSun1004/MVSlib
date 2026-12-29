@@ -1,0 +1,41 @@
+scene,role,method,common_512x384,author_native_evidence
+scan2,train,casmvsnet,completed_reused,separate author protocol
+scan2,train,ucsnet_author,completed_reused,separate author protocol
+scan2,train,patchmatchnet,completed_reused,separate author protocol
+scan2,train,geomvsnet,completed_reused,separate author protocol
+scan2,train,mvsformerpp,completed_reused,separate author protocol
+scan2,train,bridgemvs,compatibility_gate,historical identity or runtime pending
+scan2,train,monomvsnet,compatibility_gate,historical 196/196 on different scenes; no independent standard score
+scan2,train,gomvs,compatibility_gate,historical identity or runtime pending
+scan17,validation,casmvsnet,completed_new,separate author protocol
+scan17,validation,ucsnet_author,completed_new,separate author protocol
+scan17,validation,patchmatchnet,completed_new,separate author protocol
+scan17,validation,geomvsnet,completed_new_stage5,separate author protocol
+scan17,validation,mvsformerpp,completed_new_stage5,separate author protocol
+scan17,validation,bridgemvs,compatibility_gate,"sealed low author-calibrated R1, independent score; high pending"
+scan17,validation,monomvsnet,compatibility_gate,historical 196/196 on different scenes; no independent standard score
+scan17,validation,gomvs,compatibility_gate,historical identity or runtime pending
+scan18,train,casmvsnet,completed_new,separate author protocol
+scan18,train,ucsnet_author,completed_new,separate author protocol
+scan18,train,patchmatchnet,completed_new,separate author protocol
+scan18,train,geomvsnet,completed_new_stage5,separate author protocol
+scan18,train,mvsformerpp,completed_new_stage5,separate author protocol
+scan18,train,bridgemvs,compatibility_gate,historical identity or runtime pending
+scan18,train,monomvsnet,compatibility_gate,historical 196/196 on different scenes; no independent standard score
+scan18,train,gomvs,compatibility_gate,historical identity or runtime pending
+scan19,train,casmvsnet,completed_new,separate author protocol
+scan19,train,ucsnet_author,completed_new,separate author protocol
+scan19,train,patchmatchnet,completed_new,separate author protocol
+scan19,train,geomvsnet,completed_new_stage5,separate author protocol
+scan19,train,mvsformerpp,completed_new_stage5,separate author protocol
+scan19,train,bridgemvs,compatibility_gate,historical identity or runtime pending
+scan19,train,monomvsnet,compatibility_gate,historical 196/196 on different scenes; no independent standard score
+scan19,train,gomvs,compatibility_gate,historical identity or runtime pending
+scan28,validation,casmvsnet,completed_new,separate author protocol
+scan28,validation,ucsnet_author,completed_new,separate author protocol
+scan28,validation,patchmatchnet,completed_new,separate author protocol
+scan28,validation,geomvsnet,completed_new_stage5,separate author protocol
+scan28,validation,mvsformerpp,completed_new_stage5,separate author protocol
+scan28,validation,bridgemvs,compatibility_gate,"sealed low author-calibrated R1, independent score; high pending"
+scan28,validation,monomvsnet,compatibility_gate,historical 196/196 on different scenes; no independent standard score
+scan28,validation,gomvs,compatibility_gate,historical identity or runtime pending

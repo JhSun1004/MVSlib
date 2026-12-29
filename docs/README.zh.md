@@ -85,3 +85,5 @@ CasMVSNet 的 `casmvsnet_author` 使用独立兼容路径，保留作者零填�
 ## 开发版算法平台
 
 [统一运行示例](ALGORITHM_PLATFORM.md) · [模型支持矩阵](MODEL_SUPPORT.md) · [四类 Benchmark 成绩表](BENCHMARK_MATRIX.md) · [数据集协议](DATASET_MATRIX.md)。正式版使用 v0.2.0 发布文档。
+
+[开发候选安装与扩展说明](EXTENDING_BENCHMARK.md) · [DTU 实测总表、配对覆盖和分辨率对照](results/dtu-common/README.md)

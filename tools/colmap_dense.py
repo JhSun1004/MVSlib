@@ -48,6 +48,7 @@ def main():
     if fixed.is_file():
         report["fixed_calibration"] = calibration
     if args.execute:
+        wall_start = perf_counter()
         version = subprocess.check_output([args.colmap,"-h"],text=True,stderr=subprocess.STDOUT)
         out.mkdir(parents=True,exist_ok=False)
         for entry in assets:
@@ -62,9 +63,13 @@ def main():
             middle = perf_counter()
             subprocess.run(fuse,stdout=log,stderr=subprocess.STDOUT,check=True)
         cloud = out/"cloud.ply"
+        fusion_s = perf_counter()-middle
+        points = len(read_cloud(cloud))
+        if not points:
+            raise ValueError("COLMAP produced an empty reconstruction")
         report.update(mode="external_reconstruction",version=version.splitlines()[:5],
-                      patch_match_s=middle-start,fusion_s=perf_counter()-middle,
-                      points=len(read_cloud(cloud)),cloud_sha256=digest(cloud))
+                      patch_match_s=middle-start,fusion_s=fusion_s,points=points,
+                      cloud_sha256=digest(cloud),scene_wall_s=perf_counter()-wall_start)
         save_json(out/"run.json",report)
     print(json.dumps(report,indent=2))
 

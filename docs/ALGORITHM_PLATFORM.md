@@ -32,6 +32,11 @@ Use an explicitly nominated author environment, external checkout and
 checkpoint. The adapters retain the pinned author graph. Common fusion and
 author filtering remain separate experiment choices.
 
+The [support matrix](MODEL_SUPPORT.md) distinguishes an upstream link, a
+launch adapter, a verified prediction, and a scored reconstruction. Use
+`mvslib list-models --all` to include source-only entries. Check the route
+and the linked receipt before choosing a method for a real benchmark.
+
 ```bash
 mvslib reconstruct --model patchmatchnet --adapter-root "$MVSLIB_CHECKOUT" \
   --runtime-python "$AUTHOR_PYTHON" --repo "$PATCHMATCH_CHECKOUT" \
@@ -43,6 +48,23 @@ Other author routes include GeoMVSNet, UCS-Net author weights, MVSFormer++
 and CasMVSNet author FPN. The original MVSNet TensorFlow route exports native
 PFM and intrinsics. Preserve that grid in its
 [conversion and evaluation](V04_VERIFICATION.md).
+
+### Inspect source-wise matching
+
+Native cascaded configurations support `model_options.retain_evidence: true`.
+Each `StagePrediction` then retains features `[B,V,C,h,w]`, source
+evidence `[B,V-1,C_or_G,D,h,w]`, and pre-regularization cost
+`[B,C_or_G,D,h,w]`. The `view_support` mask follows the original source
+order, and `proposal_valid` marks the candidate slots before matching.
+Retaining these tensors increases memory. Limit captures to the selected
+references and retain their physical source IDs and camera transforms.
+
+The native masked variance and weighted groupwise reducers expose
+different contracts from the pinned author graphs. For example, the
+CasMVSNet compatibility graph accumulates first and second moments across
+all input views. Archived `z_mm` and `confidence` exports support
+reprojection and fusion replay; use a separately verified capture when
+you need source-wise evidence or the candidate posterior.
 
 GoMVS needs one zero-padded physical-reference NPY per view passed via
 `--normals`. Real checkpoints also require a digest and a deployment provenance

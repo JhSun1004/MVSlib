@@ -84,6 +84,24 @@ The [support table](MODEL_SUPPORT.md) records the verified route levels.
 TransMVSNet, GBi-Net, CasDiffMVS, MVSAnywhere and S2S-MVS remain in the source
 and method index until their runtime contracts and outputs are verified.
 
+### Evidence for a new route
+
+| Stage | Evidence to retain |
+|---|---|
+| Source indexed | Paper, author revision, license, checkpoint entry and upstream configuration. |
+| Adapter integrated | Confirmed input and output conventions, recorded checkpoint digest, reproducible command and isolated dependency requirements. |
+| Real scene run | Dataset role, ordered physical views, camera and input digests, prediction or dense workspace receipt, and the fused cloud digest. Record device, peak memory, timed intervals and failures. |
+| Independently scored | Frozen reference and evaluator, full metrics with units, and an explicit author or common protocol identity. |
+
+For BridgeMVS high, preserve the native 1600×1152 grid, five input views
+and matching high checkpoint. For MonoMVSNet, capture the separate
+Depth Anything V2 and TEED dependencies of the author route. For GoMVS,
+seal deployment normals against the actual input views. For COLMAP, use
+the nominated intrinsics and poses with a CUDA PatchMatch build. These
+routes retain separate evidence for historical runs and current scene
+validation. Use the [three-grid benchmark](results/dtu-common/README.md)
+as an example of a reproducible score and resource receipt.
+
 ## ETH3D and Tanks and Temples
 
 Use the high-resolution multi-view scene's undistorted COLMAP calibration and

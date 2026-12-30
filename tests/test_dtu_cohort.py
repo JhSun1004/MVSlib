@@ -34,6 +34,16 @@ class CohortTest(unittest.TestCase):
             summary=aggregate(manifest)
             self.assertEqual(summary["macro"]["cas"]["registered_scene_mean"]["overall_mm"],2.0)
             self.assertIsNone(summary["macro"]["cas"]["registered_scene_mean"]["depth_mae_mm"])
+            raw = receipt.read_text()
+            payload["reference_scope"] = dict(kind="reference_subset_diagnostic",
+                                                expected_reference_ids=[0,1],observed_reference_ids=[0])
+            receipt.write_text(json.dumps(payload))
+            spec["scenes"][1]["receipt"]["sha256"] = digest(receipt)
+            manifest.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError,"Reference subset"):
+                aggregate(manifest)
+            receipt.write_text(raw)
+            spec["scenes"][1]["receipt"]["sha256"] = digest(receipt)
             spec["scenes"][1]["verified_recipe"]={"sources":3}
             manifest.write_text(json.dumps(spec))
             with self.assertRaisesRegex(ValueError,"recipe"):

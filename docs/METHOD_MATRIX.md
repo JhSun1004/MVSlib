@@ -739,13 +739,13 @@ Multiview Stereo with Cascaded Epipolar RAFT. [Publication](https://arxiv.org/ab
 
 Source entry points reviewed include [core/corr.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/corr.py), [core/raft.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/raft.py), [core/update.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/update.py), [datasets/dtu.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/datasets/dtu.py), [inference.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/inference.py), [multires.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/multires.py), [fusion.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/fusion.py), [loss.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/loss.py).
 
-**Weight release.** Author DTU and BlendedMVS entries; DTU payload SHA-256 and CPU tensors verified.
+**Weight release.** Author DTU and BlendedMVS entries; DTU checkpoint strictly loaded into the complete author CPU model.
 
 [Weight source](https://drive.google.com/file/d/1RPKn91dQgMt4_l1Q_SgzuEYjGmhrvwZb/view) · Rechecked 2026-12-30.
 
-**Runtime.** Author Python 3.7, PyTorch 1.7.1, CUDA 11.0, alt_cuda_corr; modern extension ABI pending.
+**Runtime.** Author PyTorch 1.7.1/CUDA 11.0; newer alt_cuda_corr build and host import verified, target GPU kernel pending.
 
-**Next integration gate.** Validate strict model loading and CUDA correlation parity. See [CER-MVS preflight](CER_MVS.md).
+**Next integration gate.** Validate CUDA correlation parity and real scan17 forward. See [CER-MVS preflight](CER_MVS.md).
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|
@@ -764,6 +764,6 @@ Source entry points reviewed include [core/corr.py](https://github.com/princeton
 |  | Loss | Discounted sequence supervision with a scheduled depth/disparity mixture |
 |  | Fusion | Two-resolution agreement followed by coverage-targeted native geometric fusion |
 |  | Datasets and evaluation | DTU and Tanks and Temples author pipelines; common scan17 loader checked separately |
-| Integration | Integration | Public source and real CPU loader preflight only |
+| Integration | Integration | Real CPU loader, strict checkpoint load and CUDA extension host import verified |
 |  | Reusable primitives | Camera binding, per-source correlation diagnostics, and explicit recurrent counters |
 |  | Semantics to preserve | Keep the author recurrent graph and correlation kernel until numerical parity is established |

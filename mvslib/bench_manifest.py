@@ -14,7 +14,7 @@ from .neural.dtu import DTUComparison, DTUReference
 from .neural.evaluation import point_metrics
 from .neural.plugins import load_plugins
 from .neural.registry import register, resolve
-from .query_coverage import coverage_prefix
+from .query_coverage import coverage_prefix, refusion_delta
 from .scene import UNIT_TO_METRES
 
 _DATASETS = {"dtu", "tanks-and-temples", "eth3d", "calibrated", "blendedmvs", "industrial", "d405", "scannet"}
@@ -66,6 +66,19 @@ def _read_manifest(path):
     if not isinstance(contents, dict):
         raise ValueError("A benchmark manifest must be a mapping")
     return contents
+
+
+def _reference_scope(value):
+    expected = value["expected_reference_ids"]
+    observed = value["observed_reference_ids"]
+    if any(not isinstance(ids, list) or not ids or any(type(i) is not int or i < 0 for i in ids)
+           or len(set(ids)) != len(ids) for ids in (expected, observed)):
+        raise ValueError("Reference scope requires distinct, ordered physical camera IDs")
+    observed_ids = set(observed)
+    if [i for i in expected if i in observed_ids] != observed:
+        raise ValueError("Observed references must be an ordered subset of the full scene")
+    return dict(kind="full_scene_evaluation" if expected == observed else "reference_subset_diagnostic",
+                expected_reference_ids=expected, observed_reference_ids=observed)
 
 
 def run_manifest(manifest, *, plugins=None, expected_arms=None):
@@ -122,6 +135,11 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
     report=dict(dataset=dataset,scene=cfg["scene"],frame=frame,unit=unit,role=role,track=track,
                 manifest_sha256=digest(path),camera_inputs_sha256=inputs_sha,
                 plugin_sources=plugins or {},baseline=baseline,runs={})
+    if "reference_scope" in cfg:
+        scope = _reference_scope(cfg["reference_scope"])
+        if track == "official-receipt" and scope["kind"] != "full_scene_evaluation":
+            raise ValueError("A reference subset cannot be registered as an official scene receipt")
+        report["reference_scope"] = scope
     if track=="limited":
         report["view_budget_description"] = cfg["view_budget_description"]
     if track=="official-receipt":
@@ -231,18 +249,22 @@ def _add_query_support(report, arms, directory):
         if source.suffix != ".npy":
             raise ValueError("Query support must use a Boolean NPY file")
         support = np.load(source, allow_pickle=False)
-        return item, sha, support, (population, limit, mode)
+        return item, path.parent, sha, support, (population, limit, mode)
 
-    first, first_sha, matrix, identity = load(baseline)
+    first, first_dir, first_sha, matrix, identity = load(baseline)
     order = first["reference_ids"]
+    scope = report.get("reference_scope")
+    if scope is not None and order != scope["observed_reference_ids"]:
+        raise ValueError("Query support order differs from the observed reference scope")
     scores = coverage_prefix(matrix, order)
     before = matrix.any(axis=0)
     del matrix
     report["runs"][baseline]["query_support"] = dict(receipt_sha256=first_sha, **scores)
+    _add_refusions(report, baseline, first, first_dir)
     for name in arms:
         if name == baseline or name not in declared:
             continue
-        item, sha, matrix, tag = load(name)
+        item, receipt_dir, sha, matrix, tag = load(name)
         if (report["track"] == "author" and
                 (report["runs"][name].get("input_profile") is None
                  or report["runs"][name].get("input_profile") != report["runs"][baseline].get("input_profile")
@@ -252,9 +274,52 @@ def _add_query_support(report, arms, directory):
             raise ValueError("Paired coverage requires the same query identity, threshold, mode and reference order")
         scores = coverage_prefix(matrix, order, baseline=before)
         report["runs"][name]["query_support"] = dict(receipt_sha256=sha, **scores)
+        _add_refusions(report, name, item, receipt_dir)
     report["query_support_protocol"] = dict(query_population_sha256=identity[0],
                                             threshold_mm=identity[1], support_mode=identity[2],
                                             physical_reference_order=order)
+
+
+def _add_refusions(report, name, item, directory):
+    if "refusion_study" not in item:
+        return
+    study_path, study_sha = _asset(directory, item["refusion_study"])
+    spec = json.loads(study_path.read_text())
+    order, run = item["reference_ids"], report["runs"][name]
+    fields = ("cloud_sha256", "evaluation_assets", "query_population_sha256", "threshold_mm")
+    if any(spec.get(key) != item[key] for key in fields):
+        raise ValueError("Re-fusion study must share the exact full cloud and query semantics")
+    full_path, _ = _asset(study_path.parent, spec["full_coverage"])
+    if len(order) < 2 or full_path.suffix != ".npy":
+        raise ValueError("Re-fusion requires two or more references and Boolean coverage NPY")
+    full = np.load(full_path, allow_pickle=False)
+    if full.shape != (run["query_support"]["population"],):
+        raise ValueError("Full-cloud coverage must share the ordered query count")
+    results = {}
+    for variant in spec["reruns"]:
+        omitted = variant["removed_reference"]
+        if type(omitted) is not int or omitted not in order or omitted in results:
+            raise ValueError("Expected a unique omitted physical reference per re-fusion")
+        receipt, receipt_sha = _asset(study_path.parent, variant["run_receipt"])
+        info = json.loads(receipt.read_text())
+        _, cloud_sha = _asset(receipt.parent, info["cloud"])
+        expected = dict(mode="refusion", parent_cloud_sha256=run["cloud_sha256"],
+                        fusion_protocol=run["fusion_protocol"],
+                        reference_ids=[i for i in order if i != omitted])
+        if any(info.get(key) != value for key, value in expected.items()):
+            raise ValueError("Re-fusion receipt differs from the named intervention")
+        source_policy = info.get("removed_reference_as_source")
+        graph_sha = info.get("source_graph_sha256")
+        if (source_policy not in {"excluded", "retained"} or not isinstance(graph_sha, str)
+                or re.fullmatch(r"[0-9a-f]{64}", graph_sha) is None):
+            raise ValueError("Re-fusion requires a source policy and ordered support graph identity")
+        coverage, _ = _asset(study_path.parent, variant["coverage"])
+        if coverage.suffix != ".npy":
+            raise ValueError("Re-fusion coverage must use a Boolean NPY file")
+        marginal = refusion_delta(full, np.load(coverage, allow_pickle=False))
+        results[omitted] = dict(**marginal, cloud_sha256=cloud_sha, receipt_sha256=receipt_sha,
+                                removed_reference_as_source=source_policy, source_graph_sha256=graph_sha)
+    run["refusion_marginals"] = dict(study_sha256=study_sha, by_removed_reference=results)
 
 
 def _score_rows(report):
@@ -271,7 +336,8 @@ def _score_rows(report):
         profile = run.get("input_profile", {})
         width, height = profile.get("raster_wh", (None, None))
         for row in metrics["thresholds"]:
-            yield dict(arm=name, fusion_protocol=run["fusion_protocol"], raster_width=width,
+            yield dict(arm=name, reference_scope=report.get("reference_scope", {}).get("kind"),
+                       fusion_protocol=run["fusion_protocol"], raster_width=width,
                        raster_height=height, source_views=profile.get("source_views"),
                        **values,**depth,**resources,**row)
 
@@ -292,6 +358,8 @@ def _write_tables(out, report):
     md = ["| "+" | ".join(header)+" |", "| "+" | ".join(["---"]*len(header))+" |"]
     md.extend("| "+" | ".join(row)+" |" for row in numbers)
     caption = f"Track `{report['track']}`, dataset `{report['dataset']}`, role `{report['role']}`"
+    if "reference_scope" in report:
+        caption += f", reference scope `{report['reference_scope']['kind']}`"
     (out/"benchmark.md").write_text(caption+"\n\n"+"\n".join(md)+"\n")
     latex_rows = [header,*numbers]
     tex = ["% "+caption, r"\begin{tabular}{llrrrrrrrrrr}"]

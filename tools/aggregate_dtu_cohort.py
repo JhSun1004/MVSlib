@@ -36,6 +36,11 @@ def _read_receipt(base, item):
             or any(report.get(k) != v for k,v in header.items())
             or not report.get("camera_inputs_sha256") or not report.get("evaluation_assets")):
         raise ValueError(f"Missing or incompatible TRAIN/DEV identity for {item['scene']}")
+    scope = report.get("reference_scope")
+    if scope is not None and (scope.get("kind") != "full_scene_evaluation"
+                              or not scope.get("expected_reference_ids")
+                              or scope["expected_reference_ids"] != scope.get("observed_reference_ids")):
+        raise ValueError(f"Reference subset cannot enter the full-scene cohort for {item['scene']}")
     return report
 
 

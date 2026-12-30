@@ -7,6 +7,8 @@ import numpy as np
 
 from mvslib.bench_manifest import _resources, run_manifest
 from mvslib.benchmark import digest
+from mvslib.iteration_diagnostics import depth_update_metrics
+from mvslib.query_coverage import refusion_delta
 
 
 class BenchManifest(unittest.TestCase):
@@ -79,13 +81,59 @@ class BenchManifest(unittest.TestCase):
             )))
             arm["query_support"] = dict(path=receipt.name,sha256=digest(receipt))
             arm["input_profile"] = dict(raster_wh=[512,384],source_views=4)
-        profile = self.score()["runs"]["second"]["query_support"]
+        baseline = self.cfg["arms"]["first"]
+        path = self.root / baseline["query_support"]["path"]
+        item = json.loads(path.read_text())
+        full, left_out = self.root/"full.npy", self.root/"left-out.npy"
+        np.save(full, np.array([1,1,0],bool))
+        np.save(left_out, np.array([1,0,1],bool))
+        replay = self.root/"refusion.json"
+        replay.write_text(json.dumps(dict(
+            mode="refusion", parent_cloud_sha256=baseline["cloud"]["sha256"],
+            fusion_protocol="fixture", reference_ids=[2], cloud=self.cfg["arms"]["second"]["cloud"],
+            removed_reference_as_source="excluded", source_graph_sha256="b"*64,
+        )))
+        study = self.root/"study.json"
+        study.write_text(json.dumps(dict(
+            **{k:item[k] for k in ("cloud_sha256","evaluation_assets","query_population_sha256","threshold_mm")},
+            full_coverage=dict(path=full.name,sha256=digest(full)),
+            reruns=[dict(removed_reference=7,run_receipt=dict(path=replay.name,sha256=digest(replay)),
+                         coverage=dict(path=left_out.name,sha256=digest(left_out)))],
+        )))
+        item["refusion_study"] = dict(path=study.name,sha256=digest(study))
+        path.write_text(json.dumps(item))
+        baseline["query_support"]["sha256"] = digest(path)
+        scored = self.score()["runs"]
+        profile = scored["second"]["query_support"]
         self.assertEqual(profile["paired"], dict(new=1,lost=1,retained=1))
         self.assertEqual(profile["supporting_references_histogram"], [1,1,1])
         self.assertEqual(profile["prefix"][1]["repeated"], 1)
+        self.assertEqual(profile["fixed_union_removal"],
+                         [dict(reference=2,lost_if_removed=1),dict(reference=7,lost_if_removed=0)])
+        self.assertEqual(scored["first"]["refusion_marginals"]["by_removed_reference"][7]["gained_if_removed"], 1)
         self.cfg["arms"]["second"]["input_profile"]["source_views"] = 10
         with self.assertRaisesRegex(ValueError,"input profiles"):
             self.score()
+
+    def test_reference_subset_and_refusion_can_gain_coverage(self):
+        scope = dict(expected_reference_ids=[2,7,8], observed_reference_ids=[2,8])
+        self.cfg["reference_scope"] = scope
+        self.assertEqual(self.score()["reference_scope"]["kind"], "reference_subset_diagnostic")
+        scope["observed_reference_ids"] = [8,2]
+        with self.assertRaisesRegex(ValueError,"ordered subset"):
+            self.score()
+        full, leave_one_out = np.array([1,1,0],bool),np.array([1,0,1],bool)
+        self.assertEqual(refusion_delta(full,leave_one_out),
+                         dict(population=3,lost_if_removed=1,gained_if_removed=1,net_contribution=0))
+
+    def test_recurrent_validity_transitions(self):
+        previous = [[5., 20., np.nan, 10.]]
+        current = [[np.nan, 10.5, 10., 12.]]
+        summary = depth_update_metrics(previous, current, labels=[[5., 10., 10., np.nan]])
+        self.assertEqual((summary["became_valid"],summary["became_missing"]),(1,1))
+        self.assertEqual(summary["accuracy_transition"],
+                         dict(tolerance_mm=1., label_population=3, previously_correct=1, currently_correct=2,
+                              corrected=2, original_correct_lost=1))
 
     def test_optional_yaml_and_resource_counts(self):
         try:

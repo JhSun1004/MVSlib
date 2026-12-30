@@ -30,7 +30,11 @@ def coverage_prefix(support, reference_ids, *, baseline=None):
     result = dict(population=population, prefix=prefix, covered=int(population - histogram[0]),
                   supporting_references_histogram=histogram.tolist(),
                   multiply_covered=int(histogram[2:].sum()),
-                  excess_reference_contributions=sum(row["repeated"] for row in prefix))
+                  excess_reference_contributions=sum(row["repeated"] for row in prefix),
+                  fixed_union_removal=[
+                      dict(reference=ref, lost_if_removed=int(np.count_nonzero(row & (counts == 1))))
+                      for ref, row in zip(reference_ids, support, strict=True)
+                  ])
     if baseline is not None:
         baseline = np.asarray(baseline)
         if baseline.shape != (population,) or baseline.dtype != np.bool_:
@@ -40,3 +44,15 @@ def coverage_prefix(support, reference_ids, *, baseline=None):
                                 lost=int(np.count_nonzero(~seen & baseline)),
                                 retained=int(np.count_nonzero(seen & baseline)))
     return result
+
+
+def refusion_delta(full, without_reference):
+    """Compare observed coverage after a real re-fusion on one fixed population."""
+    full, without_reference = np.asarray(full), np.asarray(without_reference)
+    if (full.ndim != 1 or full.shape != without_reference.shape or not full.size
+            or full.dtype != np.bool_ or without_reference.dtype != np.bool_):
+        raise ValueError("Re-fusion coverage needs Boolean vectors on one ordered population")
+    lost = int(np.count_nonzero(full & ~without_reference))
+    gained = int(np.count_nonzero(~full & without_reference))
+    return dict(population=full.size, lost_if_removed=lost, gained_if_removed=gained,
+                net_contribution=lost-gained)

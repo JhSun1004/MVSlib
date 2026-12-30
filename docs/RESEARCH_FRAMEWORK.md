@@ -123,3 +123,57 @@ reconstruction. Optional `preprocess_s`, `evaluator_wall_s` and
 last value covers input preparation through the completed evaluation.
 Do not infer it by adding overlapping stage timings. Ordinary
 `scene_wall_s` remains the reconstruction timer.
+
+### Reference subsets and reference removal
+
+For a new run, declare a top-level reference_scope with ordered
+expected_reference_ids and observed_reference_ids. A proper subset is
+labelled reference_subset_diagnostic. A complete roster is labelled
+full_scene_evaluation. A subset cannot become an official scene receipt.
+Keep diagnostic rows out of full-scene aggregates.
+
+The prefix curve uses the declared observation order. The
+fixed_union_removal field instead counts how many queries each
+reference alone supports in the fixed set of contributions. It has no
+access to the downstream fusion graph. Removing a reference can also
+change which points other references emit through visibility, vote counts,
+consistency or depth averaging.
+
+To measure that effect, rerun fusion without the nominated reference while
+holding all other inputs and the evaluator fixed. The optional
+refusion_study descriptor within a query support receipt points to a
+sealed JSON file. It repeats cloud_sha256, evaluation_assets,
+query_population_sha256 and threshold_mm from the parent. Set
+full_coverage to the Boolean NPY of final-cloud coverage over the same
+ordered query population. Each item in reruns supplies removed_reference,
+coverage (the new Boolean NPY) and a run_receipt asset. The receipt uses
+mode "refusion", parent_cloud_sha256, fusion_protocol, the remaining
+reference_ids in order and a hashed cloud descriptor. Also declare
+removed_reference_as_source as excluded or retained and bind the ordered
+fusion support graph under source_graph_sha256. Paths for the
+rerun cloud are relative to its own receipt. Fixed-union loss and measured
+re-fusion gains/losses are emitted in different fields. The Boolean coverage
+for re-fusion is a result of scoring the final clouds on fixed queries;
+it is separate from the per-reference projected support of the prefix curve.
+
+### Per-iteration diagnostics
+
+The optional RecurrentUpdateTrace observer for CER-MVS-style author update
+blocks captures pre-update inverse depths, accepts the final scaled inverse
+depth from the unchanged graph, and returns aligned camera-Z millimetre
+states. Timings cover the update block rather than the preceding correlation
+lookup or full scene. Host wall time, CUDA event duration and allocated bytes
+before/after each update are labelled separately. Report full forward peak
+memory and wall time alongside the trace. Use a dedicated traced receipt
+because retaining tensors changes allocation and adds profiling overhead.
+
+Save the initial state and each update as a NPY array of shape [steps+1,H,W].
+The trace receipt binds states_sha256, grid_sha256 and consecutive
+iterations telemetry. The offline tools/recurrent_depth_report.py command
+accepts the trace and, optionally, a separately sealed labels NPY on the
+same physical grid. Label receipts bind labels_sha256 and grid_sha256.
+Each iteration reports the valid-to-missing changes, absolute depth update
+on jointly valid rays, and the number corrected or originally correct and
+lost on a fixed labelled population. Invalid output contributes to the
+correctness transitions when a valid label exists. One-reference traces
+are diagnostics. Run evaluation only after the prediction trace is sealed.

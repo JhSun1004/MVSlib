@@ -28,7 +28,7 @@ See the per-method evidence before selecting a checkpoint. Artifact-specific red
 | MonoMVSNet | ICCV 2025 | Adapter route | 2025-12-16 | [MIT](https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/LICENSE) |
 | MVSMamba | NeurIPS 2025 | Source analysis | 2026-01-16 | [MIT](https://github.com/JianfeiJ/MVSMamba/blob/8c981994e878a1dd2e27f09fada354c71e30e277/LICENSE) |
 | RRT-MVS | AAAI 2025 | Source analysis | 2025-11-04 | [MIT](https://github.com/JianfeiJ/RRT-MVS/blob/179b797ca17681a80b4d1e1cf7e9135f30156b17/LICENSE) |
-| COLMAP | ECCV 2016 | Adapter route | 2026-12-27 | [BSD-style top-level; dependency terms vary](https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE) |
+| COLMAP | ECCV 2016 | Verified runtime | 2026-12-27 | [BSD-style top-level; dependency terms vary](https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE) |
 | AA-RMVSNet | ICCV 2021 | Indexed | 2023-05-25 | Unconfirmed at inspected revision |
 | GBi-Net | CVPR 2022 | Indexed | — | [MIT at reported repository default; revision pin pending](https://github.com/MiZhenxing/GBi-Net/blob/main/LICENSE) |
 | NP-CVP-MVSNet | CVPR 2022 | Indexed | 2022-04-20 | [Author-specific terms; review before reuse](https://github.com/NVlabs/NP-CVP-MVSNet/blob/dcc92fdab4a827a06d6a2d64949a5747aa8bef3c/LICENSE) |
@@ -693,7 +693,7 @@ Pixelwise View Selection for Unstructured Multi-View Stereo. [Publication](https
 
 **Runtime.** External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel.
 
-**Next integration gate.** Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.
+**Next integration gate.** Extend the independently scored fixed-camera route across scenes and keep native/common/diagnostic fusion separate.
 
 ## AA-RMVSNet
 

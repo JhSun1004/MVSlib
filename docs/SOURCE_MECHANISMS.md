@@ -103,3 +103,5 @@ training run can test optimization. Measure the geometric claim using complete
 refusion on the same fixed reference population and report both gains and losses.
 A three-reference proxy and a fixed union of emitted points can reveal local
 behavior and keep different score scopes from full reconstruction.
+
+[BridgeMVS high source/candidate flow and observation points](BRIDGEMVS_MECHANISM.md)

@@ -155,11 +155,14 @@
     {
       "model": "colmap",
       "path": "author_dense",
-      "level": 1,
+      "level": 3,
       "evidence": [
         "workspace_plan_fixture",
         "cuda_pycolmap_cpu_preflight",
-        "real_fixed_scan17_camera_workspace"
+        "real_fixed_scan17_camera_workspace",
+        "real_cuda_patchmatch_scan17_49",
+        "real_native_and_common_fusion",
+        "independent_seeded_scan17_scores"
       ]
     }
   ],

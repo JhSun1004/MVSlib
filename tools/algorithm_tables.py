@@ -136,7 +136,7 @@ def write_benchmark(data):
         datasets = dict.fromkeys(d for path in m["paths"] for d in path.get("datasets",[]))
         lines.append(f"| {m['name']} | {m['architecture']} | {status(m)} | {m['environment']} | "
                      f"{', '.join(datasets) or '—'} |")
-    lines += ["","The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md)."]
+    lines += ["","The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md). [Protocol-resolved engineering results](ENGINEERING_BENCHMARKS.md) separately record native, common, and diagnostic fusion."]
     for track,description in data["score_tracks"].items():
         if track == "A":
             rows,methods = write_paper_scores(targets)
@@ -155,6 +155,48 @@ def write_benchmark(data):
     (ROOT/"docs/BENCHMARK_MATRIX.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
+def write_engineering_benchmarks(data):
+    path = ROOT / data["engineering_results"]
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    if ledger["schema_version"] != 1:
+        raise ValueError("Unsupported engineering benchmark schema")
+    lines = [
+        "# Protocol-resolved engineering benchmarks", "",
+        "Each row preserves the exact input and fusion scope. These scan17 measurements use",
+        "the seeded MVSlib DTU evaluator. A fixed-input run with the native fusion procedure",
+        "does not establish reproduction of a paper's full author protocol.", "",
+        "| Method | Protocol | Input W×H | References × sources | Points | Accuracy / Completeness / Overall (mm) | F@0.5 / 1 / 2 / 4 mm | Status |",
+        "|---|---|---|---|---:|---|---|---|",
+    ]
+    for row in ledger["rows"]:
+        sizes = row["input_hw"]
+        if isinstance(sizes[0], int):
+            sizes = [sizes]
+        size = " + ".join(f"{w}×{h}" for h, w in sizes)
+        refs = row["references"] if row["references"] is not None else "—"
+        m = row["metrics"]
+        if m is None:
+            points = aco = f = "—"
+        else:
+            assert [t["threshold_mm"] for t in m["thresholds"]] == ledger["thresholds_mm"]
+            points = f"{m['prediction_points']:,}"
+            aco = " / ".join(f"{m[k]:.6f}" for k in ("accuracy_mm", "completeness_mm", "overall_mm"))
+            f = " / ".join(f"{t['f']:.2%}" for t in m["thresholds"])
+        state = {"independently_scored": "Independent score", "cpu_intake": "CPU input verified"}[row["state"]]
+        lines.append(f"| {row['method']} | {row['label']} | {size} | {refs} × {row['ordered_inference_sources']} | {points} | {aco} | {f} | {state} |")
+    lines += [
+        "", "The three COLMAP rows share one geometric PatchMatch run. Their matching time",
+        "represents the same computation. Native fusion consumes sparse track co-visibility.",
+        "The single-pixel row diagnoses an empty sparse model and is excluded from method rankings.",
+        "Common fusion uses the calibrated four-source list, two votes, 6 mm and 1 px.",
+        "In the native CER-MVS row the two input sizes belong to two separate passes.", "",
+        "[JSON ledger with resources and fixed-query gains/losses](engineering_benchmarks.json)",
+        "", "[COLMAP Stereo Fusion 3.13.0](https://github.com/colmap/colmap/blob/3.13.0/src/colmap/mvs/fusion.cc)",
+        "· [Known-camera FAQ](https://colmap.github.io/faq.html#reconstruct-sparse-dense-model-from-known-camera-poses)",
+    ]
+    (ROOT / "docs/ENGINEERING_BENCHMARKS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def render_all(data):
     p = ROOT/"README.md"
     original = p.read_text(encoding="utf-8")
@@ -164,6 +206,7 @@ def render_all(data):
                  encoding="utf-8")
     write_support(data)
     write_benchmark(data)
+    write_engineering_benchmarks(data)
 
 
 if __name__ == "__main__":

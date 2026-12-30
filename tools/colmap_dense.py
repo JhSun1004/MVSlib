@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 from time import perf_counter
 
 from mvslib.benchmark import digest, read_cloud, save_json
@@ -51,6 +52,15 @@ def run_pycolmap(module, workspace, cloud, bounds):
     return middle - start, perf_counter() - middle
 
 
+def has_sparse_points(path):
+    if path.suffix == ".bin":
+        with path.open("rb") as stream:
+            header = stream.read(8)
+        return len(header) == 8 and struct.unpack("<Q", header)[0] > 0
+    with path.open(encoding="utf-8") as stream:
+        return any(line.strip() and not line.lstrip().startswith("#") for line in stream)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", required=True, type=Path)
@@ -89,7 +99,11 @@ def main():
         patch.extend(["--PatchMatchStereo.depth_min",str(near),"--PatchMatchStereo.depth_max",str(far)])
     fuse = [args.colmap,"stereo_fusion","--workspace_path",str(workspace),"--workspace_format","COLMAP",
             "--input_type","geometric","--output_path",str(out/"cloud.ply")]
-    report = dict(protocol="colmap_author_geometric",inputs=inputs,backend=args.backend,mode="plan")
+    native_fusion_ready = has_sparse_points(scene / "sparse" / f"points3D.{suffix}")
+    if args.execute and not native_fusion_ready:
+        parser.error("Native multiview fusion requires sparse tracks. Triangulate RGB matches with the supplied camera poses before executing this combined route.")
+    report = dict(protocol="colmap_author_geometric",inputs=inputs,backend=args.backend,mode="plan",
+                  sparse_points_present=native_fusion_ready)
     if args.backend == "cli":
         report["commands"] = [patch,fuse]
     else:

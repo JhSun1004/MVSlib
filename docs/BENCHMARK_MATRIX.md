@@ -4,7 +4,7 @@ The first 20 targets are a roadmap to executable integrations. The training goal
 
 | Method | Technical route | Status | External runtime | Verified MVSlib data |
 |---|---|---|---|---|
-| COLMAP | Classical PatchMatch with joint depth/normal and pixelwise view selection | Adapter route | External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel | — |
+| COLMAP | Classical PatchMatch with joint depth/normal and pixelwise view selection | Verified runtime | External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel | DTU scan17 |
 | MVSNet | Single reference plane sweep with optional image-guided residual refinement | Verified runtime | PyTorch or original TensorFlow v1 graph / TF 2.15 compatibility | DTU TRAIN, Synthetic |
 | R-MVSNet | Reference-depth recurrence over ordered hypotheses | Source analysis | Original author TensorFlow/CUDA and recurrent graph | — |
 | CasMVSNet | Three coarse-to-fine reference cost volumes | Verified runtime | PyTorch; original FPN weights use the separate compatible graph | DTU TRAIN, Synthetic |
@@ -25,7 +25,7 @@ The first 20 targets are a roadmap to executable integrations. The training goal
 | MVSMamba | State-space-enhanced cascaded MVS | Source analysis | PyTorch 1.13.1/cu117 author recipe and Mamba dependencies | — |
 | BridgeMVS | Coupled multi-stage metric MVS and monodepth | Adapter route | Author requirements and separate Depth Anything V2 backbone | — |
 
-The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md).
+The following ledgers use distinct protocols. An empty cell represents a missing result. Track C contains a [replayed single-scene TRAIN comparison](BENCHMARK_REPLAY.md). The MVSNet TensorFlow native-grid result uses a different image grid and remains in [verification notes](V04_VERIFICATION.md). [Protocol-resolved engineering results](ENGINEERING_BENCHMARKS.md) separately record native, common, and diagnostic fusion.
 
 ## A · Paper-reported scores
 

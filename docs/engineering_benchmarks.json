@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "evaluator": "dtu_pointcloud_seeded_python_v1",
+  "comparison_baseline": "CasMVSNet scan17 common 512",
+  "thresholds_mm": [
+    0.5,
+    1,
+    2,
+    4
+  ],
+  "rows": [
+    {
+      "method": "COLMAP",
+      "runtime": "PyCOLMAP 3.13.0 CUDA PatchMatch",
+      "scene": "DTU scan17",
+      "protocol": "fixed_input_native_fusion",
+      "label": "Fixed input, native multiview fusion",
+      "state": "independently_scored",
+      "input_hw": [
+        384,
+        512
+      ],
+      "references": 49,
+      "ordered_inference_sources": 4,
+      "prediction_group": "colmap-scan17-geom",
+      "matching_or_inference_s": 261.92775151785463,
+      "fused_points": 139284,
+      "fusion_s": 3.488879225915298,
+      "fusion_peak_rss_bytes": 351522816,
+      "evaluation_s": 5.269680770114064,
+      "peak_cuda_allocated_bytes": null,
+      "prior_compute_s": null,
+      "metrics": {
+        "accuracy_mm": 0.5891193790540478,
+        "completeness_mm": 0.9464567426042786,
+        "overall_mm": 0.7677880608291632,
+        "prediction_points": 139284,
+        "accuracy_population": 108961,
+        "completeness_population": 3225870,
+        "severe_distance_mm": 20.0,
+        "severe_predicted": 0,
+        "severe_predicted_fraction": 0.0,
+        "thresholds": [
+          {
+            "threshold_mm": 0.5,
+            "precision": 0.6338873541909491,
+            "recall": 0.1731858382389867,
+            "f": 0.2720454942980486,
+            "new": 3526,
+            "lost": 2440388,
+            "retained": 555149,
+            "net": -2436862
+          },
+          {
+            "threshold_mm": 1.0,
+            "precision": 0.8502216389350318,
+            "recall": 0.6602020540195358,
+            "f": 0.7432590934782802,
+            "new": 3826,
+            "lost": 1049005,
+            "retained": 2125900,
+            "net": -1045179
+          },
+          {
+            "threshold_mm": 2.0,
+            "precision": 0.9562779343067703,
+            "recall": 0.9588972897233925,
+            "f": 0.9575858207892153,
+            "new": 4363,
+            "lost": 116397,
+            "retained": 3088915,
+            "net": -112034
+          },
+          {
+            "threshold_mm": 4.0,
+            "precision": 0.9918135846770862,
+            "recall": 0.992491637914733,
+            "f": 0.992152495447756,
+            "new": 3215,
+            "lost": 16044,
+            "retained": 3198434,
+            "net": -12829
+          }
+        ]
+      },
+      "auxiliary_sparse_prepare_s_approx": {
+        "sift": 3.3,
+        "matching": 4.6,
+        "point_triangulation_and_colors": 0.4
+      }
+    },
+    {
+      "method": "COLMAP",
+      "runtime": "PyCOLMAP 3.13.0 CUDA PatchMatch",
+      "scene": "DTU scan17",
+      "protocol": "common_512_four_source",
+      "label": "Common input and fusion",
+      "state": "independently_scored",
+      "input_hw": [
+        384,
+        512
+      ],
+      "references": 49,
+      "ordered_inference_sources": 4,
+      "prediction_group": "colmap-scan17-geom",
+      "matching_or_inference_s": 261.92775151785463,
+      "fused_points": 6516302,
+      "fusion_s": 7.674979496048763,
+      "fusion_peak_rss_bytes": 900616192,
+      "evaluation_s": 47.70266436901875,
+      "peak_cuda_allocated_bytes": null,
+      "prior_compute_s": null,
+      "metrics": {
+        "accuracy_mm": 0.5771983254960309,
+        "completeness_mm": 0.39926067364988044,
+        "overall_mm": 0.4882294995729557,
+        "prediction_points": 6516302,
+        "accuracy_population": 3371363,
+        "completeness_population": 3225870,
+        "severe_distance_mm": 20.0,
+        "severe_predicted": 11,
+        "severe_predicted_fraction": 3.2627753226217408e-06,
+        "thresholds": [
+          {
+            "threshold_mm": 0.5,
+            "precision": 0.6363755549313438,
+            "recall": 0.7853143493073187,
+            "f": 0.7030434039743974,
+            "new": 49770,
+            "lost": 511985,
+            "retained": 2483552,
+            "net": -462215
+          },
+          {
+            "threshold_mm": 1.0,
+            "precision": 0.8553579071728556,
+            "recall": 0.9391144094461339,
+            "f": 0.8952815024454602,
+            "new": 13541,
+            "lost": 158985,
+            "retained": 3015920,
+            "net": -145444
+          },
+          {
+            "threshold_mm": 2.0,
+            "precision": 0.9594801865002375,
+            "recall": 0.988105844314867,
+            "f": 0.9735826451665577,
+            "new": 6555,
+            "lost": 24366,
+            "retained": 3180946,
+            "net": -17811
+          },
+          {
+            "threshold_mm": 4.0,
+            "precision": 0.9924413360412391,
+            "recall": 0.9959204803665368,
+            "f": 0.99417786438029,
+            "new": 3630,
+            "lost": 5398,
+            "retained": 3209080,
+            "net": -1768
+          }
+        ]
+      }
+    },
+    {
+      "method": "COLMAP",
+      "runtime": "PyCOLMAP 3.13.0 CUDA PatchMatch",
+      "scene": "DTU scan17",
+      "protocol": "empty_sparse_single_pixel_diagnostic",
+      "label": "Single-pixel diagnostic",
+      "state": "independently_scored",
+      "input_hw": [
+        384,
+        512
+      ],
+      "references": 49,
+      "ordered_inference_sources": 4,
+      "prediction_group": "colmap-scan17-geom",
+      "matching_or_inference_s": 261.92775151785463,
+      "fused_points": 6784596,
+      "fusion_s": 6.549087428022176,
+      "fusion_peak_rss_bytes": 2129780736,
+      "evaluation_s": 52.26090598711744,
+      "peak_cuda_allocated_bytes": null,
+      "prior_compute_s": null,
+      "metrics": {
+        "accuracy_mm": 0.6236096765399831,
+        "completeness_mm": 0.38117889958367945,
+        "overall_mm": 0.5023942880618313,
+        "prediction_points": 6784596,
+        "accuracy_population": 3491346,
+        "completeness_population": 3225870,
+        "severe_distance_mm": 20.0,
+        "severe_predicted": 787,
+        "severe_predicted_fraction": 0.00022541449630028075,
+        "thresholds": [
+          {
+            "threshold_mm": 0.5,
+            "precision": 0.6219773119020573,
+            "recall": 0.7932390331910462,
+            "f": 0.6972455953757313,
+            "new": 55981,
+            "lost": 492632,
+            "retained": 2502905,
+            "net": -436651
+          },
+          {
+            "threshold_mm": 1.0,
+            "precision": 0.8396309045279385,
+            "recall": 0.9461146915405767,
+            "f": 0.8896979905696567,
+            "new": 16482,
+            "lost": 139344,
+            "retained": 3035561,
+            "net": -122862
+          },
+          {
+            "threshold_mm": 2.0,
+            "precision": 0.9479561750682974,
+            "recall": 0.9909215188460787,
+            "f": 0.9689627930081078,
+            "new": 7945,
+            "lost": 16673,
+            "retained": 3188639,
+            "net": -8728
+          },
+          {
+            "threshold_mm": 4.0,
+            "precision": 0.9882856067545296,
+            "recall": 0.9970615678871126,
+            "f": 0.9926541908407535,
+            "new": 4689,
+            "lost": 2776,
+            "retained": 3211702,
+            "net": 1913
+          }
+        ]
+      }
+    },
+    {
+      "method": "CER-MVS",
+      "runtime": "Author weights, HR, 8+8 updates",
+      "scene": "DTU scan17",
+      "protocol": "common_512_four_source",
+      "label": "Common input and fusion",
+      "state": "independently_scored",
+      "input_hw": [
+        384,
+        512
+      ],
+      "feature_hw": [
+        96,
+        128
+      ],
+      "references": 49,
+      "ordered_inference_sources": 4,
+      "prediction_group": "cer-scan17-common",
+      "matching_or_inference_s": 12.869622794678435,
+      "fused_points": 5589814,
+      "fusion_s": 6.140277283033356,
+      "evaluation_s": 59.65324120898731,
+      "peak_cuda_allocated_bytes": 131701760,
+      "prior_compute_s": null,
+      "metrics": {
+        "accuracy_mm": 2.3076113756380967,
+        "completeness_mm": 0.788668892941814,
+        "overall_mm": 1.5481401342899552,
+        "prediction_points": 5589814,
+        "accuracy_population": 4303923,
+        "completeness_population": 3225870,
+        "severe_distance_mm": 20.0,
+        "severe_predicted": 54,
+        "severe_predicted_fraction": 1.254669286602014e-05,
+        "thresholds": [
+          {
+            "threshold_mm": 0.5,
+            "precision": 0.19018044700149142,
+            "recall": 0.6475729028138145,
+            "f": 0.29401423259085974,
+            "new": 103017,
+            "lost": 1009568,
+            "retained": 1985969,
+            "net": -906551
+          },
+          {
+            "threshold_mm": 1.0,
+            "precision": 0.3381480105475865,
+            "recall": 0.7978483323878519,
+            "f": 0.47498537824253295,
+            "new": 15413,
+            "lost": 616563,
+            "retained": 2558342,
+            "net": -601150
+          },
+          {
+            "threshold_mm": 2.0,
+            "precision": 0.5607309889140675,
+            "recall": 0.9010518092793572,
+            "f": 0.6912759853303033,
+            "new": 4814,
+            "lost": 303450,
+            "retained": 2901862,
+            "net": -298636
+          },
+          {
+            "threshold_mm": 4.0,
+            "precision": 0.8181315046760828,
+            "recall": 0.9693949229200185,
+            "f": 0.8873631345193318,
+            "new": 3223,
+            "lost": 90559,
+            "retained": 3123919,
+            "net": -87336
+          }
+        ]
+      }
+    },
+    {
+      "method": "CER-MVS",
+      "runtime": "Author HR, 8+8 updates per resolution",
+      "scene": "DTU scan17",
+      "protocol": "native_ten_source_dual_scale",
+      "label": "Author-native dual scale",
+      "state": "cpu_intake",
+      "input_hw": [
+        [
+          1200,
+          1600
+        ],
+        [
+          2400,
+          3200
+        ]
+      ],
+      "references": null,
+      "ordered_inference_sources": 10,
+      "prediction_group": null,
+      "matching_or_inference_s": null,
+      "fused_points": null,
+      "fusion_s": null,
+      "evaluation_s": null,
+      "peak_cuda_allocated_bytes": null,
+      "prior_compute_s": null,
+      "metrics": null
+    }
+  ]
+}

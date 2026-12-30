@@ -101,8 +101,11 @@ mvslib reconstruct --model colmap --adapter-root "$MVSLIB_CHECKOUT" \
 The bounds in this example belong to the calibrated scan17 workspace.
 Use your own camera-Z bounds in the selected workspace units. The fixed
 camera builder uses explicit source lists and depth bounds with an empty
-sparse track file. Add `--execute` within the reserved CUDA runtime to run
-PatchMatch and Stereo Fusion. [Official CUDA wheel](https://pypi.org/project/pycolmap-cuda12/3.13.0/#files)
+sparse track file. Attach sparse tracks triangulated from RGB with fixed
+calibration before using `--execute` for native multiview fusion. The empty
+model can be used for PatchMatch with explicit bounds and sources, but native
+fusion needs shared tracks to form overlapping views. See the
+[scan17 split-protocol results](ENGINEERING_BENCHMARKS.md). [Official CUDA wheel](https://pypi.org/project/pycolmap-cuda12/3.13.0/#files)
 
 ## Sealed scoring
 

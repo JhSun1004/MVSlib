@@ -1231,7 +1231,7 @@
       "environment": "External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel",
       "batch": 2,
       "id": "colmap",
-      "next_step": "Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.",
+      "next_step": "Extend the independently scored fixed-camera route across scenes and keep native/common/diagnostic fusion separate.",
       "name": "COLMAP",
       "readme": "https://github.com/colmap/colmap",
       "source_files": {},
@@ -1242,7 +1242,7 @@
           "path": "author_dense",
           "kind": "external",
           "standalone": true,
-          "level": 1,
+          "level": 3,
           "level_v020": null,
           "entry": "tools/colmap_dense.py",
           "commands": [
@@ -1251,10 +1251,15 @@
           "evidence": [
             "workspace_plan_fixture",
             "cuda_pycolmap_cpu_preflight",
-            "real_fixed_scan17_camera_workspace"
+            "real_fixed_scan17_camera_workspace",
+            "real_cuda_patchmatch_scan17_49",
+            "real_native_and_common_fusion",
+            "independent_seeded_scan17_scores"
           ],
-          "verification": "docs/ALGORITHM_PLATFORM.md",
-          "datasets": []
+          "verification": "docs/ENGINEERING_BENCHMARKS.md",
+          "datasets": [
+            "DTU scan17"
+          ]
         }
       ],
       "code_license_url": "https://github.com/colmap/colmap/blob/61bdabe4a2bec20f19b7b9b6b2cf5102f13ba4e8/LICENSE",
@@ -1485,5 +1490,6 @@
       "evidence": "docs/TRAIN_AUTHOR_VERIFICATION.md"
     }
   ],
-  "paper_results": "docs/paper_benchmarks.json"
+  "paper_results": "docs/paper_benchmarks.json",
+  "engineering_results": "docs/engineering_benchmarks.json"
 }

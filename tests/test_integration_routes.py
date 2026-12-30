@@ -10,6 +10,7 @@ from PIL import Image
 from mvslib.benchmark import digest
 from mvslib.scene import demo_scene
 from tools.author_dtu_native import plan, RECIPES
+from tools.colmap_dense import main as colmap_dense
 from tools.eth3d_eval import score_rows
 from tools.prepare_dtu_common_scene import grid_intrinsics
 from tools.prepare_eth3d_cas import camera_to_mm
@@ -74,6 +75,24 @@ class IntegrationRoutes(unittest.TestCase):
             with patch("tools.author_dtu_native.subprocess.check_output", side_effect=[revision, ""]):
                 with self.assertRaisesRegex(ValueError,"high-resolution"):
                     plan(args)
+
+    def test_colmap_empty_sparse_model_is_rejected_before_cuda_execution(self):
+        with TemporaryDirectory() as root:
+            scene = Path(root) / "scene"
+            for folder in ("images", "sparse", "stereo"):
+                (scene / folder).mkdir(parents=True)
+            for path in ("images/00000000.png", "sparse/cameras.txt", "sparse/images.txt",
+                         "stereo/patch-match.cfg", "stereo/fusion.cfg"):
+                (scene / path).touch()
+            (scene / "sparse/points3D.txt").write_text("# Number of points: 0\n")
+            args = ["colmap_dense", "--scene", str(scene), "--out", str(Path(root) / "result"),
+                    "--execute"]
+            with patch("sys.argv", args), patch("tools.colmap_dense.verify_cuda_colmap") as verify:
+                with self.assertRaises(SystemExit) as error:
+                    colmap_dense()
+                verify.assert_not_called()
+                self.assertEqual(error.exception.code, 2)
+                self.assertFalse((Path(root) / "result").exists())
 
     def test_eth3d_official_scores_preserve_units_and_threshold_pairing(self):
         fixture = (

@@ -27,7 +27,7 @@ Support levels attach to an individual path and protocol.
 | BridgeMVS | [bridgemvs_low](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan, historical author scene reconstructions. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
 | BridgeMVS | [bridgemvs_high](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
 | MonoMVSNet | [monomvsnet](../tools/author_dtu_native.py) | L1 | — | pinned native launch plan, historical author predictions. [Protocol](../docs/EXTENDING_BENCHMARK.md) |
-| COLMAP | [colmap](../tools/colmap_dense.py) | L1 | — | workspace plan fixture, cuda pycolmap cpu preflight, real fixed scan17 camera workspace. [Protocol](../docs/ALGORITHM_PLATFORM.md) |
+| COLMAP | [colmap](../tools/colmap_dense.py) | L3 | — | workspace plan fixture, cuda pycolmap cpu preflight, real fixed scan17 camera workspace, real cuda patchmatch scan17 49, real native and common fusion, independent seeded scan17 scores. [Protocol](../docs/ENGINEERING_BENCHMARKS.md) |
 
 Use `mvslib list-models --all` for source-analysis and literature records.
 See the [platform quickstart](ALGORITHM_PLATFORM.md) and [method matrix](METHOD_MATRIX.md).

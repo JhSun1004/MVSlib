@@ -739,13 +739,13 @@ Multiview Stereo with Cascaded Epipolar RAFT. [Publication](https://arxiv.org/ab
 
 Source entry points reviewed include [core/corr.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/corr.py), [core/raft.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/raft.py), [core/update.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/update.py), [datasets/dtu.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/datasets/dtu.py), [inference.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/inference.py), [multires.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/multires.py), [fusion.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/fusion.py), [loss.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/loss.py).
 
-**Weight release.** Author DTU and BlendedMVS entries; DTU endpoint byte-count verified.
+**Weight release.** Author DTU and BlendedMVS entries; DTU payload SHA-256 and CPU tensors verified.
 
 [Weight source](https://drive.google.com/file/d/1RPKn91dQgMt4_l1Q_SgzuEYjGmhrvwZb/view) · Rechecked 2026-12-30.
 
 **Runtime.** Author Python 3.7, PyTorch 1.7.1, CUDA 11.0, alt_cuda_corr; modern extension ABI pending.
 
-**Next integration gate.** Pin checkpoint bytes and CUDA extension parity. See [CER-MVS preflight](CER_MVS.md).
+**Next integration gate.** Validate strict model loading and CUDA correlation parity. See [CER-MVS preflight](CER_MVS.md).
 
 | Area | Module | Author design and MVSlib boundary |
 |---|---|---|

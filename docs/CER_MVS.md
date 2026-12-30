@@ -3,9 +3,11 @@
 Multiview Stereo with Cascaded Epipolar RAFT, ECCV 2022. The inspected
 author revision is 8062ddf6626a28b50ac7161a80d33ed10bbbbd43. The MIT
 source license covers the code. The [author DTU checkpoint](https://drive.google.com/file/d/1RPKn91dQgMt4_l1Q_SgzuEYjGmhrvwZb/view)
-was identified as a 4,483,741-byte file by a byte-range response.
-Its full digest and redistribution terms are pending. No checkpoint is
-bundled. [Author code](https://github.com/princeton-vl/CER-MVS/tree/8062ddf6626a28b50ac7161a80d33ed10bbbbd43)
+was verified at 4,483,741 bytes and SHA-256
+`b38b0cfdfd4a2d5aa3ab9bf4f319703ef51ada221e0b4ab8e2bcf2aff1576285`.
+CPU weights-only inspection found 62 finite tensors. Loading the
+checkpoint into the author model and checking the CUDA extension remain
+open. Checkpoint redistribution terms are unverified. [Author code](https://github.com/princeton-vl/CER-MVS/tree/8062ddf6626a28b50ac7161a80d33ed10bbbbd43)
 
 ## Keep the recurrent model intact
 

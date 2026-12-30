@@ -55,7 +55,9 @@ Keep these receipts in separate experiment tracks:
   original published split remains distinct from a scan17 development
   reconstruction.
 - **Common route.** Explicit 512×384 RGB and K/T, four physical source
-  IDs, one forward per reference at scale 1. The HR encoder estimates
+  IDs, one forward per reference at scale 1. Convert RGB once to the OpenCV
+  BGR byte order used by the author loader, then use the author's input
+  normalization. The HR encoder estimates
   inverse depth at stride four. Record the output grid and the author
   scale operation before promoting estimated Z to a common fusion grid.
   Preserve invalid depth and missing support, including nonpositive or

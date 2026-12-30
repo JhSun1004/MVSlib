@@ -157,7 +157,9 @@
       "path": "author_dense",
       "level": 1,
       "evidence": [
-        "workspace_plan_fixture"
+        "workspace_plan_fixture",
+        "cuda_pycolmap_cpu_preflight",
+        "real_fixed_scan17_camera_workspace"
       ]
     }
   ],

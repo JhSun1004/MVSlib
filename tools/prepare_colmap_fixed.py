@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--depth-bounds", type=float, nargs=2, required=True,
                         metavar=("NEAR", "FAR"), help="Positive scene-wide camera-Z bounds in scene units")
     parser.add_argument("--sparse-manifest", type=Path, help="Bind external sparse XYZ as workspace provenance")
+    parser.add_argument("--sources", type=int, help="Limit each reference to this many ordered sources")
     args = parser.parse_args()
     scene, out = args.scene.resolve(), args.out.resolve()
     near, far = args.depth_bounds
@@ -27,8 +28,14 @@ def main():
         parser.error("Choose a fresh workspace outside the input scene")
     if not np.isfinite([near,far]).all() or not 0 < near < far:
         parser.error("Require finite and increasing positive depth bounds")
+    if args.sources is not None and args.sources < 1:
+        parser.error("Source count must be positive")
     geometry = inspect_sparse_geometry(scene,args.sparse_manifest,unit=args.unit) if args.sparse_manifest else None
     pairs = read_pairs(scene/"pair.txt")
+    if args.sources is not None:
+        if any(len(sources) < args.sources for sources in pairs.values()):
+            parser.error("A reference has fewer nominated sources than requested")
+        pairs = {ref: sources[:args.sources] for ref, sources in pairs.items()}
     views, _ = load_scene(scene)
     names, cameras, poses, source_assets = {}, [], [], {}
     for i,(physical,view) in enumerate(sorted(views.items()),1):
@@ -65,6 +72,8 @@ def main():
               pair_sha256=digest(scene/"pair.txt"),camera_sha256={
                   str(i):digest(scene/"cams"/f"{i:08d}_cam.txt") for i in views},images=source_assets,
               physical_image_names=names)
+    if args.sources is not None:
+        calibration["ordered_sources"] = pairs
     if geometry is not None:
         calibration["external_sparse_geometry"] = geometry
     save_json(out/"fixed_calibration.json",calibration)

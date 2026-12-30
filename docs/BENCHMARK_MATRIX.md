@@ -4,7 +4,7 @@ The first 20 targets are a roadmap to executable integrations. The training goal
 
 | Method | Technical route | Status | External runtime | Verified MVSlib data |
 |---|---|---|---|---|
-| COLMAP | Classical PatchMatch with joint depth/normal and pixelwise view selection | Adapter route | External COLMAP binary and authorized dense backend | — |
+| COLMAP | Classical PatchMatch with joint depth/normal and pixelwise view selection | Adapter route | External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel | — |
 | MVSNet | Single reference plane sweep with optional image-guided residual refinement | Verified runtime | PyTorch or original TensorFlow v1 graph / TF 2.15 compatibility | DTU TRAIN, Synthetic |
 | R-MVSNet | Reference-depth recurrence over ordered hypotheses | Source analysis | Original author TensorFlow/CUDA and recurrent graph | — |
 | CasMVSNet | Three coarse-to-fine reference cost volumes | Verified runtime | PyTorch; original FPN weights use the separate compatible graph | DTU TRAIN, Synthetic |

@@ -85,6 +85,25 @@ The route hashes these inputs before planning PatchMatch and geometric
 fusion. Add `--execute` only in an authorized environment. Execution stages
 a fresh workspace. A real dense run and scale registration remain open.
 
+An isolated CUDA PyCOLMAP wheel is also supported. The scan17 CPU preflight
+imported COLMAP's Linux x86-64 CPython 3.10 CUDA 12 wheel at version 3.13.0
+and read back all 49 calibrated cameras and their four ordered sources.
+This preflight confirms the compiled backend and the fixed-pose inputs.
+
+```bash
+python tools/prepare_colmap_fixed.py --scene "$CALIBRATED_SCENE" \
+  --out runs/scan17-fixed --unit mm --depth-bounds 425 931.15 --sources 4
+mvslib reconstruct --model colmap --adapter-root "$MVSLIB_CHECKOUT" \
+  --runtime-python "$PYCOLMAP_PYTHON" --backend pycolmap --check-runtime \
+  --scene runs/scan17-fixed --out runs/scan17-dense
+```
+
+The bounds in this example belong to the calibrated scan17 workspace.
+Use your own camera-Z bounds in the selected workspace units. The fixed
+camera builder uses explicit source lists and depth bounds with an empty
+sparse track file. Add `--execute` within the reserved CUDA runtime to run
+PatchMatch and Stereo Fusion. [Official CUDA wheel](https://pypi.org/project/pycolmap-cuda12/3.13.0/#files)
+
 ## Sealed scoring
 
 Use `mvslib benchmark --models arm_a arm_b --manifest manifest.json --out runs/score`

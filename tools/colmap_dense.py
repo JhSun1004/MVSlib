@@ -1,7 +1,9 @@
 """Use a caller-supplied undistorted COLMAP workspace for dense MVS."""
 
 import argparse
+import importlib
 import json
+import math
 import re
 from pathlib import Path
 import shutil
@@ -24,11 +26,38 @@ def verify_cuda_colmap(executable):
     return dict(binary_sha256=digest(binary), version=banner)
 
 
+def verify_cuda_pycolmap():
+    try:
+        module = importlib.import_module("pycolmap")
+        core = importlib.import_module("pycolmap._core")
+    except ImportError as error:
+        raise RuntimeError("Install the CUDA PyCOLMAP wheel in the selected runtime") from error
+    if not (getattr(module, "has_cuda", False) and hasattr(module, "patch_match_stereo")
+            and hasattr(module, "stereo_fusion") and hasattr(module, "PatchMatchOptions")):
+        raise ValueError("PyCOLMAP runtime lacks CUDA PatchMatch or Stereo Fusion")
+    return module, dict(version=module.__version__, has_cuda=True,
+                        extension_sha256=digest(core.__file__))
+
+
+def run_pycolmap(module, workspace, cloud, bounds):
+    patch = module.PatchMatchOptions()
+    patch.geom_consistency = True
+    if bounds is not None:
+        patch.depth_min, patch.depth_max = bounds
+    start = perf_counter()
+    module.patch_match_stereo(str(workspace), options=patch)
+    middle = perf_counter()
+    module.stereo_fusion(str(cloud), str(workspace), input_type="geometric")
+    return middle - start, perf_counter() - middle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--colmap", default="colmap")
+    parser.add_argument("--backend", choices=("cli", "pycolmap"), default="cli",
+                        help="Use the native executable or the CUDA Python wheel")
     parser.add_argument("--check-runtime", action="store_true", help="Validate CUDA build and PatchMatch command")
     parser.add_argument("--execute", action="store_true", help="Run the external dense backend using authorized resources")
     args = parser.parse_args()
@@ -48,22 +77,30 @@ def main():
     patch = [args.colmap,"patch_match_stereo","--workspace_path",str(workspace),
              "--workspace_format","COLMAP","--PatchMatchStereo.geom_consistency","true"]
     fixed = scene/"fixed_calibration.json"
+    bounds = None
     if fixed.is_file():
         calibration = json.loads(fixed.read_text())
         near, far = calibration["depth_bounds"]
-        import math
         if not (math.isfinite(near) and math.isfinite(far) and 0 < near < far):
             parser.error("Fixed-calibration workspace requires finite positive depth bounds")
+        bounds = near, far
         inputs[fixed.name] = digest(fixed)
         assets.append(fixed)
         patch.extend(["--PatchMatchStereo.depth_min",str(near),"--PatchMatchStereo.depth_max",str(far)])
     fuse = [args.colmap,"stereo_fusion","--workspace_path",str(workspace),"--workspace_format","COLMAP",
             "--input_type","geometric","--output_path",str(out/"cloud.ply")]
-    report = dict(protocol="colmap_author_geometric",inputs=inputs,commands=[patch,fuse],mode="plan")
+    report = dict(protocol="colmap_author_geometric",inputs=inputs,backend=args.backend,mode="plan")
+    if args.backend == "cli":
+        report["commands"] = [patch,fuse]
+    else:
+        report["operations"] = ["pycolmap.patch_match_stereo", "pycolmap.stereo_fusion"]
     if fixed.is_file():
         report["fixed_calibration"] = calibration
     if args.check_runtime or args.execute:
-        report["runtime"] = verify_cuda_colmap(args.colmap)
+        if args.backend == "cli":
+            report["runtime"] = verify_cuda_colmap(args.colmap)
+        else:
+            module, report["runtime"] = verify_cuda_pycolmap()
     if args.execute:
         wall_start = perf_counter()
         out.mkdir(parents=True,exist_ok=False)
@@ -73,18 +110,23 @@ def main():
             shutil.copyfile(entry,target)
             if digest(target) != inputs[entry.relative_to(scene).as_posix()]:
                 raise ValueError("COLMAP workspace input changed during staging")
-        start = perf_counter()
-        with (out/"colmap.log").open("x") as log:
-            subprocess.run(patch,stdout=log,stderr=subprocess.STDOUT,check=True)
-            middle = perf_counter()
-            subprocess.run(fuse,stdout=log,stderr=subprocess.STDOUT,check=True)
         cloud = out/"cloud.ply"
-        fusion_s = perf_counter()-middle
+        if args.backend == "cli":
+            with (out/"colmap.log").open("x") as log:
+                start = perf_counter()
+                subprocess.run(patch,stdout=log,stderr=subprocess.STDOUT,check=True)
+                middle = perf_counter()
+                subprocess.run(fuse,stdout=log,stderr=subprocess.STDOUT,check=True)
+            patch_s, fusion_s = middle-start, perf_counter()-middle
+            version = report["runtime"]["version"][:5]
+        else:
+            patch_s, fusion_s = run_pycolmap(module, workspace, cloud, bounds)
+            version = report["runtime"]["version"]
         points = len(read_cloud(cloud))
         if not points:
             raise ValueError("COLMAP produced an empty reconstruction")
-        report.update(mode="external_reconstruction",version=report["runtime"]["version"][:5],
-                      patch_match_s=middle-start,fusion_s=fusion_s,points=points,
+        report.update(mode="external_reconstruction",version=version,
+                      patch_match_s=patch_s,fusion_s=fusion_s,points=points,
                       cloud_sha256=digest(cloud),scene_wall_s=perf_counter()-wall_start)
         save_json(out/"run.json",report)
     print(json.dumps(report,indent=2))

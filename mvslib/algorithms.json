@@ -1228,7 +1228,7 @@
       "last_commit_date": "2026-12-27",
       "code_license": "BSD-style top-level; dependency terms vary",
       "architecture": "Classical PatchMatch with joint depth/normal and pixelwise view selection",
-      "environment": "External COLMAP binary and authorized dense backend",
+      "environment": "External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel",
       "batch": 2,
       "id": "colmap",
       "next_step": "Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.",
@@ -1249,7 +1249,9 @@
             "reconstruct"
           ],
           "evidence": [
-            "workspace_plan_fixture"
+            "workspace_plan_fixture",
+            "cuda_pycolmap_cpu_preflight",
+            "real_fixed_scan17_camera_workspace"
           ],
           "verification": "docs/ALGORITHM_PLATFORM.md",
           "datasets": []

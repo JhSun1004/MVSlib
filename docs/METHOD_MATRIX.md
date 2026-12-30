@@ -690,7 +690,7 @@ Pixelwise View Selection for Unstructured Multi-View Stereo. [Publication](https
 
 **Weight release.** Classical method; no checkpoint.
 
-**Runtime.** External COLMAP binary and authorized dense backend.
+**Runtime.** External CUDA COLMAP CLI or isolated CUDA PyCOLMAP wheel.
 
 **Next integration gate.** Calibrated sparse import and authorized dense execution, then seal cloud frame and scale.
 

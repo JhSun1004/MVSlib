@@ -74,3 +74,32 @@ For native adapters, see the existing
 
 - [Machine-readable author links, source lines and cost paths](../mvslib/source_atlas.json)
 - [CER-MVS paper](https://arxiv.org/abs/2205.04502) · [IterMVS paper](https://openaccess.thecvf.com/content/CVPR2022/html/Wang_IterMVS_Iterative_Probability_Estimation_for_Efficient_Multi-View_Stereo_CVPR_2022_paper.html)
+
+## Compare aggregation order on the same evidence
+
+Use one captured stage or one shared backbone for all arms. Keep the reference
+and ordered physical source cameras, feature checkpoint, candidate depths,
+warps, support mask, training split, losses and output grid fixed. A support
+mask must be applied before any candidate competition or source normalization.
+An all-invalid ray should produce the same missing output in every arm.
+
+| Arm | Controlled change | Author paths that explain the distinction |
+|---|---|---|
+| Early reduction | Combine valid sources for each candidate before a shared depth mixer. | CasMVSNet reduces in the variance volume. IterMVS reduces source matching before its recurrent state, even though it reuses per-source weights. |
+| Late reduction | Apply the same shared candidate mixer separately to each source, then apply the same masked source reducer. | CER-MVS retains per-source candidate pyramids up to the update block. Its recurrent hidden state receives the fused correlation channels. |
+| Explicit candidate competition | Within each source, compute a candidate's contrast with the strongest valid alternative before reducing sources. Compare against the late arm with an equally budgeted candidate mixer. | A source depth softmax, such as GeoMVSNet's, already couples candidates. Test whether exposing an explicit contrast adds information at the point where the source axis is still available. |
+
+Freeze the reducer and the output channel width separately from the mixer
+placement. Check source-slot permutation with the same physical IDs and masks.
+Only use depth or coverage labels for scoring after the outputs are frozen.
+Report both parameter count and actual work, since a shared mixer over all
+sources can keep the same number of weights while increasing MACs by a factor
+of the source count. Include the masked operation count, peak allocated memory
+and synchronized forward time. If one width cannot match both parameters and
+work, report separate parameter-matched and work-matched controls.
+
+A frozen capture supports numerical and mechanism checks. A short, matched
+training run can test optimization. Measure the geometric claim using complete
+refusion on the same fixed reference population and report both gains and losses.
+A three-reference proxy and a fixed union of emitted points can reveal local
+behavior and keep different score scopes from full reconstruction.

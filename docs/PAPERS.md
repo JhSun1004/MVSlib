@@ -91,7 +91,7 @@ Each question is a starting point for an experiment. The year is an indexing aid
 |---|---|---|---|---|
 | 2023 | [EPNet](https://ojs.aaai.org/index.php/AAAI/article/view/25330) | [repo](https://github.com/susuwj/EPNet) | What can preserve edges during depth refinement? | Indexed |
 | 2023 | [NR-MVSNet](https://ieeexplore.ieee.org/abstract/document/10120723) | [repo](https://github.com/wdkyh/NR-MVSNet) | Which normal constraints help recover depth? | Indexed |
-| 2022 | [CER-MVS](https://arxiv.org/abs/2205.04502) | [repo](https://github.com/princeton-vl/CER-MVS) | What information can a recurrent update reuse? | Indexed |
+| 2022 | [CER-MVS](https://arxiv.org/abs/2205.04502) | [repo](https://github.com/princeton-vl/CER-MVS) | What information can a recurrent update reuse? | Source analysis |
 | 2022 | [Effi-MVS](https://openaccess.thecvf.com/content/CVPR2022/papers/Wang_Efficient_Multi-View_Stereo_by_Iterative_Dynamic_Cost_Volume_CVPR_2022_paper.pdf) | [repo](https://github.com/bdwsq1996/Effi-MVS) | How many depth update iterations are useful? | Indexed |
 | 2022 | [IterMVS](https://openaccess.thecvf.com/content/CVPR2022/papers/Wang_IterMVS_Iterative_Probability_Estimation_for_Efficient_Multi-View_Stereo_CVPR_2022_paper.pdf) | [repo](https://github.com/FangjinhuaWang/IterMVS) | Where can iterative probability estimation save memory? | Indexed |
 | 2020 | [Fast-MVSNet](https://openaccess.thecvf.com/content_CVPR_2020/papers/Yu_Fast-MVSNet_Sparse-to-Dense_Multi-View_Stereo_With_Learned_Propagation_and_Gauss-Newton_Refinement_CVPR_2020_paper.pdf) | [repo](https://github.com/svip-lab/FastMVSNet) | How much dense inference can sparse measurements replace? | Indexed |

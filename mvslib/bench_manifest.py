@@ -5,12 +5,16 @@ import csv
 import json
 import math
 from pathlib import Path
+import re
+
+import numpy as np
 
 from .benchmark import digest, read_cloud, save_json
 from .neural.dtu import DTUComparison, DTUReference
 from .neural.evaluation import point_metrics
 from .neural.plugins import load_plugins
 from .neural.registry import register, resolve
+from .query_coverage import coverage_prefix
 from .scene import UNIT_TO_METRES
 
 _DATASETS = {"dtu", "tanks-and-temples", "eth3d", "calibrated", "blendedmvs", "industrial", "d405", "scannet"}
@@ -88,6 +92,7 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
         raise ValueError("Limited-view and industrial comparisons require a declared view budget")
     assets={}
     protocols={}
+    input_profiles={}
     for name,row in arms.items():
         if row["frame"]!=frame or row["unit"]!=unit:
             raise ValueError(f"Explicit frame/unit mismatch in {name}")
@@ -96,10 +101,20 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
             raise ValueError(f"Missing fusion provenance in {name}")
         protocols[name]=protocol
         assets[name]=_asset(path.parent,row["cloud"])
+        if "input_profile" in row:
+            profile = row["input_profile"]
+            if (not isinstance(profile, dict) or set(profile) != {"raster_wh", "source_views"}
+                    or not isinstance(profile["raster_wh"], list) or len(profile["raster_wh"]) != 2
+                    or any(type(v) is not int or v < 1 for v in (*profile["raster_wh"], profile["source_views"]))):
+                raise ValueError("An input profile needs positive raster width, height and source count")
+            input_profiles[name] = profile
     inputs_sha=None
     if track in {"common","limited"}:
         if len(set(protocols.values()))!=1:
             raise ValueError("Common-track arms must use the same fusion protocol")
+        if input_profiles and (len(input_profiles) != len(arms)
+                               or any(profile != input_profiles[baseline] for profile in input_profiles.values())):
+            raise ValueError("Common-track input profiles must cover every arm and agree")
         _,inputs_sha=_asset(path.parent,cfg["camera_inputs"])
         for name,row in arms.items():
             if row.get("camera_inputs_sha256")!=inputs_sha:
@@ -131,6 +146,8 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
         else:
             points=read_cloud(cloud)
         record = dict(cloud_sha256=sha,fusion_protocol=protocols[name],metrics=score(points))
+        if name in input_profiles:
+            record["input_profile"] = input_profiles[name]
         if "resources" in arms[name]:
             receipt, receipt_sha = _asset(path.parent, arms[name]["resources"])
             record["resources"] = _resources(json.loads(receipt.read_text()), sha)
@@ -148,11 +165,13 @@ def run_manifest(manifest, *, plugins=None, expected_arms=None):
                                           depth_reference_sha256=depth["depth_reference_sha256"])
             record["depth_receipt_sha256"] = receipt_sha
         report["runs"][name] = record
+    _add_query_support(report, arms, path.parent)
     return report
 
 
 _RESOURCE_KEYS = ("parameters","counted_flops","peak_cuda_allocated_bytes","inference_s",
-                  "reference_count","mean_reference_inference_s","fusion_s","scene_wall_s")
+                  "reference_count","mean_reference_inference_s","fusion_s","scene_wall_s",
+                  "preprocess_s","evaluator_wall_s","end_to_end_with_evaluation_s")
 
 
 def _resources(receipt, cloud_sha):
@@ -176,7 +195,66 @@ def _resources(receipt, cloud_sha):
         if not isinstance(profile,dict) or not profile.get("method") or profile.get("reference") is None:
             raise ValueError("FLOPs require a named counting method and input reference")
         result["flops_profile"] = profile
+    if "recurrent" in receipt:
+        item = receipt["recurrent"]
+        if (not isinstance(item, dict) or set(item) != {"iterations_per_stage", "passes_per_reference"}
+                or not isinstance(item["iterations_per_stage"], list) or not item["iterations_per_stage"]
+                or any(type(v) is not int or v < 1 for v in item["iterations_per_stage"])
+                or type(item["passes_per_reference"]) is not int or item["passes_per_reference"] < 1):
+            raise ValueError("Recurrent profiles require positive stage counts and passes per reference")
+        result["recurrent"] = dict(**item, updates_per_reference=
+                                   sum(item["iterations_per_stage"]) * item["passes_per_reference"])
     return result
+
+
+def _add_query_support(report, arms, directory):
+    declared = {name for name, row in arms.items() if "query_support" in row}
+    if not declared:
+        return
+    baseline = report["baseline"]
+    if baseline not in declared:
+        raise ValueError("Paired query support requires a baseline support receipt")
+
+    def load(name):
+        path, sha = _asset(directory, arms[name]["query_support"])
+        item = json.loads(path.read_text())
+        expected = report["runs"][name]["cloud_sha256"]
+        if (item.get("cloud_sha256") != expected or item.get("evaluation_assets") != report["evaluation_assets"]
+                or item.get("camera_inputs_sha256") != report["camera_inputs_sha256"]):
+            raise ValueError("Query support receipt differs from the cloud, evaluation or camera identity")
+        population, limit, mode = (item.get(k) for k in ("query_population_sha256", "threshold_mm", "support_mode"))
+        if (not isinstance(population, str) or not re.fullmatch(r"[0-9a-f]{64}", population)
+                or type(limit) not in (int, float) or not math.isfinite(limit) or limit <= 0
+                or mode not in {"projected_ray", "fused_point_provenance"}):
+            raise ValueError("Declare a fixed query population, positive tolerance and support semantics")
+        source, _ = _asset(path.parent, item["support"])
+        if source.suffix != ".npy":
+            raise ValueError("Query support must use a Boolean NPY file")
+        support = np.load(source, allow_pickle=False)
+        return item, sha, support, (population, limit, mode)
+
+    first, first_sha, matrix, identity = load(baseline)
+    order = first["reference_ids"]
+    scores = coverage_prefix(matrix, order)
+    before = matrix.any(axis=0)
+    del matrix
+    report["runs"][baseline]["query_support"] = dict(receipt_sha256=first_sha, **scores)
+    for name in arms:
+        if name == baseline or name not in declared:
+            continue
+        item, sha, matrix, tag = load(name)
+        if (report["track"] == "author" and
+                (report["runs"][name].get("input_profile") is None
+                 or report["runs"][name].get("input_profile") != report["runs"][baseline].get("input_profile")
+                 or report["runs"][name]["fusion_protocol"] != report["runs"][baseline]["fusion_protocol"])):
+            raise ValueError("Author paired support requires matching declared rasters, source count and fusion")
+        if tag != identity or item["reference_ids"] != order:
+            raise ValueError("Paired coverage requires the same query identity, threshold, mode and reference order")
+        scores = coverage_prefix(matrix, order, baseline=before)
+        report["runs"][name]["query_support"] = dict(receipt_sha256=sha, **scores)
+    report["query_support_protocol"] = dict(query_population_sha256=identity[0],
+                                            threshold_mm=identity[1], support_mode=identity[2],
+                                            physical_reference_order=order)
 
 
 def _score_rows(report):
@@ -187,9 +265,15 @@ def _score_rows(report):
         values = {key:metrics[key] for key in ("accuracy_mm","completeness_mm","overall_mm")}
         values.update({key:metrics.get(key) for key in ("severe_distance_mm","severe_predicted","severe_predicted_fraction")})
         resources = {key:run.get("resources",{}).get(key) for key in _RESOURCE_KEYS}
+        recurrent = run.get("resources",{}).get("recurrent", {})
+        resources["recurrent_updates_per_reference"] = recurrent.get("updates_per_reference")
         depth = {key:run.get("depth_metrics",{}).get(key) for key in ("depth_mae_mm","label_coverage")}
+        profile = run.get("input_profile", {})
+        width, height = profile.get("raster_wh", (None, None))
         for row in metrics["thresholds"]:
-            yield dict(arm=name,**values,**depth,**resources,**row)
+            yield dict(arm=name, fusion_protocol=run["fusion_protocol"], raster_width=width,
+                       raster_height=height, source_views=profile.get("source_views"),
+                       **values,**depth,**resources,**row)
 
 
 def _write_tables(out, report):
@@ -200,17 +284,26 @@ def _write_tables(out, report):
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    keys = ("arm","threshold_mm","accuracy_mm","completeness_mm","overall_mm","precision","recall","f")
-    header = ("Method","Threshold mm","Acc. mm","Comp. mm","Overall mm","Precision","Recall","F-score")
+    keys = ("arm","fusion_protocol","raster_width","raster_height","source_views",
+            "threshold_mm","accuracy_mm","completeness_mm","overall_mm","precision","recall","f")
+    header = ("Method","Fusion","Width","Height","Sources",
+              "Threshold mm","Acc. mm","Comp. mm","Overall mm","Precision","Recall","F-score")
     numbers = [[f"{row[key]:.6g}" if isinstance(row[key],float) else ("" if row[key] is None else str(row[key])) for key in keys] for row in rows]
     md = ["| "+" | ".join(header)+" |", "| "+" | ".join(["---"]*len(header))+" |"]
     md.extend("| "+" | ".join(row)+" |" for row in numbers)
     caption = f"Track `{report['track']}`, dataset `{report['dataset']}`, role `{report['role']}`"
     (out/"benchmark.md").write_text(caption+"\n\n"+"\n".join(md)+"\n")
     latex_rows = [header,*numbers]
-    tex = ["% "+caption, r"\begin{tabular}{lrrrrrrr}"]
+    tex = ["% "+caption, r"\begin{tabular}{llrrrrrrrrrr}"]
     tex.extend(" & ".join(cell.replace("_",r"\_") for cell in row)+r" \\" for row in latex_rows)
     (out/"benchmark.tex").write_text("\n".join([*tex,r"\end{tabular}"])+"\n")
+    prefixes = [dict(arm=name, step=step, **row) for name,run in report["runs"].items()
+                for step,row in enumerate(run.get("query_support", {}).get("prefix", []), 1)]
+    if prefixes:
+        with (out/"query_coverage.csv").open("x",newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(prefixes[0]))
+            writer.writeheader()
+            writer.writerows(prefixes)
 
 
 def main(argv=None, *, expected_arms=None):

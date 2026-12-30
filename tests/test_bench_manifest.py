@@ -64,6 +64,28 @@ class BenchManifest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"designated public"):
             self.score()
 
+    def test_ordered_query_saturation_and_pairing(self):
+        reference_sha = self.cfg["evaluation"]["reference"]["sha256"]
+        for name, data in {"first": [[1,0,0],[1,1,0]], "second": [[1,0,1],[1,0,0]]}.items():
+            arm = self.cfg["arms"][name]
+            matrix = self.root/f"{name}-support.npy"
+            np.save(matrix, np.array(data, dtype=bool))
+            receipt = self.root/f"{name}-support.json"
+            receipt.write_text(json.dumps(dict(
+                cloud_sha256=arm["cloud"]["sha256"], camera_inputs_sha256=arm["camera_inputs_sha256"],
+                evaluation_assets=dict(reference=reference_sha), query_population_sha256="a"*64,
+                threshold_mm=1., support_mode="projected_ray", reference_ids=[2,7],
+                support=dict(path=matrix.name,sha256=digest(matrix)),
+            )))
+            arm["query_support"] = dict(path=receipt.name,sha256=digest(receipt))
+            arm["input_profile"] = dict(raster_wh=[512,384],source_views=4)
+        profile = self.score()["runs"]["second"]["query_support"]
+        self.assertEqual(profile["paired"], dict(new=1,lost=1,retained=1))
+        self.assertEqual(profile["supporting_references_histogram"], [1,1,1])
+        self.assertEqual(profile["prefix"][1]["repeated"], 1)
+        self.cfg["arms"]["second"]["input_profile"]["source_views"] = 10
+        with self.assertRaisesRegex(ValueError,"input profiles"):
+            self.score()
 
     def test_optional_yaml_and_resource_counts(self):
         try:
@@ -75,5 +97,7 @@ class BenchManifest(unittest.TestCase):
         self.assertEqual(run_manifest(path)["runs"]["first"]["metrics"]["completeness_mm"], .5)
         resource = {"cloud_sha256": "fixture", "inference_s": 4, "reference_count": 8}
         self.assertEqual(_resources(resource, "fixture")["mean_reference_inference_s"], .5)
+        info = dict(iterations_per_stage=[8,8],passes_per_reference=2)
+        self.assertEqual(_resources({**resource,"recurrent":info}, "fixture")["recurrent"]["updates_per_reference"],32)
         with self.assertRaisesRegex(ValueError, "positive integer"):
             _resources({**resource, "reference_count": 0}, "fixture")

@@ -81,3 +81,45 @@ The lock is checked before importing any selected source. Reports and checkpoint
 See [Component adaptation boundaries](COMPONENT_ADAPTATION.md) for the source-level BridgeMVS, MonoMVSNet and GoMVS analysis.
 
 See [External research integration](RESEARCH_INTEGRATION.md) for the pinned caller-facing contracts and runnable calibrated evidence example.
+
+## Ordered coverage and recurrent cost receipts
+
+Optional arm input profiles declare `raster_wh` and `source_views`. The
+common track requires identical profiles when present, the same camera digest
+and the same fusion identifier. Author variants can be reported in their
+own protocols. Compare or rank variants only within a matching input and
+fusion protocol, and keep official and engineering evaluation roles separate.
+
+A query support receipt is a hashed JSON asset in the arm's `query_support`.
+It must declare:
+
+- `cloud_sha256`, `evaluation_assets` and `camera_inputs_sha256` matching the
+  scored run. In the author track the camera digest is null in the evaluator
+  receipt; record the actual input binding separately with the reconstruction.
+- `query_population_sha256` for a frozen list of ordered query IDs, one
+  positive `threshold_mm`, `support_mode` equal to `projected_ray` or
+  `fused_point_provenance`, and the physical `reference_ids` in the order used
+  to assess the coverage curve.
+- A hashed `support` asset with a Boolean NPY of shape [reference, query].
+  Each cell states whether that reference supports that query under the
+  declared measurement. Deduplicate within a reference before export.
+
+The benchmark emits a support-count histogram and an ordered prefix curve,
+counting each newly covered query separately from an additional reference
+that supports an already-covered query. Paired gains and losses use the
+same ordered population and baseline, so an equal net cannot hide exchanged
+surface regions. Projected rays are a geometry proxy. Fused provenance
+requires actual per-reference lineage and cannot be recovered from an
+unattributed PLY. These curves can audit saturation targets in experiments;
+the evaluator does not create labels or add a training loss. They accompany
+the original independent point-cloud metric rather than replacing it.
+
+A resource receipt can add `recurrent` with `iterations_per_stage` and
+`passes_per_reference` if each pass uses the same schedule. The evaluator
+derives total recurrent updates per reference. For unequal schedules, use
+separate pass receipts and keep the measured total time with the final
+reconstruction. Optional `preprocess_s`, `evaluator_wall_s` and
+`end_to_end_with_evaluation_s` must be measured in the actual run. The
+last value covers input preparation through the completed evaluation.
+Do not infer it by adding overlapping stage timings. Ordinary
+`scene_wall_s` remains the reconstruction timer.

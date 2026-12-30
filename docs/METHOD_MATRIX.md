@@ -33,6 +33,7 @@ See the per-method evidence before selecting a checkpoint. Artifact-specific red
 | GBi-Net | CVPR 2022 | Indexed | — | [MIT at reported repository default; revision pin pending](https://github.com/MiZhenxing/GBi-Net/blob/main/LICENSE) |
 | NP-CVP-MVSNet | CVPR 2022 | Indexed | 2022-04-20 | [Author-specific terms; review before reuse](https://github.com/NVlabs/NP-CVP-MVSNet/blob/dcc92fdab4a827a06d6a2d64949a5747aa8bef3c/LICENSE) |
 | LG-MVSNet | arXiv preprint 2026 | Indexed | — | No author implementation verified |
+| CER-MVS | ECCV 2022 | Source analysis | 2023-08-25 | [MIT (source)](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/LICENSE) |
 
 See [model support](MODEL_SUPPORT.md) for experimental scope. Author benchmark claims belong to their original papers.
 The legacy CasMVSNet command adapter remains available alongside its native implementation.
@@ -731,3 +732,38 @@ LG-MVSNet: Local Geometry-Guided Distribution Transport for Multi-View Stereo. [
 **Runtime.** Pending author source.
 
 **Next integration gate.** Recheck author source and release assets before planning an adapter.
+
+## CER-MVS
+
+Multiview Stereo with Cascaded Epipolar RAFT. [Publication](https://arxiv.org/abs/2205.04502) · [Author repository](https://github.com/princeton-vl/CER-MVS/tree/8062ddf6626a28b50ac7161a80d33ed10bbbbd43) · [README](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/README.md)
+
+Source entry points reviewed include [core/corr.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/corr.py), [core/raft.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/raft.py), [core/update.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/update.py), [datasets/dtu.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/datasets/dtu.py), [inference.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/inference.py), [multires.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/multires.py), [fusion.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/fusion.py), [loss.py](https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/loss.py).
+
+**Weight release.** Author DTU and BlendedMVS entries; DTU endpoint byte-count verified.
+
+[Weight source](https://drive.google.com/file/d/1RPKn91dQgMt4_l1Q_SgzuEYjGmhrvwZb/view) · Rechecked 2026-12-30.
+
+**Runtime.** Author Python 3.7, PyTorch 1.7.1, CUDA 11.0, alt_cuda_corr; modern extension ABI pending.
+
+**Next integration gate.** Pin checkpoint bytes and CUDA extension parity. See [CER-MVS preflight](CER_MVS.md).
+
+| Area | Module | Author design and MVSlib boundary |
+|---|---|---|
+| Network | Architecture | Cascaded epipolar RAFT with iterative inverse-depth updates |
+|  | Feature | Shared per-image encoder and reference-only context encoder |
+|  | Cross-view interaction | Source evidence retained for epipolar lookup before view aggregation |
+|  | Camera geometry | Calibrated world-to-camera poses and inverse-depth projective transform |
+|  | Depth candidates | Initial shifted inverse-depth grid, then a window centered on the detached recurrent depth |
+| Matching | Homography warping | CUDA extension samples source feature coordinates along the epipolar trajectory |
+|  | Cost volume | Per-view epipolar correlation with a hypothesis-axis pyramid |
+|  | Aggregation | Defaults to mean across source correlation lookups |
+|  | Regularization | ConvGRU conditioned on context, correlations and relative disparity patch |
+|  | Stage schedule | Eight recurrent updates in each of two default stages |
+| Prediction and evaluation | Readout | Additive inverse-depth updates with final inversion to camera-Z |
+|  | Confidence | No calibrated confidence map in the released DTU PFM exporter |
+|  | Loss | Discounted sequence supervision with a scheduled depth/disparity mixture |
+|  | Fusion | Two-resolution agreement followed by coverage-targeted native geometric fusion |
+|  | Datasets and evaluation | DTU and Tanks and Temples author pipelines; common scan17 loader checked separately |
+| Integration | Integration | Public source and real CPU loader preflight only |
+|  | Reusable primitives | Camera binding, per-source correlation diagnostics, and explicit recurrent counters |
+|  | Semantics to preserve | Keep the author recurrent graph and correlation kernel until numerical parity is established |

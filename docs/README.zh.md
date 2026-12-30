@@ -2,6 +2,8 @@
 
 这个仓库把多视图立体研究分成三层。先按[研究问题选论文](PAPERS.md)，再从[模块接口](MODULES.md)选择要替换的环节，最后对同一组参考点计算三维覆盖增损。[外部模型接入](ADAPTERS.md)说明如何复用已生成的深度图。
 
+公开开发集结果见 [ETH3D courtyard 与 electro 三臂评价](results/eth3d-cross-scene/README.md) 和 [DTU 三档分辨率对照](results/dtu-common/README.md)。两者各保留原始评分协议。
+
 ## 第一次运行
 
 需要 Python 3.10 或更高版本。在项目根目录执行以下命令。

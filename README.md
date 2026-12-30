@@ -88,7 +88,7 @@ The table follows the method-first navigation of [PFLlib](https://github.com/Tsi
 - [Module replacement tutorial](docs/COMPONENT_TUTORIAL.md) trains a custom 3D regularizer and scores a paired reconstruction. The [CPU module API](docs/MODULES.md) covers the reference pipeline.
 - [Benchmark protocol](docs/FULL_SCENE_REPRODUCTION.md#dtu-point-cloud-evaluation) records accuracy, completeness, F-scores, fixed laser-query gains and losses, runtime and memory. Keep common fusion, author protocols and formal evaluation splits explicitly identified.
 - [Three-grid DTU results](docs/results/dtu-common/README.md) report the full 512, 768 and 1024 comparison, with separate fusion gates and sealed score receipts.
-- [ETH3D courtyard development result](docs/results/eth3d-courtyard/README.md) records a 38-reference CasMVSNet reconstruction and all six local official-evaluator thresholds.
+- [ETH3D cross-scene development benchmark](docs/results/eth3d-cross-scene/README.md) reports CasMVSNet on courtyard and electro, six official local tolerances, and a CPU candidate geometry audit.
 - [Papers and upstream sources](docs/PAPERS.md) organizes linked articles and implementations by research question.
 
 For your own data, supply rectified RGB, a world-to-camera transform, pixel-grid intrinsics and an ordered pair file. Depth values express positive camera-Z. The [dataset and unit contract](docs/PYTORCH.md) explains conversion and input validation.

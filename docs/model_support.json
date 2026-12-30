@@ -43,7 +43,8 @@
       "evidence": [
         "author_checkpoint",
         "synthetic_stage_parity",
-        "real_cuda_train_inference"
+        "real_cuda_train_inference",
+        "eth3d_public_dev_official_evaluator"
       ]
     },
     {

@@ -41,6 +41,10 @@ the selected five-scene cohort and computes its equal-weight macro. Keep
 the 512×384 baseline and each resolution variant in separate receipts.
 Use the same physical cameras and independent reference when comparing them.
 
+## ETH3D cross-scene replay assets
+
+[Courtyard and electro](results/eth3d-cross-scene/README.md) share a three-arm result table and document the electro validity revision. The CPU candidate geometry audit consumes the camera manifest and frozen CasMVSNet predictions. The DTU resolution tables retain their independent protocol.
+
 ## Author-native routes
 
 Pass an explicit scene list of one available DTU scan per line. Prepare the

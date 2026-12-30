@@ -1,7 +1,7 @@
 # Algorithm platform quickstart
 
 Run from this development checkout with optional PyTorch dependencies. See
-the [stable release](RELEASE_V02.md) for v0.2.0 commands.
+the [stable release](RELEASE_V02.md) for v0.2.0 commands. The [source-resolved matching atlas](SOURCE_MECHANISMS.md) documents what each regularizer sees.
 
 ```bash
 mvslib list-models

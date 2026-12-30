@@ -25,4 +25,4 @@ mvslib-dtu = "mvslib.neural.dtu_cli:main"
 [tool.setuptools]
 packages = ["mvslib", "mvslib.neural"]
 [tool.setuptools.package-data]
-mvslib = ["catalog.csv", "algorithms.json"]
+mvslib = ["catalog.csv", "algorithms.json", "source_atlas.json"]

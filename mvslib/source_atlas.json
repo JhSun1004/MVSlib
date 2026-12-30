@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "methods": {
+    "mvsnet": {
+      "name": "MVSNet",
+      "author_repo": "https://github.com/YoYo000/MVSNet",
+      "author_commit": "3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5",
+      "paper": "https://openaccess.thecvf.com/content_CVPR_2019/papers/Yao_Recurrent_MVSNet_for_High-Resolution_Multi-View_Stereo_Depth_Inference_CVPR_2019_paper.pdf",
+      "channels": "32 at 1/4 resolution; one shared feature tower per view",
+      "matching": "Homography warp; per-channel population variance across reference and warped sources.",
+      "visibility": "Uniform view contributions in variance; no learned source confidence.",
+      "cross_source": "Independent view features; shared variance combines them.",
+      "reduce_source": "As streamed first and second moments for each depth plane.",
+      "retained_identity": "No ordered source evidence after reduction.",
+      "depth_candidate_interaction": "Per-source warp is independent per depth; 3D regularizer couples depth after reduction.",
+      "regularizer_input": "[B,D,h,w,32] \u2192 RegNetUS0 (author TensorFlow channel-last).",
+      "resource": {
+        "matching_work": "O(S C D h w) for view sampling/moments; retained variance O(C D h w) plus 3D activations.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "mvsnet/model.py",
+          "line": 106,
+          "url": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/mvsnet/model.py#L106"
+        },
+        {
+          "path": "mvsnet/model.py",
+          "line": 123,
+          "url": "https://github.com/YoYo000/MVSNet/blob/3ae2cb2b72c6df58ebcb321d7d243d4efd01fbc5/mvsnet/model.py#L123"
+        }
+      ],
+      "caveat": "Author TensorFlow MVSNet path shown, separate from PyTorch implementations and R-MVSNet."
+    },
+    "casmvsnet": {
+      "name": "CasMVSNet",
+      "author_repo": "https://github.com/alibaba/cascade-stereo",
+      "author_commit": "2ae7da65515c82025383a0fbee8d6fe063dc7101",
+      "paper": "https://openaccess.thecvf.com/content_CVPR_2020/papers/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.pdf",
+      "channels": "32/16/8, strides 4/2/1 in author FPN with base 8",
+      "matching": "Per-stage homography warp and channel-wise view variance including reference.",
+      "visibility": "Uniform in variance. Final photometric confidence is posterior depth mass, not a source weight.",
+      "cross_source": "No feature-level cross-view block in this FPN path.",
+      "reduce_source": "First/second moments within each stage before CostRegNet.",
+      "retained_identity": "Source IDs available at the input/warp boundary; absent in the variance volume.",
+      "depth_candidate_interaction": "Separate per-depth warps; depth coupling in 3D regularizer and next-stage sampling.",
+      "regularizer_input": "[B,C,D,h,w] stage variance \u2192 CostRegNet.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k); only a local depth window at refined stages.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "CasMVSNet/models/cas_mvsnet.py",
+          "line": 25,
+          "url": "https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/CasMVSNet/models/cas_mvsnet.py#L25"
+        },
+        {
+          "path": "CasMVSNet/models/module.py",
+          "line": 379,
+          "url": "https://github.com/alibaba/cascade-stereo/blob/2ae7da65515c82025383a0fbee8d6fe063dc7101/CasMVSNet/models/module.py#L379"
+        }
+      ],
+      "caveat": "Existing scan17 resource measurement uses the benchmark adapter and its own timed region."
+    },
+    "geomvsnet": {
+      "name": "GeoMVSNet",
+      "author_repo": "https://github.com/doubleZ0108/GeoMVSNet",
+      "author_commit": "8ee8fd2cb06989f589e201cc9d15ad3189e4c563",
+      "paper": "https://openaccess.thecvf.com/content/CVPR2023/papers/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.pdf",
+      "channels": "FPN 64/32/16/8 with author base 8; groups 8/8/4/4",
+      "matching": "Per-source groupwise mean product on a homography-warped depth grid.",
+      "visibility": "Softmax over candidate depth of each source score (then scale /sqrt(C)); normalize weighted sum across sources at each depth.",
+      "cross_source": "No direct source-to-source cost interaction. Geometry features enter the source-reduced regularizer.",
+      "reduce_source": "Weighted reduction in StageNet as each source is processed.",
+      "retained_identity": "No source axis in cost regularizer or posterior. Read before cor_feats update.",
+      "depth_candidate_interaction": "Each source has across-depth softmax; source-reduced 3D regularization and probability geometry embedding.",
+      "regularizer_input": "[B,G,D,h,w] plus stage geometry inputs where configured.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k); streamed source evidence; probability embedding and 3D cost activations.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/geomvsnet.py",
+          "line": 164,
+          "url": "https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geomvsnet.py#L164"
+        },
+        {
+          "path": "models/geomvsnet.py",
+          "line": 179,
+          "url": "https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/geomvsnet.py#L179"
+        },
+        {
+          "path": "models/utils/opts.py",
+          "line": 18,
+          "url": "https://github.com/doubleZ0108/GeoMVSNet/blob/8ee8fd2cb06989f589e201cc9d15ad3189e4c563/models/utils/opts.py#L18"
+        }
+      ],
+      "caveat": ""
+    },
+    "mvsformerpp": {
+      "name": "MVSFormer++",
+      "author_repo": "https://github.com/maybeLx/MVSFormerPlusPlus",
+      "author_commit": "bdd980cfbae9a863b5489e2ed973612b192d11a5",
+      "paper": "https://openreview.net/forum?id=wXWfvSpYHh",
+      "channels": "DINOv2-B token width 768; FPN stage channels 64/32/16/8; group/output channels 8 in supplied config",
+      "matching": "Masked homography utility plus groupwise product; final C=G uses elementwise product.",
+      "visibility": "Visibility CNN takes detached per-source depth entropy and emits per-pixel weights. proj_mask is produced; this cost loop does not multiply it into final weight.",
+      "cross_source": "Reference-conditioned source attention (feature level) via CrossViT/FMT; FMT source queries read reference keys/values. Distinct sources remain separate until cost fusion.",
+      "reduce_source": "Volume mean of weighted products at cost_volume.py source loop.",
+      "retained_identity": "IDs available before reduction; not in cost regularizer.",
+      "depth_candidate_interaction": "Each source depth distribution contributes entropy. Transformer/3D spatial-depth regularization uses fused evidence.",
+      "regularizer_input": "[B,G,D,h,w] and optional 3D position encoding \u2192 first-stage Transformer and later convolutional regularizers.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k) matching in addition to ViT/FMT and attention on downsampled 3D tokens.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/FMT.py",
+          "line": 108,
+          "url": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/FMT.py#L108"
+        },
+        {
+          "path": "models/cost_volume.py",
+          "line": 91,
+          "url": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/cost_volume.py#L91"
+        },
+        {
+          "path": "models/cost_volume.py",
+          "line": 103,
+          "url": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/models/cost_volume.py#L103"
+        },
+        {
+          "path": "config/mvsformer++.json",
+          "line": 20,
+          "url": "https://github.com/maybeLx/MVSFormerPlusPlus/blob/bdd980cfbae9a863b5489e2ed973612b192d11a5/config/mvsformer++.json#L20"
+        }
+      ],
+      "caveat": "Checkpoint/export precision and attention backend affect memory independently of shape."
+    },
+    "cer_mvs": {
+      "name": "CER-MVS",
+      "author_repo": "https://github.com/princeton-vl/CER-MVS",
+      "author_commit": "8062ddf6626a28b50ac7161a80d33ed10bbbbd43",
+      "paper": "https://arxiv.org/abs/2205.04502",
+      "channels": "Shared HR feature width 64, stride 4, plus separate reference context/hidden state.",
+      "matching": "Epipolar dot product indexed by inverse-depth hypothesis; per-source 1D average-pooled correlation pyramid.",
+      "visibility": "Mean aggregation in inspected config. Code offers max/std choices; no recurrent learned per-source gate in this path.",
+      "cross_source": "Each source independently supplies an epipolar lookup. Common recurrent state influences next lookup of all sources.",
+      "reduce_source": "After per-step lookup, inside UpdateBlock immediately before corr_encoder.",
+      "retained_identity": "Full logical [B,S,D,h,w] across each stage; [B,S,33,h,w] at 3 levels\u00d711 samples per update. ConvGRU state drops S.",
+      "depth_candidate_interaction": "Per-source depth-axis pooling and neighborhood lookup before mean. Correlation pyramid rebuilt at second stage.",
+      "regularizer_input": "[B,33,h,w] mean correlation \u2192 corr_encoder; reference context and local disparity contrasts also feed ConvGRU.",
+      "resource": {
+        "matching_work": "O(sum S C D h w) epipolar construction plus recurrent lookups; retained O(S sum D_pyramid h w).",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "core/corr.py",
+          "line": 94,
+          "url": "https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/corr.py#L94"
+        },
+        {
+          "path": "core/update.py",
+          "line": 103,
+          "url": "https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/update.py#L103"
+        },
+        {
+          "path": "core/raft.py",
+          "line": 84,
+          "url": "https://github.com/princeton-vl/CER-MVS/blob/8062ddf6626a28b50ac7161a80d33ed10bbbbd43/core/raft.py#L84"
+        }
+      ],
+      "caveat": "Two stages 64/44 slots and 8+8 updates in frozen author DTU path."
+    },
+    "itermvs": {
+      "name": "IterMVS",
+      "author_repo": "https://github.com/FangjinhuaWang/IterMVS",
+      "author_commit": "453e9c72a90cc2987c996aaf24d79e7d25e6489b",
+      "paper": "https://openaccess.thecvf.com/content/CVPR2022/html/Wang_IterMVS_Iterative_Probability_Estimation_for_Efficient_Multi-View_Stereo_CVPR_2022_paper.html",
+      "channels": "48/32/16 at strides 8/4/2; G=8 in Evaluation.",
+      "matching": "Homo-warp and grouped mean product, broad initialization followed by local multi-scale sampling.",
+      "visibility": "Initial per-source score CNN, softmax over depth and maximum over candidates. Reuses spatial source weights in recurrent matching.",
+      "cross_source": "Independent image features. Fused depth/probability state jointly determines later queries.",
+      "reduce_source": "Per-level weighted sum before CorrNet each update.",
+      "retained_identity": "Spatial source weights retain ordered source IDs across iterations; cost stack and GRU hidden state omit S.",
+      "depth_candidate_interaction": "Per-source depth softmax during visibility estimation; later samples at 4/4/2 offsets over scales. Probability-mode recurrence on aggregate.",
+      "regularizer_input": "CorrNet consumes [B,G,D,h,w]; ConvGRU receives 10 fused matching channels + normalized depth at 1/4 res.",
+      "resource": {
+        "matching_work": "Local iterative O(sum S C_k D_k h_k w_k), initial broad coarse sweep, 2D GRU state.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/net.py",
+          "line": 19,
+          "url": "https://github.com/FangjinhuaWang/IterMVS/blob/453e9c72a90cc2987c996aaf24d79e7d25e6489b/models/net.py#L19"
+        },
+        {
+          "path": "models/itermvs.py",
+          "line": 28,
+          "url": "https://github.com/FangjinhuaWang/IterMVS/blob/453e9c72a90cc2987c996aaf24d79e7d25e6489b/models/itermvs.py#L28"
+        },
+        {
+          "path": "models/itermvs.py",
+          "line": 194,
+          "url": "https://github.com/FangjinhuaWang/IterMVS/blob/453e9c72a90cc2987c996aaf24d79e7d25e6489b/models/itermvs.py#L194"
+        },
+        {
+          "path": "models/itermvs.py",
+          "line": 333,
+          "url": "https://github.com/FangjinhuaWang/IterMVS/blob/453e9c72a90cc2987c996aaf24d79e7d25e6489b/models/itermvs.py#L333"
+        }
+      ],
+      "caveat": "Source inspection only for this MVSlib cohort; no same-protocol measured resource evidence."
+    },
+    "bridgemvs": {
+      "name": "BridgeMVS",
+      "author_repo": "https://github.com/JianfeiJ/BridgeMVS",
+      "author_commit": "623a9840489c8ea997b90839423537d9754f0beb",
+      "paper": "https://arxiv.org/abs/2611.30787",
+      "channels": "64/32/16/8 FPN with base 8; default G=4 each stage; separate reference monocular ViT/DPT stream.",
+      "matching": "Groupwise product on inverse-depth-candidate warped source features.",
+      "visibility": "Learns first-stage source pixel weights from individual correlations; reuses in later stages after spatial resizing.",
+      "cross_source": "BDF exchanges monocular and aggregate multi-view representations; it does not operate on a source-token cost axis.",
+      "reduce_source": "Normalized weighted sum before BDF regularizer at every stage.",
+      "retained_identity": "Source weights persist by source slot. BDF receives only aggregate cost and mono features.",
+      "depth_candidate_interaction": "Weight estimation summarizes per-source candidate evidence; dynamic fusion operates after source reduction.",
+      "regularizer_input": "[B,G,D,h,w] plus reference mono decoder path \u2192 BDF/Reg, updates cost and monocular branch.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k) plus mono encoder and dynamic mono/cost updates.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/bridgemvs.py",
+          "line": 27,
+          "url": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bridgemvs.py#L27"
+        },
+        {
+          "path": "models/bridgemvs.py",
+          "line": 247,
+          "url": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bridgemvs.py#L247"
+        },
+        {
+          "path": "models/bridgemvs.py",
+          "line": 259,
+          "url": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/bridgemvs.py#L259"
+        },
+        {
+          "path": "models/module.py",
+          "line": 394,
+          "url": "https://github.com/JianfeiJ/BridgeMVS/blob/623a9840489c8ea997b90839423537d9754f0beb/models/module.py#L394"
+        }
+      ],
+      "caveat": "High runtime pending central original-volume admission; the inspected default shape is not its measured memory."
+    },
+    "monomvsnet": {
+      "name": "MonoMVSNet",
+      "author_repo": "https://github.com/JianfeiJ/MonoMVSNet",
+      "author_commit": "04858189f0f69b9299750a7c5d2fd168c64086e7",
+      "paper": "https://openaccess.thecvf.com/content/ICCV2025/papers/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.pdf",
+      "channels": "FPN outputs 64/32/16/8 at base 8; selectable G; primary mono checkpoint family selects ViT width.",
+      "matching": "Homography and groupwise mean or elementwise product; optional reference monocular prior/edge modifies hypotheses.",
+      "visibility": "Source depth softmax makes either max scalar weight or depth-dependent weight (author flag).",
+      "cross_source": "Reference mono feature guides source representations; optional CVPE ref\u2192source geometry-aware attention before matching.",
+      "reduce_source": "Normalized source weighted sum inside stagenet before regnet.",
+      "retained_identity": "Per-source features available before stagenet. No source axis in regnet.",
+      "depth_candidate_interaction": "Source depth softmax; mono-assisted candidate generation; geometry-aware feature transfer stays reference-conditioned.",
+      "regularizer_input": "[B,G_or_C,D,h,w] \u2192 per-stage 2D/3D regularizer path as configured.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k) plus mono ViT, optional edge and cross-view modules.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/monomvsnet.py",
+          "line": 131,
+          "url": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/monomvsnet.py#L131"
+        },
+        {
+          "path": "models/monomvsnet.py",
+          "line": 149,
+          "url": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/monomvsnet.py#L149"
+        },
+        {
+          "path": "models/module.py",
+          "line": 584,
+          "url": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/module.py#L584"
+        },
+        {
+          "path": "models/module.py",
+          "line": 601,
+          "url": "https://github.com/JianfeiJ/MonoMVSNet/blob/04858189f0f69b9299750a7c5d2fd168c64086e7/models/module.py#L601"
+        }
+      ],
+      "caveat": "No same-grid MVSlib cohort resource row. Historical predictions have a different input protocol."
+    },
+    "gomvs": {
+      "name": "GoMVS",
+      "author_repo": "https://github.com/Wuuu3511/GoMVS",
+      "author_commit": "3ff3c51603480247e39889496c6a2caaaa00fe95",
+      "paper": "https://arxiv.org/abs/2404.07992",
+      "channels": "Deformable FPN 32/16/8 at base 8; scalar matching after channel mean.",
+      "matching": "Homo-warp, scalar-channel mean of reference\u00d7warped feature.",
+      "visibility": "First-stage sigmoid pixel visibility net then max over depth; propagated ordered source weights.",
+      "cross_source": "Independent view features in this cost path. Geometry-aware cost aggregation uses normal guidance on source-reduced volume.",
+      "reduce_source": "Weighted view mean in DepthNet.",
+      "retained_identity": "Ordered pixel weights survive stages; aggregate cost has no S.",
+      "depth_candidate_interaction": "Per-depth gating summarized by max; normal-guided adaptive depth/spatial interpolation operates after source reduction.",
+      "regularizer_input": "[B,1,D,h,w] plus normal/depth geometry \u2192 GCACostRegNet.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k) plus normal estimation and geometry-aware 3D operations.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/GoMVSNet.py",
+          "line": 76,
+          "url": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/GoMVSNet.py#L76"
+        },
+        {
+          "path": "models/GoMVSNet.py",
+          "line": 111,
+          "url": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/GoMVSNet.py#L111"
+        },
+        {
+          "path": "models/GoMVSNet.py",
+          "line": 143,
+          "url": "https://github.com/Wuuu3511/GoMVS/blob/3ff3c51603480247e39889496c6a2caaaa00fe95/models/GoMVSNet.py#L143"
+        }
+      ],
+      "caveat": "Deployment normal estimator cost is separate; no GT normal is a deployed input."
+    },
+    "patchmatchnet": {
+      "name": "PatchmatchNet",
+      "author_repo": "https://github.com/FangjinhuaWang/PatchmatchNet",
+      "author_commit": "8dc6cb40bdb7053e856598b378425c76a9dcf5e0",
+      "paper": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_PatchmatchNet_Learned_Multi-View_Patchmatch_Stereo_CVPR_2021_paper.pdf",
+      "channels": "64/32/16 at 1/8, 1/4, 1/2; groups supplied per stage.",
+      "matching": "Groupwise mean product on propagated/local PatchMatch candidate samples.",
+      "visibility": "PixelwiseNet scores individual sources and summarizes along hypotheses; reuses source weights at later iterations/stages.",
+      "cross_source": "Independent feature extraction; all sources contribute to common patch update through the weighted sum.",
+      "reduce_source": "Weighted source sum before SimilarityNet.",
+      "retained_identity": "Ordered weights kept, source score sets not retained by the final evaluator.",
+      "depth_candidate_interaction": "Weighting reads per-source hypotheses; after fusion spatial grids and candidate propagation interact.",
+      "regularizer_input": "[B,G,D,h,w] to SimilarityNet with spatial sampling grid and reference-derived weights.",
+      "resource": {
+        "matching_work": "O(sum_{stage,iter} S C D h w) matching restricted to generated candidates; lightweight 1\u00d71 group\u2192score stack.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/net.py",
+          "line": 33,
+          "url": "https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/net.py#L33"
+        },
+        {
+          "path": "models/patchmatch.py",
+          "line": 213,
+          "url": "https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/patchmatch.py#L213"
+        },
+        {
+          "path": "models/patchmatch.py",
+          "line": 219,
+          "url": "https://github.com/FangjinhuaWang/PatchmatchNet/blob/8dc6cb40bdb7053e856598b378425c76a9dcf5e0/models/patchmatch.py#L219"
+        }
+      ],
+      "caveat": ""
+    },
+    "transmvsnet": {
+      "name": "TransMVSNet",
+      "author_repo": "https://github.com/megvii-research/TransMVSNet",
+      "author_commit": "16100feb97309a846f73af4be9ea4e2e833baf5d",
+      "paper": "https://arxiv.org/abs/2111.14600",
+      "channels": "FPN 32/16/8 at base 8; transformer and multi-stage transfer before homography.",
+      "matching": "Channel-mean product after homography warp (one similarity channel).",
+      "visibility": "Learned first-stage pixel-wise weight; spatial reuse in later stages.",
+      "cross_source": "Reference/source transformer interactions before matching, independent source volumes at cost fusion.",
+      "reduce_source": "DepthNet weighted source sum pre-3D regularization.",
+      "retained_identity": "Source identities held by ordered visibility maps, not the regularized volume.",
+      "depth_candidate_interaction": "Per-source visibility summarizes candidates; fused 3D regularizer couples depth.",
+      "regularizer_input": "[B,1,D,h,w] aggregated cost.",
+      "resource": {
+        "matching_work": "O(sum S C_k D_k h_k w_k) plus transformer cross-view token passes and 3D regularization.",
+        "full_model_flops": null
+      },
+      "source_anchors": [
+        {
+          "path": "models/TransMVSNet.py",
+          "line": 79,
+          "url": "https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/TransMVSNet.py#L79"
+        },
+        {
+          "path": "models/TransMVSNet.py",
+          "line": 103,
+          "url": "https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/TransMVSNet.py#L103"
+        },
+        {
+          "path": "models/TransMVSNet.py",
+          "line": 140,
+          "url": "https://github.com/megvii-research/TransMVSNet/blob/16100feb97309a846f73af4be9ea4e2e833baf5d/models/TransMVSNet.py#L140"
+        }
+      ],
+      "caveat": ""
+    }
+  }
+}
